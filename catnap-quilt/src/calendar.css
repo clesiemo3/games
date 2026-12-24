@@ -1,0 +1,20 @@
+/* On a 320px screen the dialog's inside is 236px wide, so the grid reaches into its padding to keep days over 36px. */
+.calendar :focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
+.cal-month { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; margin: 8px 0 4px; }
+.cal-month button { height: 44px; padding: 0; font-size: 2rem; line-height: 1; }
+.cal-week, .cal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin: 0 -16px; text-align: center; }
+.cal-week { font-size: .8rem; margin-bottom: 4px; }
+.cal-days button { position: relative; aspect-ratio: 1; min-width: 0; padding: 0; border-radius: 10px; background: #ecdfc4; font-variant-numeric: tabular-nums; }
+.cal-days button:disabled { background: none; opacity: .55; }
+.cal-days .finished { background: var(--room); color: var(--wool); padding-bottom: 10px; font-weight: 700; }
+.cal-days svg { position: absolute; bottom: 5px; left: calc(50% - 6px); width: 12px; height: 10px; fill: none; stroke: var(--lamp); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.cal-days .today { box-shadow: inset 0 0 0 2px var(--wool), 0 0 0 2px var(--ink); z-index: 1; }
+.cal-days button:focus-visible { outline-offset: 2px; z-index: 2; }
+.cal-streaks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.cal-streaks p { margin: 0; font-size: .88rem; }
+.cal-streaks b { display: block; font-size: 1.2rem; }
+.calendar h3 { font-size: 1rem; margin: 16px 0 0; }
+.calendar ul { list-style: none; padding: 0; margin: 4px 0 0; font-size: .88rem; }
+.calendar li { display: flex; flex-wrap: wrap; gap: 0 10px; padding: 5px 0; }
+.calendar li b { flex: 1 0 5.5em; }
+.calendar li span:last-child { min-width: 5.5em; text-align: right; font-variant-numeric: tabular-nums; }

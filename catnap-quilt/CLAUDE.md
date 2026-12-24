@@ -1,0 +1,28 @@
+# Catnap Quilt
+An original cat logic puzzle for friends: one cat per row, column and patch, and cats never touch. TypeScript and Vite, no game library, all art is SVG text.
+
+## Rules for this project
+- No ads, purchases, tracking or monetizing of any kind.
+- It shares only the general puzzle rules with other games. Name, cats, look, words, sounds and quilts are our own: never copy those from another game.
+- Midna, Lene, Toby, Cassian, Chego and Triscuit are real cats, drawn from photos. The villains Winston (Scottish terrier), Umbreon and Buster (black labs) are real dogs; Umbreon is always a plain lab, never the game character of that name. Keep the photos out of the project.
+- Ask before publishing anywhere public or committing.
+
+## Where things are
+- `src/puzzle.ts`: makes quilts, checks for one answer, finds hints. A code always rebuilds the same quilt, so once codes are shared, changes to generation break them (a test guards this).
+- `src/art.ts`: cats (`COATS`, the first six are the real ones and appear in every quilt), fabrics, the board.
+- `src/main.ts`: screens, touch, hints, sharing. `src/store.ts`: saves on this device. `src/sound.ts`: sounds, `src/lullaby*.ts`: generated music. `src/album*`, `src/calendar*`: those windows.
+- Dog quilts are codes E to H: no cat on a dog's square or directly beside it (corners are fine).
+
+## How play works
+- Three fish treats per quilt. A cat only goes on a square of the answer; a wrong try costs a treat and leaves a red mark. Undo never returns a treat.
+- Crosses are the player's notes: never marked wrong, never filled in for them unless they turn that on in Settings. The Crosses / Cats switch decides what a single tap does; a quick double tap (`QUICK` in `src/main.ts`) always tries a cat, and a slower second tap only removes the cross; dragging always paints or rubs out crosses.
+
+## Checking
+- `npm test`, then `npm run build`. `npm run dev` serves it on port 5190.
+- `npm run single` makes `dist/catnap-quilt.html`, the whole game in one file.
+- Memory in Safari's engine on Dec 24 2026: about 40 MB on the first screen; page peak 362 MB while opening 40 large quilts in a burst, settling to 84 MB.
+
+## Live page
+- https://clesiemo3.com/games/catnap-quilt/. Pushing to `main` publishes it (see the README one folder up). Ask before pushing.
+- Cloudflare adds a visitor counter to the live page, so never claim "no tracking" there.
+- Friends now have codes: do not change quilt generation in `src/puzzle.ts`, or shared codes and past daily quilts change.
