@@ -35,6 +35,8 @@ class Herd {
 }
 type Bit = { x: number; y: number; z: number; vx: number; vy: number; vz: number; life: number; full: number; size: number; r: number; g: number; b: number; spin: number; flat: boolean };
 type Note = { text: string; word?: Parameters<Glyphs['word']>[0]; x: number; y: number; z: number; t: number; hex: number; size: number };
+/** Gate colours: at rest, and brighter for the one you are lined up with. */
+const GATE = { both: [0x7a3fd0, 0x9a4dff], best: [0xf2a91c, 0xffb400], good: [0x1f8fe0, 0x0a9dff], bad: [0xe0342c, 0xff2a20] };
 type Arch = { group: T.Group; panel: T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial> };
 
 export class View {
@@ -268,7 +270,8 @@ export class View {
         const wide = gate.half * 2, good = isGood(gate), chosen = aim === k, taken = row.used > 0 && chosen, fade = row.used ? Math.max(0, 1 - row.used * 5) : 1;
         arch.group.visible = fade > 0; arch.group.position.set(gate.x, 0, z); arch.panel.scale.set(wide - 0.2, taken ? 1 + row.used * 2 : 1, 1);
         // Blue helps, red hurts, purple does both, gold is as good as it gets. The one you are lined up with gets brighter, and nothing moves: moving posts pulled the eye off the road.
-        arch.panel.material.color.setHex(gate.also ? 0x7a3fd0 : good ? (gate.cap !== undefined && gate.v >= gate.cap ? 0xf2a91c : 0x1f8fe0) : 0xe0342c); arch.panel.material.opacity = Math.min(0.95, (0.55 + gate.flash * 0.2 + (chosen ? 0.28 : 0)) * fade);
+        arch.panel.material.color.setHex(GATE[gate.also ? 'both' : !good ? 'bad' : gate.cap !== undefined && gate.v >= gate.cap ? 'best' : 'good'][chosen ? 1 : 0]!);
+        arch.panel.material.opacity = Math.min(0.95, (0.45 + gate.flash * 0.2 + (chosen ? 0.5 : 0)) * fade);
         this.posts.put(gate.x - gate.half + 0.1, 0, z, 1); this.posts.put(gate.x + gate.half - 0.1, 0, z, 1);
         if (fade > 0 && !taken) this.gateText(gate, z, t, fade);
       });
