@@ -25,7 +25,7 @@ const ICON = {
   pause: svg('<path d="M8 5v14M16 5v14" stroke-width="4"/>'), back: svg('<path d="M15 5l-7 7 7 7" stroke-width="3.4"/>'),
   on: svg('<path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path d="M15.500 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/>'), off: svg('<path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>'),
   cloud: svg('<path d="M7 18.500h10.200a4.200 4.200 0 0 0 .6-8.350A6 6 0 0 0 6.300 9.700 4.450 4.450 0 0 0 7 18.500z" fill="currentColor"/>'),
-  lock: svg('<rect x="5" y="11" width="14" height="9.500" rx="2.500" fill="currentColor"/><path d="M8 11V8a4 4 0 018 0v3"/>'), tick: svg('<path d="M5 12.500l4.500 4.500L19 7.500" stroke="#3f8a4c" stroke-width="4"/>'),
+  shut: svg('<path d="M6 6l12 12M18 6L6 18" stroke-width="3.4"/>'), lock: svg('<rect x="5" y="11" width="14" height="9.500" rx="2.500" fill="currentColor"/><path d="M8 11V8a4 4 0 018 0v3"/>'), tick: svg('<path d="M5 12.500l4.500 4.500L19 7.500" stroke="#3f8a4c" stroke-width="4"/>'),
   cup: svg('<path d="M5 9h11v5a5 5 0 01-5 5h-1a5 5 0 01-5-5zM16 10h1.500a2.500 2.500 0 010 5H16M8 3v2.500M12.500 3v2.500"/>'), clock: svg('<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 2M9.500 2.500h5"/>'),
 };
 const time = (s: number) => { s = Math.ceil(s); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -90,12 +90,21 @@ function begin(s: Stage, n: number, date = '') {
   run = new Run(s, holeNow().perk, save.relaxed); view.zoom = 1; view.lift = 0; view.load(run, holeNow().id);
   app.innerHTML = `<div id="hud"><div class="bar"><button class="round" data-do="pause" aria-label="Pause">${ICON.pause}</button><div id="clock" role="timer"></div>
     <div id="size"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="25" fill="#2a2440" stroke="#5b5478" stroke-width="6"/><circle class="fill" cx="28" cy="28" r="25" fill="none" stroke="#f2b63c" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/></svg><b></b></div></div>
-    <div class="cards">${Object.entries(s.need).map(([id, k]) => card(id, k)).join('')}</div></div>
+    <div class="cards">${Object.entries(s.need).map(([id, k]) => card(id, k)).join('')}</div>${mine().length > 1 ? `<button id="wear" data-do="pick" aria-label="${holeNow().name}. Change hole"><img src="${view.picture(holeNow().id, true, 200)}" alt=""><span>${holeNow().name}<small>Change hole</small></span></button>` : ''}</div>
     <div id="hint"><h2>${n ? `${n}. ` : ''}${s.name}</h2><p>${n !== 1 ? '' : touch ? (save.stick === 'free' ? 'Put your thumb anywhere and slide to steer. ' : 'Slide your thumb in the circle to steer. ') : 'Click where to go, or hold to keep moving. '}${s.tip}</p></div>${n === 1 && !save.taught && !touch ? '<div id="teach"><i></i></div>' : ''}`;
   app.classList.toggle('fingers', touch); joy.classList.toggle('teach', n === 1 && !save.taught);
   hud = { clock: $('#clock'), size: $('#size'), ring: document.querySelector('#size .fill')!, cards: new Map([...app.querySelectorAll<HTMLElement>('.need')].map(e => [e.dataset.id!, e])) };
   drawHud();
 }
+const mine = () => { const d = deeds(save); return HOLES.filter(h => earned(h, d)); };
+/** Changing holes before the first move. Choosing one sets the same stage up again, as its twist counts from the start. */
+function pick() {
+  if (screen !== 'play' || moving || run.over || sheet.open) return;
+  dots(); const now = holeNow().id;
+  open(`<div id="pick"><div class="head"><h2 tabindex="-1">Choose a hole</h2><button class="round" data-do="close" aria-label="Close">${ICON.shut}</button></div><div class="holes">${mine().map(h => `<button class="hole${h.id === now ? ' on' : ''}" data-hole="${h.id}" aria-pressed="${h.id === now}"><img src="${view.picture(h.id, true, 200)}" alt=""><span><h2>${h.name}${h.id === now ? ICON.tick : ''}</h2><p>${h.twist}</p></span></button>`).join('')}</div></div>`);
+  sheet.querySelector('h2')!.focus({ preventScroll: true }); sheet.scrollTop = 0;
+}
+const picking = () => sheet.open && !!sheet.querySelector('#pick');
 const again = () => (day ? begin(daily(day), 0, day) : begin(stage(number), number));
 function drawHud() {
   if (!hud) return;
@@ -174,7 +183,7 @@ const resume = () => { paused = false; closeSheet(); };
 
 const acts: Record<string, () => void> = {
   play: () => { const n = nextUp() || 1; begin(stage(n), n); }, stages, holes, home: () => home(screen === 'play'), daily: () => begin(daily(today()), 0, today()),
-  progress, close: closeSheet, pause, resume, again, next: () => begin(stage(number + 1), number + 1), calm: () => { save.relaxed = true; keep(); again(); },
+  progress, close: closeSheet, pick, pause, resume, again, next: () => begin(stage(number + 1), number + 1), calm: () => { save.relaxed = true; keep(); again(); },
   timed: () => { save.relaxed = false; keep(); stages(); }, relaxed: () => { save.relaxed = true; keep(); stages(); },
   sound: () => { save.sound = !save.sound; keep(); if (save.sound) wakeSound(); else hush(); document.querySelectorAll('[data-do=sound]').forEach(b => { b.outerHTML = soundButton(); }); },
 };
@@ -184,11 +193,12 @@ document.addEventListener('click', e => {
   if (b.dataset.do) { play('tap'); acts[b.dataset.do]?.(); }
   else if (b.dataset.side) { play('tap'); save.stick = STICKS.find(k => k === b.dataset.side)!; keep(); sheet.querySelector('#side p')!.textContent = sideNote(); sheet.querySelectorAll<HTMLElement>('[data-side]').forEach(o => o.setAttribute('aria-pressed', String(o === b))); }
   else if (b.dataset.stage) { play('tap'); const n = Number(b.dataset.stage); begin(stage(n), n); }
-  else if (b.dataset.hole) { const h = holeOf(b.dataset.hole); if (!earned(h, deeds(save))) { play('blocked'); return; } play('tap'); save.hole = h.id; keep(); view.wear(h.id); const y = app.querySelector('.page')!.scrollTop; holes(); app.querySelector('.page')!.scrollTop = y; }
+  else if (b.dataset.hole) { const h = holeOf(b.dataset.hole); if (!earned(h, deeds(save))) { play('blocked'); return; } play('tap'); if (picking()) { if (h.id === holeNow().id) closeSheet(); else { save.hole = h.id; keep(); again(); } return; } save.hole = h.id; keep(); view.wear(h.id); const y = app.querySelector('.page')!.scrollTop; holes(); app.querySelector('.page')!.scrollTop = y; }
 });
-sheet.addEventListener('cancel', e => { e.preventDefault(); if (paused) resume(); else if (screen === 'home') closeSheet(); });
+sheet.addEventListener('cancel', e => { e.preventDefault(); if (paused) resume(); else if (screen === 'home' || picking()) closeSheet(); });
 addEventListener('popstate', () => {
-  if (screen === 'play' && !sheet.open && !run.over) { history.pushState({ pv: 1 }, ''); pause(); }
+  if (picking()) { history.pushState({ pv: 1 }, ''); closeSheet(); }
+  else if (screen === 'play' && !sheet.open && !run.over) { history.pushState({ pv: 1 }, ''); pause(); }
   else if (screen === 'play') { screen = 'home'; stages(); }
   else if (screen !== 'home') home(false);
 });
@@ -231,7 +241,7 @@ function ring() {
   stick.hidden = !p; if (p) stick.style.transform = `translate(${p.x}px, ${p.y}px)`;
 }
 /** The clock only starts once the player moves. */
-function started() { moving = true; setTimeout(() => document.querySelector('#hint')?.classList.add('away'), number === 1 ? 2600 : 1900); document.querySelector('#teach')?.remove(); joy.classList.remove('teach'); }
+function started() { moving = true; setTimeout(() => document.querySelector('#hint')?.classList.add('away'), number === 1 ? 2600 : 1900); document.querySelector('#teach')?.remove(); document.querySelector('#wear')?.remove(); joy.classList.remove('teach'); }
 const KEYS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
 addEventListener('keydown', e => {
   if (screen !== 'play') return;

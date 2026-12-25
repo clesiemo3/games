@@ -43,6 +43,15 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .need.done { background: #d7efc6; }
 .need.done img { opacity: .55; }
 .need svg { width: 21px; height: 21px; margin: auto; }
+#wear { justify-self: center; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 3px 16px 3px 5px; border-radius: 17px; background: var(--paper); box-shadow: 0 3px 0 rgba(42, 36, 64, .28); font-weight: 800; font-size: 15.5px; line-height: 1.15; text-align: left; }
+#wear img { width: 52px; height: 42px; object-fit: contain; border-radius: 12px; background: #cfe3c0; }
+#wear small { display: block; font-size: 13px; font-weight: 700; color: var(--deep); }
+#wear:active { transform: translateY(2px); box-shadow: none; }
+#pick .head { position: sticky; top: -22px; z-index: 1; margin: -22px -20px 0; padding: 16px 16px 10px 20px; background: var(--paper); }
+#pick .head h2 { flex: 1; font-size: 23px; text-align: left; outline: 0; }
+#pick .holes { padding-top: 5px; }
+#pick .hole { background: #f4e8cf; padding-right: 10px; grid-template-columns: 78px 1fr; } #pick .hole img { width: 78px; height: 68px; }
+#pick .hole h2 { font-size: 17px; letter-spacing: 0; } #pick .hole p { margin: 0; }
 #hint { position: fixed; left: 50%; bottom: calc(var(--bottom) + 9vh); transform: translateX(-50%); width: min(88vw, 370px); padding: 13px 18px; border-radius: 20px; background: var(--paper); text-align: center; pointer-events: none; transition: opacity .5s, transform .5s; box-shadow: 0 4px 0 rgba(42, 36, 64, .22); }
 #hint h2 { font-size: 19px; font-weight: 800; }
 #hint p { font-size: 15.5px; color: #4d4566; }
