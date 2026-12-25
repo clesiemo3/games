@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { slow } from '../../scripts/slow.ts';
 import assert from 'node:assert/strict';
 import * as S from '../src/sim.ts';
 import { HAT, LEVELS, starsOn } from '../src/data.ts';
@@ -7,7 +8,7 @@ import { REWARDS } from '../src/rewards.ts';
 import { levelOpen, levelTotal, opened, read, starsAt, total } from '../src/store.ts';
 import { LEVEL_PLANS, PLANS, careless, mapIds, run } from './bot.ts';
 
-test('every map on every level can be won by at least one sensible plan', () => {
+slow('every map on every level can be won by at least one sensible plan', () => {
   const wins = LEVELS.map(() => 0);
   LEVELS.forEach((l, level) => { for (const seed of [1, 2]) {
     const row = mapIds.map(i => LEVEL_PLANS.filter(p => run(i, p, seed, { level }).won).length);
@@ -18,7 +19,7 @@ test('every map on every level can be won by at least one sensible plan', () => 
   const beaten = PLANS.reduce((n, p) => n + mapIds.filter(i => run(i, p, 1).won && !run(i, p, 1, { level: 3 }).won).length, 0);
   console.log(`Tiny Tiger beats ${beaten} winning House Cat games out of ${PLANS.length * 12}`); assert.ok(beaten >= 8);
 });
-test('a careless player wins most maps as a Kitten and hardly any as a Tiny Tiger', () => {
+slow('a careless player wins most maps as a Kitten and hardly any as a Tiny Tiger', () => {
   const count = (level: number) => mapIds.map(i => Array.from({ length: 12 }, (_, s) => careless(i, s + 1, level)).filter(r => r.won).length), kitten = count(0), tiger = count(3);
   console.log(`careless wins of 12: Kitten ${kitten.join(' ')}, Tiny Tiger ${tiger.join(' ')}`);
   assert.ok(kitten.filter(n => n > 6).length >= 8); assert.ok(tiger.reduce((a, b) => a + b) <= 8);

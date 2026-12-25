@@ -23,6 +23,8 @@ jobs:
         with:
           node-version: 24
       - run: scripts/build.sh
+        env:
+          ESSENTIAL: 1 # leaves out the simulated players, which scripts/hooks/pre-push ran before the push
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

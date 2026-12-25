@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Runs every test before a push to main, which publishes. Switch it on once per clone: git config core.hooksPath scripts/hooks
+set -uo pipefail
+while read -r _ commit remote _; do
+  [ "$remote" = refs/heads/main ] || continue
+  [[ "$commit" =~ [1-9a-f] ]] || continue # deleting a branch
+  echo "Testing every game before publishing..."
+  "$(git rev-parse --show-toplevel)/scripts/test-all.sh" "$commit" </dev/null || { echo "Not pushed: a test failed." >&2; exit 1; }
+done

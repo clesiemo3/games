@@ -1,8 +1,8 @@
-import test from 'node:test';
+import { slow } from '../../scripts/slow.ts';
 import assert from 'node:assert/strict';
 import { LEVELS, levelSeed } from '../src/levels.ts';
 import { needed, rate } from '../scripts/play.ts';
-test('every level can be won, none is unfair, and careless play is not enough later on', () => {
+slow('every level can be won, none is unfair, and careless play is not enough later on', () => {
   const games = 150; let late = 0;
   LEVELS.forEach((l, i) => {
     const run = (who: 'careful' | 'careless') => rate(Array.from({ length: games }, (_, g) => needed(l, levelSeed(i + 1, 5000 + g), who, l.moves)), l.moves);

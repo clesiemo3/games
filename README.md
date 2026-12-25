@@ -15,6 +15,12 @@ Each folder with a `package.json` is one game. `home/index.html` is the page tha
 
 Pushing to `main` runs `scripts/build.sh`, which tests and builds every game into `_site/<folder>/`, then publishes `_site/` to GitHub Pages. If a test or build fails, nothing is published and the live site stays as it is.
 
+GitHub leaves out the slow tests, where simulated players go through whole games (`slow` in `scripts/slow.ts`). Those run on your own machine before each push to `main`, with everything else, and a failure stops the push. Switch that on once per clone:
+
+    git config core.hooksPath scripts/hooks
+
+`scripts/test-all.sh` runs the same tests at any time.
+
 ## Adding a game
 
 1. Make a folder whose name is its address: `my-game` becomes `/games/my-game/`.

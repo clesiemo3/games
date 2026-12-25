@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { slow } from '../../scripts/slow.ts';
 import assert from 'node:assert/strict';
 import { CHAINS, ORDERED, askable, tool, top, units, type Kind } from '../src/items.ts';
 import { ASKS, CHAPTERS, PEOPLE, PRICE, TASKS, pay } from '../src/story.ts';
@@ -64,7 +65,7 @@ test('every item, face, room and sampler picture draws', () => {
   for (const [i, m] of MOTIFS.entries()) { assert.equal(new Set(m.rows.map(r => r.length)).size, 1, m.name); assert.equal(m.rows.length, 8, m.name); assert.ok(!/undefined|NaN/.test(motif(i))); }
 });
 
-test('the sensible player finishes the whole story from 60 seeds, and carries on after it', () => {
+slow('the sensible player finishes the whole story from 60 seeds, and carries on after it', () => {
   const totals: number[] = [], chapters: number[][] = [[], [], [], [], []];
   for (const seed of SEEDS) {
     const s = begin(seed), marks = finish(s);
@@ -75,7 +76,7 @@ test('the sensible player finishes the whole story from 60 seeds, and carries on
   }
   console.log(`  moves to the ending: least ${Math.min(...totals)}, middle ${quantile(totals, 0.5)}, most ${Math.max(...totals)}; by chapter (middle) ${chapters.map(c => quantile(c, 0.5)).join(', ')}`);
 });
-test('a player who tidies late still finishes: only merges when the board is nearly full', () => {
+slow('a player who tidies late still finishes: only merges when the board is nearly full', () => {
   const totals: number[] = []; let least = 99; note.putBacks = 0;
   for (const seed of SEEDS.slice(0, 20)) {
     const s = begin(seed); let guardMoves = 0;
@@ -88,13 +89,13 @@ test('a player who tidies late still finishes: only merges when the board is nea
   }
   console.log(`  late tidier: middle ${quantile(totals, 0.5)} moves, fewest free squares ${least}, put back ${note.putBacks} things`);
 });
-test('a careless player does not finish in the same number of moves, and gets jammed', () => {
+slow('a careless player does not finish in the same number of moves, and gets jammed', () => {
   let won = 0; const got: number[] = []; let jams = 0;
   for (const seed of SEEDS) { const s = begin(seed), r = dice(seed); let tries = 0; while (s.moves < 2500 && tries++ < 20000 && !ended(s)) carelessStep(s, r); won += +ended(s); got.push(s.done.length); jams += +isFull(s); }
   console.log(`  careless: ${won} of ${SEEDS.length} finished, middle ${quantile(got, 0.5)} of 20 repairs (most ${Math.max(...got)}), board full at the end in ${jams}`);
   assert.equal(won, 0);
 });
-test('a full board can always be recovered, and the story then finished', () => {
+slow('a full board can always be recovered, and the story then finished', () => {
   let boards = 0, worst = 0;
   for (const seed of SEEDS) {
     const s = begin(seed), r = dice(seed + 7);
