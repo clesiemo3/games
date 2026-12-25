@@ -69,3 +69,4 @@ dialog .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px;
 @media (max-height: 600px) { .logo { margin-top: 0; font-size: min(12vw, 64px); } .big { min-height: 56px; } .title .menu { gap: 9px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; } .shout.on { animation-duration: 2.4s !important; } .swipe { animation: none; } }
 @media (max-width: 375px) { .head { gap: 9px; } .head h2 { font-size: 22px; } }
+.all { pointer-events: auto; justify-self: center; display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 18px; border-radius: 14px; background: var(--paper); border: 3px solid var(--ink); color: inherit; font-weight: 800; text-decoration: none; touch-action: manipulation; }

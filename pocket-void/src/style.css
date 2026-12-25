@@ -140,3 +140,4 @@ dialog .need { background: #f4ead6; box-shadow: none; }
 .gift img { width: 74px; height: 64px; object-fit: contain; }
 @media (max-height: 700px) { #hint { bottom: calc(var(--bottom) + 5vh); } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; } #teach i, #joy i { animation: none !important; } }
+.round.all { pointer-events: auto; width: auto; display: flex; align-items: center; gap: 7px; padding: 0 16px; color: inherit; font-weight: 800; text-decoration: none; touch-action: manipulation; }

@@ -39,6 +39,7 @@ function home() {
   const run = streak();
   app.className = 'home';
   app.innerHTML = `
+    <a class="all" href="https://clesiemo3.com/games/"><span aria-hidden="true">‹</span> All games</a>
     <header><div class="pile">${NAMED.map((name, i) => `<figure>${catPicture(i)}<figcaption>${name}</figcaption></figure>`).join('')}</div>
       <h1>Catnap Quilt</h1><p>Find every cat a patch of its own.</p></header>
     <button class="daily" data-code="${day}"><span><small>${niceDay()}</small><b>Today’s quilt</b>

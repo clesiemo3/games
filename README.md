@@ -25,7 +25,7 @@ GitHub leaves out the slow tests, where simulated players go through whole games
 
 1. Make a folder whose name is its address: `my-game` becomes `/games/my-game/`.
 2. Give it `test` and `build` scripts in `package.json`, a committed `package-lock.json`, relative asset paths (`base: "./"` in Vite) and output in `dist/`.
-3. Give it a link preview, so a texted link shows a picture: `public/preview.png` (1200 by 630), `public/icon.png` (512 by 512) and the `og:` tags, as in `catnap-quilt/index.html`. Draw them from the game's own art by adding it to `scripts/previews.mjs`. The build stops if any of this is missing.
+3. Give it a link preview, so a texted link shows a picture: `public/preview.png` (1200 by 630), `public/icon.png` (512 by 512) and the `og:` tags, as in `catnap-quilt/index.html`. Draw them from the game's own art by adding it to `scripts/previews.mjs`. The build stops if any of this is missing. Its main menu also needs the "All games" link back to the games page (`class="all"` in any game).
 4. Add it to `home/index.html` and to the list above. Its card there shows the game's own `preview.png`, so there is nothing to copy. Then add one or two of its characters to the collage in `scripts/cast.ts` and run `node scripts/previews.mjs`.
 5. Add it to the Games list on the [clesiemo3.com](https://clesiemo3.com/) home page, which is `index.html` in the `clesiemo3.github.io` repo.
 

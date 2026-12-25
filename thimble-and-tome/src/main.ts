@@ -374,6 +374,7 @@ function openGuide(only?: Kind) {
 function openMenu() {
   const el = sheet('Thimble &amp; Tome', `<button class="row" id="snd" role="switch" aria-checked="${save.sound}"><span>Sounds</span><i></i></button>
     <button class="row" id="how"><span>How to play</span></button><button class="row" id="sofar"><span>The story so far</span></button>
+    <a class="row link" href="https://clesiemo3.com/games/"><span aria-hidden="true">‹</span> All games</a>
     <button class="row" id="again"><span>Start over</span></button><p class="from">Saved after every move.</p><div id="saves"><p>Your progress is saved on this device only.</p></div>`);
   saves.panel($('#saves', el));
   $('#snd', el).addEventListener('click', e => { save.sound = !save.sound; keep(); (e.currentTarget as Element).setAttribute('aria-checked', String(save.sound)); play('pop'); });
@@ -448,7 +449,7 @@ function longSampler() {
   return `<p class="from">Each visitor you help adds a third of a picture. ${full} finished.</p><div class="motifs">${Array.from({ length: full - from + 1 }, (_, i) => { const n = full - i; return `<figure>${motif(n, n === full ? part : 1)}<figcaption>${n === full && !part ? 'Next' : MOTIFS[n % MOTIFS.length].name}</figcaption></figure>`; }).join('')}</div>`;
 }
 function openTitle() {
-  const begun = s.moves > 0, el = openScreen('title', `<svg preserveAspectRatio="xMidYMax meet" viewBox="-20 -14 760 714">${house(s.done, chapterOf(s))}</svg><div class="name"><h1><span>Thimble</span> <i>&amp;</i> <span>Tome</span></h1><p>A cosy merge game of thread, books and one old secret.</p><button class="main" data-close>${begun ? 'Carry on' : 'Come in'}</button></div>`, () => talk(drawTips));
+  const begun = s.moves > 0, el = openScreen('title', `<svg preserveAspectRatio="xMidYMax meet" viewBox="-20 -14 760 714">${house(s.done, chapterOf(s))}</svg><div class="name"><h1><span>Thimble</span> <i>&amp;</i> <span>Tome</span></h1><p>A cosy merge game of thread, books and one old secret.</p><button class="main" data-close>${begun ? 'Carry on' : 'Come in'}</button><a class="all" href="https://clesiemo3.com/games/"><span aria-hidden="true">‹</span> All games</a></div>`, () => talk(drawTips));
   $('.main', el).addEventListener('click', () => play('page'));
 }
 

@@ -39,7 +39,7 @@ function drawMap() {
   const at = (i: number) => ({ x: w / 2 + Math.sin(i * 1.05) * Math.min(w * 0.31, 170), y: 86 + i * GAP + Math.floor(i / 6) * 52 });
   const pts = LEVELS.map((_, i) => at(i)); let d = `M${pts[0].x} ${pts[0].y}`;
   for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], m = (a.y + b.y) / 2; d += ` C${a.x} ${m} ${b.x} ${m} ${b.x} ${b.y}`; }
-  map.innerHTML = `<header class="top"><h1 class="logo">Thrice Nice</h1>
+  map.innerHTML = `<a class="all" href="https://clesiemo3.com/games/"><span aria-hidden="true">‹</span> All games</a><header class="top"><h1 class="logo">Thrice Nice</h1>
     <button class="round" data-do="worlds" aria-label="Change the look">${icon(ICONS.paint)}</button><button class="round" data-do="mute" aria-label="Sound">${icon(save.sound ? ICONS.on : ICONS.off)}</button><button class="round" data-do="help" aria-label="How to play">${icon(ICONS.menu)}</button></header>
     <div class="modes"><button class="mode card" data-do="endless"><span class="art"></span><span><b>Endless</b><small>${save.endless ? 'Best ' + num(save.endless) : 'No limit, no losing'}</small></span></button>
     <button class="mode card" data-do="daily"><span class="art"></span><span><b>Daily</b><small>${day ? 'Best ' + num(day) : 'Same for everyone'}</small></span></button></div>

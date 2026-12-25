@@ -44,7 +44,7 @@ function title() {
     <h1 class="logo"><b>exactly</b>As Advertised</h1><p class="tag">The game from the ad. The actual one.</p>
     <div class="menu"><button class="big" data-do="next">${done ? '<span>Play the last stage again</span>' : `<span>${save.won.length ? 'Continue' : 'Play'}<br><small>${next + 1}. ${STAGES[next]!.name}</small></span>`}</button>
     <div class="row"><button class="mid" data-do="stages">Stages</button><button class="mid ${canBuy() ? 'nudge' : ''}" data-do="shop">Workshop</button></div>
-    <button class="mid" data-do="endless"><span>Endless road<br><small>${save.best ? `best ${save.best} m` : 'how far can you get?'}</small></span></button></div></div>`;
+    <button class="mid" data-do="endless"><span>Endless road<br><small>${save.best ? `best ${save.best} m` : 'how far can you get?'}</small></span></button><a class="all" href="https://clesiemo3.com/games/"><span aria-hidden="true">‹</span> All games</a></div></div>`;
   saves.changed();
 }
 let after: (() => void) | null = null; // what closing the open window leads to

@@ -56,7 +56,7 @@ function home(fresh = true) {
     <div class="menu"><button class="big go" data-do="play">${n ? (n === 1 ? 'Play' : `Play stage ${n}`) : 'Play again'}</button>
     <div class="pair"><button class="big" data-do="stages">Stages</button><button class="big" data-do="holes">Holes</button></div>
     <button class="big" data-do="daily">Stage of the day ${done ? ICON.tick.replace('<svg', '<svg width="24" height="24"') : ''}</button>
-    <div class="small"><button class="round" data-do="progress" aria-label="Your progress and sign-in">${ICON.cloud}</button>${soundButton()}</div></div></section>`;
+    <div class="small"><a class="round all" href="https://clesiemo3.com/games/"><span aria-hidden="true">‹</span> All games</a><button class="round" data-do="progress" aria-label="Your progress and sign-in">${ICON.cloud}</button>${soundButton()}</div></div></section>`;
   saves.changed();
 }
 function progress() { open(`<h2>Your progress</h2><div id="saves"><p>Your progress is saved on this device only.</p></div><div class="menu"><button class="big go" data-do="close">Done</button></div>`); saves.panel($('#saves')); }
