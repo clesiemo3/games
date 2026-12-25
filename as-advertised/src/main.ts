@@ -11,6 +11,8 @@ import { PLACES, STAGES, buildEndless, buildStage, placeAt } from './stages.ts';
 import { after as saved, keep, read, save } from './store.ts';
 import { Steer } from './steer.ts';
 import { View } from './view.ts';
+import { startReports } from '../../shared/reports.ts';
+import { startUpdates } from '../../shared/updates.ts';
 import { startSaves } from '../../shared/saves.ts';
 import { advertised } from '../../shared/merges.ts';
 
@@ -64,7 +66,9 @@ function stages(then: () => void = title) {
   }).join('')}</div></section>`).join('')}<p style="margin-bottom:0">A red dot means a boss is waiting.</p>`, then);
 }
 /** Signing in leaves the page, so this is only on the first screen. */
-function progress() { open(`${head('Your progress')}</div><div id="saves"><p>Your progress is saved on this device only.</p></div>`, title); saves.panel($('#saves')); }
+function progress() { open(`${head('Your progress')}</div><div id="saves"><p>Your progress is saved on this device only.</p></div><div id="report"></div><div id="version"></div>`, title); saves.panel($('#saves')); trouble(); }
+/** "Report a problem" and the version, in the window that is open. */
+function trouble(back?: () => void) { reports.panel($('#report'), close, back); updates.panel($('#version')); }
 function shop(then: () => void = title) {
   const at = sheet.open ? sheet.scrollTop : 0;
   open(`${head('Workshop')}${purse()}</div><p style="margin-bottom:0">Coins come from playing. There is nothing to buy with real money, unlike in the ad.</p><div class="shop">${UPGRADE_IDS.map(id => {
@@ -75,20 +79,24 @@ function shop(then: () => void = title) {
 }
 function pause() {
   if (mode !== 'play') return;
-  mode = 'paused'; hush(); keys.clear();
-  open(`<div class="head"><h2>Paused</h2>${soundButton()}</div><p>The horde is waiting politely.</p><div class="stack"><button class="big" data-do="resume">Carry on</button><button class="mid" data-do="retry">Start again</button><button class="mid" data-do="home">Leave the road</button></div>`, resume);
+  mode = 'paused'; hush(); keys.clear(); reports.note(`paused at ${Math.round(sim.dist)} m, squad ${sim.squad}`); rest();
+}
+function rest() {
+  open(`<div class="head"><h2>Paused</h2>${soundButton()}</div><p>The horde is waiting politely.</p><div class="stack"><button class="big" data-do="resume">Carry on</button><button class="mid" data-do="retry">Start again</button><button class="mid" data-do="home">Leave the road</button></div><div id="report"></div><div id="version"></div>`, resume);
+  trouble(rest);
 }
 function resume() { if (mode !== 'paused') return; close(); wake(); mode = 'play'; before = 0; steer.letGo(); }
 
 // ---- a run ----
 function start(which: number) {
   stage = which; close(); wake(); view.reset();
-  const course = which < 0 ? buildEndless() : buildStage(which, 1 + Math.floor(Math.random() * 1e6));
+  const seeds = [0, 0].map(() => 1 + Math.floor(Math.random() * 1e6)), course = which < 0 ? buildEndless() : buildStage(which, seeds[0]!);
   // Stuck on a stage? The box turns out to hold a few spares.
   if (lastLost !== which) lossesInARow = 0;
   const spare = which >= 0 ? Math.min(6, Math.max(0, lossesInARow - 1) * 2) : 0;
   if (spare) course.start = 1 + spare;
-  sim = new Sim(course, { ...save.up }, 1 + Math.floor(Math.random() * 1e6));
+  sim = new Sim(course, { ...save.up }, seeds[1]!);
+  reports.note(`${which < 0 ? 'endless' : `stage ${which + 1}`}, seeds ${seeds}, ${spare} spare, upgrades ${JSON.stringify(save.up)}`);
   mode = 'play'; left = ending = 0; slow = 1; before = 0; steer.letGo(); steer.set(0); tips = new Set();
   view.setPlace(which < 0 ? placeAt(0) : STAGES[which]!.place);
   app.innerHTML = `<div class="hud"><div class="bar"><button class="round" data-do="pause" aria-label="Pause">${icons.pause}</button><div class="track"></div><span class="purse">${icons.coin}<span class="won">0</span></span></div>
@@ -120,7 +128,7 @@ function powers() {
 const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)]!;
 function finish() {
   const won = sim.state === 'won', coins = sim.coins, far = Math.round(sim.dist);
-  save.coins += coins; hush();
+  save.coins += coins; hush(); reports.note(`${won ? 'won' : 'lost'} at ${far} m, squad ${sim.squad}, ${coins} coins`);
   const record = stage < 0 && far > save.best;
   if (record) save.best = far;
   let first = false;
@@ -152,7 +160,7 @@ function show() {
     case 'shell': view.puff(h.x, 0.6, -h.z, 3, [0xb9c4d6, 0x7f8ba3], 5, 0.2); play('hit'); break;
     case 'lose': view.tumble(h.x * 0.5 + sim.x * 0.5, 0, h.n); if (h.n > 1 || !(sim.time % 0.3 > 0.1)) view.note(`−${h.n}`, sim.x + 1.1, 1.6, 0, RED, h.n > 4 ? 1.3 : 0.85); play('lose'); if (h.n >= 3) flash(); break;
     case 'gate': {
-      view.bump(); play(h.good ? 'good' : 'bad');
+      view.bump(); play(h.good ? 'good' : 'bad'); reports.note(`gate ${h.gate.op} ${Math.floor(h.gate.v)} at ${Math.round(sim.dist)} m, squad ${sim.squad}`);
       const v = Math.floor(Math.abs(h.gate.v)), words = h.gain ? `${h.gain > 0 ? '+' : '−'}${Math.abs(h.gain)}` : h.gate.op === 'spread' ? '+1' : h.gate.op === 'rate' || h.gate.op === 'dmg' ? `+${v}%` : '+0';
       view.note(words, h.x, 3, 0, !h.good ? RED : (h.gain ?? 0) < 0 ? GOLD : GREEN, 1.7);
       if (h.good) { view.puff(h.x, 0.8, 0, 16, [0x9fdcff, 0xffffff, 0xffd23f], 5); view.ring(h.x, 0, 2.2); } else { flash(); if (h.gain < 0) view.tumble(h.x, 0, -h.gain); }
@@ -171,8 +179,8 @@ function show() {
     case 'blast': view.ring(h.x, h.z, h.r); if (h.r > 3) { view.puff(h.x, 1, -h.z, 40, [0xff7a3d, 0xffd23f, 0xe8332a], 10, 0.34); view.shake = Math.max(view.shake, 0.6); play('blast'); } else { if (sparks++ < 3) view.puff(h.x, 0.6, -h.z, 3, [0xff9d3d, 0xffd23f], 5, 0.2); play('hit'); } break;
     case 'warn': play('warn'); break;
     case 'slam': view.slam(h.x, h.w); play('slam'); break;
-    case 'boss': track(); say(`${BOSSES[h.id].name}<small>${BOSSES[h.id].line}</small>`); play('boss'); break;
-    case 'bossdown': track(); slow = 0.25; view.puff(h.x, 2, -h.z, 90, [...bits, 0xffd23f, 0xffffff], 12, 0.42); for (const r of [3, 5, 8]) view.ring(h.x, h.z, r); view.shake = 0.9; play('blast'); play('weapon'); break;
+    case 'boss': reports.note(`boss ${h.id}`); track(); say(`${BOSSES[h.id].name}<small>${BOSSES[h.id].line}</small>`); play('boss'); break;
+    case 'bossdown': reports.note('boss down'); track(); slow = 0.25; view.puff(h.x, 2, -h.z, 90, [...bits, 0xffd23f, 0xffffff], 12, 0.42); for (const r of [3, 5, 8]) view.ring(h.x, h.z, r); view.shake = 0.9; play('blast'); play('weapon'); break;
     case 'win': mode = 'ending'; ending = 1.1; say('Made it!'); play('win'); for (let i = 0; i < 5; i++) view.puff((i - 2) * 2, 3, -1, 22, [0xffd23f, 0x3fb6a8, 0xe8553f, 0xffffff], 6, 0.24); break;
     case 'over': mode = 'ending'; ending = 1.4; play('over'); break;
   }
@@ -229,7 +237,7 @@ addEventListener('blur', () => { keys.clear(); steer.loseMouse(); });
 for (const kind of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(kind, e => e.preventDefault());
 document.addEventListener('touchmove', e => { if (!sheet.open) e.preventDefault(); }, { passive: false });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); hush(); } });
-canvas.addEventListener('webglcontextlost', () => { if (mode === 'play') { pause(); sheet.querySelector('p')!.textContent = 'The phone needed its graphics memory back. Everything is still here.'; } });
+canvas.addEventListener('webglcontextlost', () => { reports.note('graphics memory lost'); if (mode === 'play') { pause(); sheet.querySelector('p')!.textContent = 'The phone needed its graphics memory back. Everything is still here.'; } });
 addEventListener('resize', () => { view.resize(); steer.loseMouse(); });
 sheet.addEventListener('cancel', e => { e.preventDefault(); after?.(); });
 
@@ -242,6 +250,7 @@ document.addEventListener('click', e => {
   const b = (e.target as Element).closest<HTMLElement>('[data-do], [data-stage], [data-buy]');
   if (!b) return;
   wake(); play('tap');
+  if (!b.dataset.stage) reports.note(b.dataset.do ?? `buy ${b.dataset.buy}`);
   if (b.dataset.stage) return start(Number(b.dataset.stage));
   if (b.dataset.buy) {
     const id = b.dataset.buy as UpgradeId, cost = upgradeCost(save.up[id]);
@@ -265,6 +274,8 @@ document.addEventListener('click', e => {
 });
 const backToResults = () => { results(); const nudge = sheet.querySelector('.nudge'); if (nudge && !canBuy()) { nudge.classList.remove('nudge'); nudge.textContent = 'Workshop'; } };
 
+const updates = startUpdates(import.meta.env.VITE_BUILD, () => (mode === 'paused' ? ' Updating ends this run.' : ''));
+const reports = startReports({ game: 'as-advertised', version: import.meta.env.VITE_BUILD, read: () => JSON.stringify(save), apply: text => { Object.assign(save, read(text)); keep(); title(); } });
 // Optional sign-in.
 const saves = startSaves({
   game: 'as-advertised', merge: advertised(upgradeCost), own: ['sound'],

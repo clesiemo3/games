@@ -2,13 +2,14 @@
 An original "steer a hole, swallow things, grow" game: 20 timed stages in 5 places, a stage for each date, and 10 holes to earn. TypeScript, Vite and three.js. All shapes, textures and sounds are made in code.
 
 ## Rules for this project
-- No ads, purchases, coins, tracking or network calls, apart from the optional sign-in (`../shared/`). Holes are earned by playing, never bought.
+- No ads, purchases, coins, tracking or network calls, apart from the optional sign-in, a problem report the player sends, and a look at `version.json` when they check for updates or open the report form (`../shared/`). Holes are earned by playing, never bought.
 - It shares only the general rules of its genre with other games. Name, things, places, words and sounds are our own.
 - No personal details in files. Ask before publishing or committing.
 
 ## Where things are
 - No drawing in these, so the tests can run them: `src/physics.ts` (tipping, falling, towers; fixed steps of 1/120 s), `src/game.ts` (size, targets, bombs, time, stars; `faults` checks a layout), `src/kinds.ts` (every thing, its true size and the hole size it needs), `src/layout.ts` (tools for arranging), `src/stages.ts` (the 20 stages and `daily`), `src/holes.ts` (how holes are earned, their twists), `src/bot.ts` (automatic player), `src/store.ts` (saves).
 - Drawing: `src/view.ts`, `src/models.ts` (things), `src/themes.ts` (places), `src/holelook.ts` (holes). `src/main.ts` joins it all: screens, steering, loop. `src/sound.ts`: sounds.
+- "Report a problem" and "Check for updates" (`reports` and `updates` in `src/main.ts`, code in `../shared/`) are in "Your progress" and the pause window, which opens again afterwards. `reports.note` writes down the stage or date, the hole, what happened to it and where. Updating starts the stage again. `test/stranger.test.ts` puts code in every part of a save, since a save can come from somebody else: a new part must be checked when read.
 - `src/poster.ts` and `scripts/pictures.mjs` draw the link preview and icon (`npm run pictures` with the server running).
 
 ## How play works

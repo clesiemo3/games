@@ -1,4 +1,4 @@
-// Everything saved on this device. It is only sent anywhere if the player signs in (`saves` in main.ts).
+// Everything saved on this device. It is only sent anywhere if the player signs in (`saves` in main.ts) or includes it in a problem report (`reports`).
 export type Game = { cells: string; elapsed: number; hints: number; done: boolean; at: number; counted?: boolean; treats?: number; retried?: boolean };
 export const TREATS = 3;
 export const treatsLeft = (g: Game) => g.treats ?? TREATS; // saves from before treats existed have none
@@ -16,8 +16,10 @@ export function read(text: string | null): Save | null {
     const s: Save = { ...blank, ...raw };
     for (const k of ['games', 'best', 'solved'] as const) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
     for (const k of ['days', 'pastDays'] as const) if (!Array.isArray(s[k])) s[k] = [];
+    // These numbers are shown on screen as they are, and a save can come from somebody else's report.
+    for (const k of ['best', 'solved'] as const) s[k] = Object.fromEntries(Object.entries(s[k]).filter(([, v]) => Number.isFinite(v)));
     s.games = Object.fromEntries(Object.entries(s.games).filter(([code, g]) =>
-      /^[A-H][0-9A-Z]{5}$/.test(code) && typeof g?.cells === 'string' && [g.elapsed, g.hints, g.at].every(Number.isFinite)));
+      /^[A-H][0-9A-Z]{5}$/.test(code) && typeof g?.cells === 'string' && [g.elapsed, g.hints, g.at, g.treats ?? 0].every(Number.isFinite)));
     return s;
   } catch { return null; }
 }

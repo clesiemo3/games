@@ -4,11 +4,11 @@ import { plain, same, type Merge } from './merges.ts';
 
 const LIVE = true; // true shows the sign-in button to everyone
 /** Where the service is, or '' to stay out of sight. If LIVE is off, opening a game once with ?try-saves shows it in that browser only. */
-export function find(at: { hostname: string; search: string } | undefined, live = LIVE) {
+export function find(at: { hostname: string; search: string } | undefined, live = LIVE, key = 'try-saves') {
   if (at?.hostname === 'localhost') return 'http://localhost:8790';
   if (at?.hostname !== 'clesiemo3.com') return '';
-  let trying = at.search.includes('try-saves');
-  try { if (trying) localStorage.setItem('try-saves', '1'); else trying = !!localStorage.getItem('try-saves'); } catch { /* fine */ }
+  let trying = at.search.includes(key);
+  try { if (trying) localStorage.setItem(key, '1'); else trying = !!localStorage.getItem(key); } catch { /* fine */ }
   return live || trying ? 'https://saves.clesiemo3.com' : '';
 }
 const SERVICE = find(globalThis.location);
@@ -39,7 +39,7 @@ export const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).re
 export const random = (n: number) => b64(crypto.getRandomValues(new Uint8Array(n)));
 
 class Refused extends Error { status: number; body: any; constructor(status: number, body: any) { super('refused'); this.status = status; this.body = body; } }
-async function call(service: string, method: string, path: string, token?: string, body?: unknown) {
+export async function call(service: string, method: string, path: string, token?: string, body?: unknown) {
   const text = body === undefined ? undefined : JSON.stringify(body);
   const r = await fetch(service + path, {
     method, body: text, signal: AbortSignal.timeout(10_000), keepalive: !!text && text.length < 60_000, // may finish after the page closes

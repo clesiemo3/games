@@ -13,6 +13,7 @@ An original match-three for friends, with three looks to compare: Bakery Window,
 - `src/themes/`: one file per theme, plain data and drawing functions. Add a theme: copy a file, change it, list it in `index.ts`. `src/art.ts` keeps each drawing once per size.
 - `src/main.ts`: screens, touch, windows. `src/players.ts`: the automatic players; the hint in the game is the careful one's move.
 - `src/store.ts`: saves on this device. `src/sound.ts`: made-up sounds, in the theme's voice. No music yet: Jimmy chooses it by ear.
+- "Report a problem" and "Check for updates" (`reports` and `updates` in `src/main.ts`, code in `../shared/`) are in "How it works". `reports.note` writes down the level or endless seed and every swap. `test/stranger.test.ts` puts code in every part of a save, since a save can come from somebody else: a new part must be checked when read.
 - `src/qa.ts`: dev only. `qa.unlock()`, `qa.level(12, 'tide')`, `qa.mode('daily')`, `qa.win()`, `qa.lose()`, `qa.auto()` (plays with pretend fingers), `qa.sheet('garden')` (every drawing).
 
 ## How play works

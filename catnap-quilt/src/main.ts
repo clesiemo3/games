@@ -7,6 +7,8 @@ import { calendarHtml, dayForCode, longestStreak } from './calendar';
 import { startLullaby, stopLullaby } from './lullaby';
 import { startSaves } from '../../shared/saves.ts';
 import { catnap } from '../../shared/merges.ts';
+import { startReports } from '../../shared/reports.ts';
+import { startUpdates } from '../../shared/updates.ts';
 
 const app = document.querySelector<HTMLElement>('#app')!;
 const sheet = document.querySelector<HTMLDialogElement>('#sheet')!;
@@ -70,6 +72,7 @@ function start(code: string, fromTap = false) {
   game.cells = [...game.cells].map((x, i) => (x === 'c' && !puzzle.solution.includes(i) ? '.' : x)).join('');
   undo = []; hint = null; drawn = []; arrived = ''; refused = ''; met = []; playing = !over(); lastTick = performance.now();
   address(code, app.className === 'home' && fromTap);
+  reports.note(`quilt ${code}${dailyDay && ` for ${dailyDay}`}, ${treatsLeft(game)} treats, ${game.cells}`);
   app.className = 'game';
   app.innerHTML = `
     <header><span><button data-do="home" aria-label="Back to start">‹</button><button data-do="rules" aria-label="How to play">?</button></span><div><b>${code === dailyCode(today()) ? 'Today’s quilt' : title(puzzle.tier.id)}</b><small>Code ${code}</small></div><span class="side"><time></time><span class="treats" role="img"></span></span></header>
@@ -150,6 +153,7 @@ const QUICK = 330; // longest gap, in milliseconds, between the two taps of a do
 /** Crosses go anywhere and come off again. Cats only go where they belong. A quick double tap always means a cat. */
 function tap(i: number, twice = false) {
   const x = game.cells[i];
+  reports.note(`tap ${i} on ${x}${twice ? ', double' : ''}`);
   if (isDog(i) || over() || x === 'c' || x === 'w') return;
   if (twice) {
     // The first tap only changed a cross: take it back, so the pair is one step for Undo.
@@ -175,7 +179,7 @@ function refuse(i: number) {
 }
 
 function win() {
-  tick(); playing = false; game.done = true;
+  tick(); playing = false; game.done = true; reports.note('solved');
   const id = puzzle.tier.id;
   if (!game.counted) {
     game.counted = true;
@@ -219,7 +223,7 @@ function wireBoard() {
     // A double tap uses up both taps, so a third one starts afresh.
     tapped = { i: brush || twice ? -1 : from, at: e.timeStamp };
     if (!brush) tap(from, twice);
-    else if (before !== game.cells) { undo.push(before); draw(); }
+    else if (before !== game.cells) { undo.push(before); draw(); reports.note(`drag, now ${game.cells}`); }
     from = -1;
   };
   cells.onpointercancel = () => { if (from >= 0 && brush && before !== game.cells) { undo.push(before); draw(); } from = -1; };
@@ -280,13 +284,14 @@ function rules() {
     <div class="hounds">${DOGS.map((name, i) => `<figure>${dogPicture(i)}<figcaption>${name}</figcaption></figure>`).join('')}</div>
     <p>Watch out for the <b>dogs</b>. On some quilts, no cat will sleep on the square directly above, below or beside a dog. Corners are fine.</p>
     <p>With <b>Crosses</b> on, tap a square to cross it off and tap again to undo it, or drag to fill a path. A quick <b>double tap</b> puts a cat there. Crosses are only notes, so they can’t be wrong.</p>
-    <p>With <b>Cats</b> on, tap where a cat should sleep. A wrong square costs a <b>fish treat</b>, and you have three. A single tap on a crossed square never costs one. Every quilt can be solved without guessing.</p>`);
+    <p>With <b>Cats</b> on, tap where a cat should sleep. A wrong square costs a <b>fish treat</b>, and you have three. A single tap on a crossed square never costs one. Every quilt can be solved without guessing.</p><div id="report"></div><div id="version"></div>`);
+  updates.panel($('#version', sheet)); reports.panel($('#report', sheet)); // Settings is only on the first screen, and trouble is mostly found in a quilt
 }
 function settings() {
   show(`<h2>Settings</h2><label><input type="checkbox" data-set="autoCross" ${save.autoCross ? 'checked' : ''}> Cross off squares around cats and dogs for me</label>
     <label><input type="checkbox" data-set="sound" ${save.sound ? 'checked' : ''}> Sounds</label>
-    <label><input type="checkbox" data-set="music" ${save.music ? 'checked' : ''}> Music</label><div id="saves"><p>Your progress is saved on this device only.</p></div>`);
-  saves.panel($('#saves', sheet));
+    <label><input type="checkbox" data-set="music" ${save.music ? 'checked' : ''}> Music</label><div id="saves"><p>Your progress is saved on this device only.</p></div><div id="report"></div><div id="version"></div>`);
+  saves.panel($('#saves', sheet)); reports.panel($('#report', sheet)); updates.panel($('#version', sheet));
 }
 const music = () => { try { startLullaby(audio()); } catch { /* no sound available */ } };
 function calendar(month = today().slice(0, 7)) {
@@ -296,7 +301,7 @@ function calendar(month = today().slice(0, 7)) {
 }
 sheet.onchange = e => {
   const box = e.target as HTMLInputElement;
-  save[box.dataset.set as 'autoCross' | 'sound' | 'music'] = box.checked; keep();
+  save[box.dataset.set as 'autoCross' | 'sound' | 'music'] = box.checked; keep(); reports.note(`${box.dataset.set} ${box.checked ? 'on' : 'off'}`);
   if (!save.music) stopLullaby(); else music();
   if (app.className === 'game') draw();
 };
@@ -339,13 +344,14 @@ document.addEventListener('click', e => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-do],[data-code],[data-tier]');
   if (save.music) music();
   if (!b) return;
+  if (b.dataset.do) reports.note([b.dataset.do, b.dataset.tool, b.dataset.month].filter(Boolean).join(' '));
   if (b.dataset.do) actions[b.dataset.do](b);
   else { sheet.close(); start(b.dataset.code ?? randomCode(b.dataset.tier!), true); }
 });
 
 function tick() {
   const now = performance.now();
-  if (playing && !document.hidden && !sheet.open) game.elapsed += Math.min(2, (now - lastTick) / 1000);
+  if (playing && !document.hidden && !document.querySelector('dialog[open]')) game.elapsed += Math.min(2, (now - lastTick) / 1000);
   lastTick = now;
 }
 setInterval(() => { if (playing) { tick(); $('time').textContent = clock(game.elapsed); } }, 500);
@@ -370,14 +376,18 @@ const open = () => {
   if (sheet.open) sheet.close();
   if (code) start(code); else home();
 };
+const current = () => { if (playing) tick(); return written(); };
+const changeSave = (text: string | null) => { replace(text); keep(); if (app.className === 'home') home(); else if (app.className === 'game') resume(); };
+const updates = startUpdates(import.meta.env.VITE_BUILD);
+const reports = startReports({ game: 'catnap-quilt', version: import.meta.env.VITE_BUILD, read: current, apply: changeSave });
 // Optional sign-in. Before `open`, because coming back from Google uses the address too.
 const saves = startSaves({
   game: 'catnap-quilt', merge: catnap, own: ['music', 'sound', 'autoCross', 'dogs', 'tool'],
   started: s => Object.keys(s.games ?? {}).length > 0 || Object.keys(s.solved ?? {}).length > 0,
-  read: () => { if (playing) tick(); return written(); },
+  read: current,
   // The quilt being played is left alone until the player is back on the first screen.
   busy: () => playing && undo.length > 0,
-  apply: text => { replace(text); keep(); if (app.className === 'home') home(); else if (app.className === 'game') resume(); },
+  apply: changeSave,
 });
 after.keep = saves.changed;
 addEventListener('popstate', open); // also fires when the # part changes

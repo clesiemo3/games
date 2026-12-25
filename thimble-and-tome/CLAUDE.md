@@ -11,6 +11,7 @@ A cosy merge-2 game for friends: merge sewing, cross stitch and book things, hel
 - `src/items.ts`: chains, names, what each tool drops. `src/story.ts`: chapters, requests, repairs, every spoken line, prices. `src/rules.ts`: all rules, pure and repeatable from the seed kept in the save.
 - `src/art.ts` items, `src/people.ts` faces and the cat, `src/house.ts` the library (a before and after drawing per repair), `src/motifs.ts` pictures of the endless sampler.
 - `src/main.ts`: screens and touch. `src/store.ts`: saves, with a spare copy. `test/player.ts`: the pretend players.
+- "Report a problem" and "Check for updates" (`reports` and `updates` in `src/main.ts`, code in `../shared/`) are in the menu. `reports.note` writes down every move, delivery, repair and undo. `test/stranger.test.ts` puts code in every part of a save, since a save can come from somebody else: a new part must be checked when read.
 
 ## How play works
 - 7 by 7 board. A dust sheet lifts when something merges directly beside it; the thing under it is then in tissue until a match is dropped on it.

@@ -16,6 +16,8 @@ import { TIPS, facts, gains, jobOf } from './words.ts';
 import { after, finished, keep, levelOpen, levelTotal, opened, read, save, slotOf, starsAt, total } from './store.ts';
 import { hush, play, wake } from './sound.ts';
 import { forget } from './sprites.ts';
+import { startReports } from '../../shared/reports.ts';
+import { startUpdates } from '../../shared/updates.ts';
 import { startSaves } from '../../shared/saves.ts';
 import { paws } from '../../shared/merges.ts';
 
@@ -81,8 +83,10 @@ function brief(id: number) {
 }
 /** Signing in leaves the page, so this is only on the first screen. */
 function progress() {
-  open(`<button class="x" data-do="close" aria-label="Close">${ICON.close}</button><h2>Your progress</h2><div id="saves"><p>Your progress is saved on this device only.</p></div>`); saves.panel($('#saves'));
+  open(`<button class="x" data-do="close" aria-label="Close">${ICON.close}</button><h2>Your progress</h2><div id="saves"><p>Your progress is saved on this device only.</p></div><div id="report"></div><div id="version"></div>`); saves.panel($('#saves')); trouble();
 }
+/** "Report a problem" and the version, in the window that is open. */
+function trouble(back?: () => void) { reports.panel($('#report'), shut, back); updates.panel($('#version')); }
 function how() {
   open(`<button class="x" data-do="close" aria-label="Close">${ICON.close}</button><h2>How to play</h2>
     <ul class="how"><li><i>${heroPicture('wizard')}</i><p>Tap a cushion, pick a cat and tap <b>Place</b>. The path lights up where that cat can hit.</p></li><li><i>${foePicture('cucumber')}</i><p>Enemies follow the path to your keep. You have <b>nine lives</b>. Nobody gets hurt: they run off, or fall asleep.</p></li>
@@ -112,7 +116,8 @@ function foePage(f: FoeId) {
 }
 function menu() {
   if (!g) return;
-  open(`<h2>${g.map.name}</h2><p class="lead">${LEVELS[g.level].name}${g.endless ? ', endless' : ''}. ${g.wave ? `Wave ${g.wave}${g.endless ? '' : ` of ${g.map.waves.length}`}.` : ''}</p><div class="stack"><button class="go" data-do="close">Keep playing</button><button data-do="sound2">${save.sound ? 'Sound is on' : 'Sound is off'}</button><button data-do="again">Start this map over</button><button data-do="back">Leave<small>Your place is kept from the start of this wave</small></button></div>`);
+  open(`<h2>${g.map.name}</h2><p class="lead">${LEVELS[g.level].name}${g.endless ? ', endless' : ''}. ${g.wave ? `Wave ${g.wave}${g.endless ? '' : ` of ${g.map.waves.length}`}.` : ''}</p><div class="stack"><button class="go" data-do="close">Keep playing</button><button data-do="sound2">${save.sound ? 'Sound is on' : 'Sound is off'}</button><button data-do="again">Start this map over</button><button data-do="back">Leave<small>Your place is kept from the start of this wave</small></button></div><div id="report"></div><div id="version"></div>`);
+  trouble(menu);
 }
 function result(isWin: boolean) {
   if (!g) return;
@@ -129,6 +134,7 @@ function result(isWin: boolean) {
 // ---- Battle screen ----
 function leave() { shut(); if (stage) stage.close(); stage = null; g = null; forget(); }
 function begin(b: Battle) {
+  reports.note(`map ${b.map.id}, level ${b.level}, seed ${b.seed}${b.endless ? ', endless' : ''}, wave ${b.wave}`);
   leave(); g = b; paused = false; acc = 0; ended = 0; leaks = {}; drawn = ''; clearPick();
   app.className = `game r${b.map.region}`;
   app.innerHTML = `<header id="top"><button class="round" data-do="menu" aria-label="Menu">${ICON.menu}</button><span class="chip" id="lives" aria-label="Lives">${ICON.heart}<b></b></span><span class="chip" id="coins" aria-label="Biscuits">${ICON.biscuit}<b></b></span><span class="chip" id="wave" aria-label="${LEVELS[b.level].name}">${pawArt(LEVELS[b.level].color)}<b></b></span><button class="round" id="speed" data-do="speed" aria-label="Speed"></button><button class="round" id="pause" data-do="pause"></button></header>
@@ -144,7 +150,7 @@ function remember() { if (g && !g.over && idle() && (g.wave || g.heroes.length))
 function banner(html: string, ms = 1900) { const b = $('#banner'); if (!b) return; b.innerHTML = html; b.hidden = false; b.classList.remove('in'); void b.offsetWidth; b.classList.add('in'); clearTimeout(Number(b.dataset.t)); b.dataset.t = String(setTimeout(() => { b.hidden = true; }, ms)); }
 function start() {
   if (!g) return; remember(); const bonus = S.earlyBonus(g);
-  if (!S.startWave(g)) return; play('wave'); clearPick(); if (hint === 'wave') hint = 'more';
+  if (!S.startWave(g)) return; reports.note(`wave ${JSON.stringify(S.pack(g))}`); play('wave'); clearPick(); if (hint === 'wave') hint = 'more';
   const boss = g.queue.find(q => FOES[q.foe].boss);
   banner(boss ? `<b>${[...new Set(g.queue.filter(q => FOES[q.foe].boss).map(q => FOES[q.foe].name))].join(', ').replace(/, (?=[^,]*$)/, ' and ')}!</b><span>${FOES[boss.foe].trait}</span>` : `<b>Wave ${g.wave}</b>${bonus ? `<span>+${bonus} for being early</span>` : ''}`, boss ? 3000 : 1400);
 }
@@ -227,7 +233,7 @@ function listen(canvas: HTMLCanvasElement) {
 
 // ---- Buttons ----
 function act(what: string, id: string) {
-  const b = g;
+  const b = g; reports.note(`${what} ${id}${spot >= 0 ? ` at ${spot}` : ''}${b ? `, ${b.coins} coins, ${b.t.toFixed(1)} s` : ''}`);
   switch (what) {
     case 'close': shut(); return; case 'how': how(); return; case 'progress': progress(); return; case 'book': if (app.className !== 'book') history.pushState(null, '', '#heroes'); book(); return; case 'foes': book('foes'); return;
     case 'hero': heroPage(id as HeroId); return; case 'foe': foePage(id as FoeId); return; case 'map': if (g) home(); brief(Number(id)); return;
@@ -276,6 +282,7 @@ function hear() {
   for (const e of g.events) {
     stage.show(e);
     if (e.k === 'hit' && e.crit) play('crit'); else if (e.k === 'attack') play(e.h.cls === 'ranger' ? 'arrow' : HEROES[e.h.cls].kind === 'magic' ? 'magic' : 'claw'); else if (e.k === 'beat') play('coin'); else if (SOUND[e.k]) play(SOUND[e.k]!);
+    if (e.k === 'leak' || e.k === 'won' || e.k === 'lost') reports.note(`${e.k}${e.k === 'leak' ? ' ' + e.e.foe.id : ''}, ${g.lives} lives, ${g.t.toFixed(1)} s`);
     if (e.k === 'leak') { leaks[e.e.foe.id] = (leaks[e.e.foe.id] ?? 0) + e.lives; const l = $('#lives'); l.classList.remove('bump'); void l.offsetWidth; l.classList.add('bump'); }
     if (e.k === 'clear' && !g.over) { banner(`<b>Path clear</b><span>+${e.coins} biscuits</span>`); if (g.endless) { const k = slotOf(g.map.id, g.level); save.endless[k] = Math.max(save.endless[k] ?? 0, g.wave); keep(); } remember(); }
     if (e.k === 'won' || e.k === 'lost') { ended = performance.now(); play(e.k); clearPick(); }
@@ -285,13 +292,15 @@ function hear() {
 function tick(now: number) {
   requestAnimationFrame(tick);
   const dt = Math.min(0.1, (now - then) / 1000); then = now; if (!g || !stage || !stage.ready) return;
-  const live = !paused && !sheet.open && !g.over;
+  const live = !paused && !sheet.open && !reports.open && !g.over;
   if (live) { acc += dt * save.speed; while (acc >= S.DT) { acc -= S.DT; S.step(g); if (g.events.length) hear(); if (g.over) break; } }
   const h = heroHere(); stage.clock(g.t);
   const aim: Aim | null = spell ? { spot: -1, spell: at ?? undefined } : spot >= 0 ? { spot, cls: !h && pick ? pick : undefined, hero: h, branch: branch ?? undefined, moving } : hint === 'spot' ? { spot: -1, hint: 1 } : null;
   stage.frame(g, dt, aim, live); hud(); guide(); paint();
   if (ended && now - ended > 1100) { ended = 0; result(g.over === 'won'); }
 }
+const updates = startUpdates(import.meta.env.VITE_BUILD, () => (g && !g.over && !idle() ? (save.battle ? ' Updating goes back to the start of this wave.' : ' Updating ends this battle.') : ''));
+const reports = startReports({ game: 'paws-and-parapets', version: import.meta.env.VITE_BUILD, read: () => JSON.stringify(save), apply: text => { Object.assign(save, read(text)); keep(); dress(save.wear.neck); home(); } });
 // Optional sign-in. Before the address is tidied, because coming back from Google uses it too.
 const saves = startSaves({
   game: 'paws-and-parapets', merge: paws, own: ['sound', 'speed', 'level', 'wear'],

@@ -2,7 +2,7 @@
 An original tower defense game: cats dressed as fantasy classes guard a cardboard castle of treats. TypeScript and Vite, 2D canvas, all art is SVG text, no game library.
 
 ## Rules for this project
-- No ads, purchases, tracking or network calls, apart from the optional sign-in (`../shared/`). No pressure to come back.
+- No ads, purchases, tracking or network calls, apart from the optional sign-in, a problem report the player sends, and a look at `version.json` when they check for updates or open the report form (`../shared/`). No pressure to come back.
 - Generic fantasy words only. No name, logo, rule text or creature that belongs to another game.
 - Midna, Lene, Toby, Cassian, Chego and Triscuit are real cats; Winston (Scottish terrier), Umbreon and Buster (black labs) are real dogs. Umbreon is always a plain lab, never the game character of that name. The other four cats are made up. Write about the real pets without he or she.
 - Nobody is ever hurt: beaten enemies run off, nod off or go up in fluff.
@@ -13,6 +13,7 @@ An original tower defense game: cats dressed as fantasy classes guard a cardboar
 - `src/sim.ts`: the rules, with no drawing. `step(g)` is one 60th of a second; what happened is left in `g.events` for `src/draw.ts` and `src/sound.ts`.
 - `src/art-heroes.ts` (`COATS` comes from Catnap Quilt), `art-foes.ts`, `art-world.ts`: drawings. `src/ground.ts` paints the still background once, `src/sprites.ts` turns SVG into small pictures for one map at a time.
 - `src/main.ts`: screens, touch, panel. `src/store.ts`: saves. A battle is saved between waves only.
+- "Report a problem" and "Check for updates" (`reports` and `updates` in `src/main.ts`, code in `../shared/`) are in "Your progress" and the battle menu, which opens again afterwards. `reports.note` writes down the whole battle at the start of each wave, and every order given. The battle stands still while the form is open (`reports.open`). `test/stranger.test.ts` puts code in every part of a save, since a save can come from somebody else: a new part must be checked when read.
 
 ## How play works
 - Nine lives. 8 or 9 left is three stars, 5 to 7 two, fewer one. Each extra copy of a class costs 25% more, which keeps mixed parties best.

@@ -1,8 +1,8 @@
-// Everything saved on this device. It is only sent anywhere if the player signs in (`saves` in main.ts).
+// Everything saved on this device. It is only sent anywhere if the player signs in (`saves` in main.ts) or includes it in a problem report (`reports`).
 import { repair, type State } from './rules.ts';
 export type Save = { v: 1; state: State | null; hist: State[]; say: string[]; tips: string[]; sound: boolean };
 export const KEY = 'thimble-and-tome-1', SPARE = KEY + '-spare', UNDO = 12;
-const strings = (x: unknown) => (Array.isArray(x) ? x.filter((t): t is string => typeof t === 'string') : []);
+const strings = (x: unknown) => (Array.isArray(x) ? x.filter((t): t is string => typeof t === 'string' && /^[\w-]{1,30}$/.test(t)) : []); // a save can come from somebody else's report
 
 /** Turns saved text back into a game. Damaged parts are mended or dropped; null if nothing can be used. */
 export function open(text: string | null): Save | null {

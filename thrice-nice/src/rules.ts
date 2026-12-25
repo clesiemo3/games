@@ -361,6 +361,10 @@ export function revive(raw: unknown): State | null {
       ids.add(p.id);
     }
     if (!won(s) && !moves(s).length) return null;
-    return s;
+    // Only the parts we know: a save can come from somebody else's report.
+    const { v, w, h, floor, cover, block, lock, kinds, used, score, itemsLeft, atOnce, rng, nextId, best } = s;
+    const pieces = s.pieces.map(p => p && { id: p.id, k: p.k, ...(p.s && { s: p.s }), ...(p.item === true && { item: true as const }) });
+    const goals = s.goals.map(({ t, n, have, k, s }) => ({ t, n, have, ...(t === 'pick' && { k }), ...(t === 'make' && { s }) }));
+    return { v, w, h, floor, pieces, cover, block, lock, kinds, moves: s.moves, used, score, goals, itemsLeft, atOnce, rng, nextId, best };
   } catch { return null; }
 }

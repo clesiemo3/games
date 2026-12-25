@@ -2,7 +2,7 @@
 The game those phone ads promise: slide a squad of tin soldiers left and right, they fire by themselves, pick the better gate, choose between the crate and the horde. TypeScript, Vite and three.js; every toy is built from simple solids in code.
 
 ## Rules for this project
-- No ads, purchases, tracking or network calls, apart from the optional sign-in (`../shared/`). Coins come only from playing. The jokes are about ads in general: never name or copy a real game or ad.
+- No ads, purchases, tracking or network calls, apart from the optional sign-in, a problem report the player sends, and a look at `version.json` when they check for updates or open the report form (`../shared/`). Coins come only from playing. The jokes are about ads in general: never name or copy a real game or ad.
 - Toys only: no blood, no realistic people, no real armies.
 - Ask before publishing or committing.
 
@@ -10,6 +10,7 @@ The game those phone ads promise: slide a squad of tin soldiers left and right, 
 - `src/data.ts`: weapons, enemies, bosses, upgrades. `src/stages.ts`: the 16 stages as strings of beats (the key is at the top), and the endless road. `src/sim.ts`: the rules, flat numbers at 60 steps a second, no drawing.
 - `src/view.ts`: draws the rules with instanced meshes. `src/models.ts`: all shapes. `src/places.ts`: light, road and ground. `src/glyphs.ts`: numbers in the scene.
 - `src/main.ts`: screens, fingers, sounds and sparks for what happened. `src/store.ts`: saves. `src/sound.ts`: made-up sounds.
+- "Report a problem" and "Check for updates" (`reports` and `updates` in `src/main.ts`, code in `../shared/`) are in "Your progress" and the pause window, which opens again afterwards. `reports.note` writes down the stage with both random seeds, gates, bosses and the result. A run is not saved, so updating ends it. `test/stranger.test.ts` puts code in every part of a save, since a save can come from somebody else: a new part must be checked when read.
 - `src/qa.ts` (dev only): `qa.jump(stage from 0, seconds, squad)`, `qa.boss(stage, seconds, squad)`, `qa.win()`, `qa.lose()`, `qa.rich()`, `await qa.stress()` for frame times.
 
 ## How play works

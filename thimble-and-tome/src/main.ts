@@ -7,6 +7,8 @@ import { house, view } from './house.ts';
 import { MOTIFS, motif } from './motifs.ts';
 import { UNDO, after, forget, keep, open, save } from './store.ts';
 import { hush, play } from './sound.ts';
+import { startReports } from '../../shared/reports.ts';
+import { startUpdates } from '../../shared/updates.ts';
 import { startSaves } from '../../shared/saves.ts';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -167,6 +169,7 @@ function fly(p: number, to: DOMRect) {
 /** Runs one move, remembers the step before it for Undo, saves, then draws. */
 function act(what: () => Event[]) {
   const before = structuredClone(s), ev = what(), dud = ev.every(e => e.t === 'no' || e.t === 'full');
+  reports.note(ev.map(e => Object.values(e).join(' ')).join(', ') || 'nothing happened');
   if (!dud) { save.hist.push(before); if (save.hist.length > UNDO) save.hist.shift(); keep(); }
   const from = new Map<number, number>();
   for (const e of ev) if (e.t === 'spawn') from.set(e.to, e.from);
@@ -190,6 +193,7 @@ function deliver(slot: number) {
   const o = s.orders[slot], used = o && found(s, o);
   if (!used) return;
   const card = $(`.order[data-slot="${slot}"]`).getBoundingClientRect(), wasOver = ended(s);
+  reports.note(`give ${o.who} ${JSON.stringify(o.w)}, ${s.thimbles} thimbles`);
   used.forEach(p => fly(p, card));
   chosen = -1;
   act(() => give(s, slot));
@@ -201,6 +205,7 @@ function deliver(slot: number) {
 function undo() {
   const last = save.hist.pop();
   if (!last) return;
+  reports.note(`undo to move ${last.moves}`);
   save.state = s = last; chosen = -1; message = null; keep(); draw(); play('undo'); idleAgain();
 }
 
@@ -323,6 +328,7 @@ function teach(text: string) { if (!message || message.text !== text) say(text, 
 // ---------- Windows ----------
 let screen: HTMLElement | null = null, guard = false, onClose: (() => void) | null = null;
 function openScreen(cls: string, html: string, closed: (() => void) | null = null) {
+  reports.note(`window ${cls.trim()} ${/<h2>([^<]*)/.exec(html)?.[1] ?? ''}`);
   if (screen) screen.remove();
   screen = document.createElement('dialog'); screen.setAttribute('open', ''); screen.className = `screen ${cls}`; screen.innerHTML = html; app.append(screen); onClose = closed;
   $('#game').inert = true; noHints(); hand.hidden = true;
@@ -375,8 +381,8 @@ function openMenu() {
   const el = sheet('Thimble &amp; Tome', `<button class="row" id="snd" role="switch" aria-checked="${save.sound}"><span>Sounds</span><i></i></button>
     <button class="row" id="how"><span>How to play</span></button><button class="row" id="sofar"><span>The story so far</span></button>
     <a class="row link" href="https://clesiemo3.com/games/"><span aria-hidden="true">‹</span> All games</a>
-    <button class="row" id="again"><span>Start over</span></button><p class="from">Saved after every move.</p><div id="saves"><p>Your progress is saved on this device only.</p></div>`);
-  saves.panel($('#saves', el));
+    <button class="row" id="again"><span>Start over</span></button><p class="from">Saved after every move.</p><div id="saves"><p>Your progress is saved on this device only.</p></div><div id="report"></div><div id="version"></div>`);
+  saves.panel($('#saves', el)); reports.panel($('#report', el), closeScreen); updates.panel($('#version', el));
   $('#snd', el).addEventListener('click', e => { save.sound = !save.sound; keep(); (e.currentTarget as Element).setAttribute('aria-checked', String(save.sound)); play('pop'); });
   $('#how', el).addEventListener('click', openHow);
   $('#sofar', el).addEventListener('click', openSoFar);
@@ -428,6 +434,7 @@ function openHouse(ch: number, note = '') {
   function repairNow(id: string) {
     const was = chapterOf(s);
     if (restore(s, id)[0]?.t === 'no') return;
+    reports.note(`repair ${id}, ${s.thimbles} thimbles left`);
     save.hist = []; save.say.push(id);
     const next = chapterOf(s);
     if (next !== was && next < CHAPTERS.length) save.say.push(`intro${next}`);
@@ -461,6 +468,15 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('dblclick', e => e.preventDefault());
 document.addEventListener('visibilitychange', () => { hush(document.hidden); document.body.classList.toggle('away', document.hidden); if (document.hidden) { noHints(); keep(); } else idleAgain(); });
 addEventListener('pagehide', keep);
+function replaceSave(text: string | null) {
+  const next = open(text); forget();
+  if (next?.state) Object.assign(save, { state: next.state, say: next.say, tips: next.tips });
+  else Object.assign(save, { state: begin((Math.random() * 2 ** 31) | 0), say: ['intro0'], tips: [] });
+  save.hist = []; s = save.state!; keep(); // Undo would go back to the other game
+  chosen = -1; message = null; shown.forEach(x => x.remove()); shown.clear(); draw(true); openTitle();
+}
+const updates = startUpdates(import.meta.env.VITE_BUILD);
+const reports = startReports({ game: 'thimble-and-tome', version: import.meta.env.VITE_BUILD, read: () => JSON.stringify(save), apply: replaceSave });
 // Optional sign-in. This is one long game, so two copies cannot be joined: the player picks one, and the other is kept.
 const saves = startSaves({
   game: 'thimble-and-tome', own: ['sound', 'hist'],
@@ -468,13 +484,7 @@ const saves = startSaves({
   about: kept => { const t = open(JSON.stringify(kept))?.state; return !t ? '' : ended(t) ? 'library finished' : `${CHAPTERS[chapterOf(t)].title}, ${t.done.length} of ${TASKS.length} repairs`; },
   read: () => JSON.stringify(save),
   busy: () => !!drag || !!talking || (!!screen && !screen.classList.contains('title') && !screen.querySelector('#saves')),
-  apply: text => {
-    const next = open(text); forget();
-    if (next?.state) Object.assign(save, { state: next.state, say: next.say, tips: next.tips });
-    else Object.assign(save, { state: begin((Math.random() * 2 ** 31) | 0), say: ['intro0'], tips: [] });
-    save.hist = []; s = save.state!; keep(); // Undo would go back to the other game
-    chosen = -1; message = null; shown.forEach(x => x.remove()); shown.clear(); draw(true); openTitle();
-  },
+  apply: replaceSave,
 });
 after.keep = saves.changed;
 keep(); measure(); openTitle();

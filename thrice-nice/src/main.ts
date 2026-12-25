@@ -7,6 +7,8 @@ import { hush, play as sound, setVoice, wake } from './sound.ts';
 import { picture } from './art.ts';
 import { THEMES, type Theme } from './themes/index.ts';
 import { View } from './view.ts';
+import { startReports } from '../../shared/reports.ts';
+import { startUpdates } from '../../shared/updates.ts';
 import { startSaves } from '../../shared/saves.ts';
 import { thrice } from '../../shared/merges.ts';
 
@@ -61,10 +63,11 @@ function enter(mode: Mode, level = 0, fresh = false, extra = 0) {
     let state: State;
     if (mode === 'level') state = newGame(LEVELS[level], levelSeed(level + 1, save.tries[level]++), extra);
     else if (mode === 'daily') { const d = daily(day); state = newGame(d.spec, d.seed); }
-    else state = newGame(ENDLESS, Math.floor(Math.random() * 2 ** 31));
+    else { const seed = Math.floor(Math.random() * 2 ** 31); state = newGame(ENDLESS, seed); reports.note(`endless seed ${seed}`); }
     run = { mode, level, extra, date: day, gifts: 0, state };
     save.runs[mode] = run; keep();
   }
+  reports.note(`${mode}${mode === 'level' ? ` ${level + 1}, try ${save.tries[level]}` : ''}, extra ${run.extra}, ${run.state.moves} moves left, ${run.state.used} used`);
   if (map.hidden === false) { try { history.pushState({ play: 1 }, ''); } catch { /* some embedded pages refuse */ } }
   begin();
 }
@@ -153,16 +156,16 @@ function attempt(id: number, dx: number, dy: number) {
   const x = a % s.w + dx, y = Math.floor(a / s.w) + dy, b = y * s.w + x;
   if (x < 0 || y < 0 || x >= s.w || y >= s.h || !s.floor[b]) return;
   if (!legal(s, a, b)) { busy = true; const now = turn; void view.refuse(id, dx, dy, s.lock[a] || s.lock[b] ? 0 : s.pieces[b]?.id ?? 0).then(() => { if (now === turn) { busy = false; view.sync(s); next(); } }); return; }
-  void act(swap(s, a, b)!);
+  reports.note(`swap ${a} ${b}`); void act(swap(s, a, b)!);
 }
 async function act(steps: Step[]) {
   const r = run!, s = r.state, now = turn; busy = true; view.hint = null; view.selected = 0;
   if (r.mode === 'endless') { save.endless = Math.max(save.endless, s.score); while (Math.floor(s.score / MILESTONE) > r.gifts) { r.gifts++; gift(r.gifts); } }
   if (r.mode === 'daily') save.days[r.date] = Math.max(save.days[r.date] ?? 0, s.score);
-  const ended = won(s) || lost(s); if (ended && r.mode !== 'endless') settleResult(r); // saved now, so closing the page mid-show loses nothing
+  const ended = won(s) || lost(s); if (ended) reports.note(`${won(s) ? 'won' : 'lost'}, ${s.score} points`); if (ended && r.mode !== 'endless') settleResult(r); // saved now, so closing the page mid-show loses nothing
   keep();
   await view.play(steps); if (now !== turn) return;
-  const wrong = view.sync(s); if (wrong.length && import.meta.env.DEV) console.error('screen and rules differ: ' + wrong.slice(0, 4).join('; '));
+  const wrong = view.sync(s); if (wrong.length) reports.note('screen and rules differ: ' + wrong.slice(0, 4).join('; ')); if (wrong.length && import.meta.env.DEV) console.error('screen and rules differ: ' + wrong.slice(0, 4).join('; '));
   view.speed = 1; busy = false; shown = { score: s.score, have: s.goals.map(g => g.have), moves: s.moves }; refresh();
   if (s.used === 3 && r.mode === 'level' && s.goals[0]) setTip(goalKey(s.goals[0]), s.goals.map(goalWord).join('. ') + '.');
   if (ended) finish(); else next();
@@ -244,6 +247,7 @@ function help() {
   const box = $('.list', sheet);
   for (const [k, t] of rows) { const d = document.createElement('div'); d.append(picture(theme, k, 38)); d.insertAdjacentHTML('beforeend', `<span>${t}</span>`); box.append(d); }
   box.insertAdjacentHTML('beforeend', `<div>${icon(ICONS.poke)}<span><b>Helpers</b> pop a square or stir the board, without using a move. Earn them with three stars or in Endless.</span></div>`);
+  box.insertAdjacentHTML('afterend', '<div id="report"></div><div id="version"></div>'); reports.panel($('#report', sheet)); updates.panel($('#version', sheet));
   if (run) return; // signing in leaves the page, so only from the map
   box.insertAdjacentHTML('afterend', '<div id="saves"><p>Your progress is saved on this device only.</p></div>'); saves.panel($('#saves', sheet));
 }
@@ -257,7 +261,7 @@ function mute() { save.sound = !save.sound; keep(); if (save.sound) wake(); else
 document.addEventListener('click', e => {
   const b = (e.target as Element).closest<HTMLElement>('[data-do], [data-level]'); if (!b) return;
   if (b.dataset.level) { const i = +b.dataset.level; if (i > reached()) { sound('no'); return; } sound('tap'); enter('level', i); return; }
-  const what = b.dataset.do; if (what !== 'mute') sound('tap');
+  const what = b.dataset.do; reports.note(what!); if (what !== 'mute') sound('tap');
   if (what === 'worlds') worlds(); else if (what === 'mute') mute(); else if (what === 'help') help(); else if (what === 'endless' || what === 'daily') enter(what);
   else if (what === 'leave') leave(); else if (what === 'pause') { if (!over) pause(); }
   else if (what === 'poke' && !over) { if (!save.helpers.poke) { setTip('score', 'Earn helpers with three stars, or in Endless.'); return; } poking = !poking; view.armed = poking; view.selected = 0; if (poking) setTip('wild', 'Tap any square to pop it.'); refresh(); }
@@ -273,7 +277,7 @@ screen.addEventListener('pointerdown', e => {
   if (grab || e.button > 0) return;
   view.hint = null; quiet = 0;
   const cell = view.cellAt(e.clientX, e.clientY);
-  if (poking) { if (busy || cell < 0) return; const steps = poke(run.state, cell); if (!steps) { sound('no'); return; } poking = view.armed = false; save.helpers.poke--; void act(steps); refresh(); return; }
+  if (poking) { if (busy || cell < 0) return; const steps = poke(run.state, cell); if (!steps) { sound('no'); return; } poking = view.armed = false; save.helpers.poke--; reports.note(`pop ${cell}`); void act(steps); refresh(); return; }
   if (run.state.block[cell]) { view.selected = 0; return; } // not the piece next to it
   const id = cell < 0 ? 0 : view.pieceAt(e.clientX, e.clientY); if (!id) { view.selected = 0; return; }
   grab = { finger: e.pointerId, id, x: e.clientX, y: e.clientY, cell };
@@ -299,6 +303,8 @@ for (const type of ['gesturestart', 'contextmenu', 'selectstart']) document.addE
 document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); grab = null; view.held = null; keep(); } else wake(); });
 addEventListener('resize', () => { view.size(); if (run) fit(); else drawMap(); });
 
+const updates = startUpdates(import.meta.env.VITE_BUILD);
+const reports = startReports({ game: 'thrice-nice', version: import.meta.env.VITE_BUILD, read: () => JSON.stringify(save), apply: text => { Object.assign(save, repair(text)); keep(); showMap(); } });
 // Optional sign-in.
 const saves = startSaves({
   game: 'thrice-nice', merge: thrice, own: ['sound', 'theme'],

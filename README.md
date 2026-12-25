@@ -29,6 +29,8 @@ GitHub leaves out the slow tests, where simulated players go through whole games
 4. Add it to `home/index.html` and to the list above. Its card there shows the game's own `preview.png`, so there is nothing to copy. Then add one or two of its characters to the collage in `scripts/cast.ts` and run `node scripts/previews.mjs`.
 5. Add it to the Games list on the [clesiemo3.com](https://clesiemo3.com/) home page, which is `index.html` in the `clesiemo3.github.io` repo.
 
-`shared/` is not a game: it is the optional sign-in that lets progress follow a player between devices, for any game that uses it.
+`shared/` is not a game: it is the optional sign-in that lets progress follow a player between devices, for any game that uses it, and the "Report a problem" form (`reports.ts`, hidden until its `LIVE` is true).
+
+A game's version is the day and commit that last changed it or `shared/`. Nobody needs to raise a number: `scripts/build.sh` works it out, and writes `version.json` beside the game so that an old copy can tell (`shared/updates.ts`).
 
 After a notable update to a game, refresh the same places: its line in `home/index.html` (what's new, and "Updated in <month>"), its description on the home page if that changed, and its preview picture if the look changed.

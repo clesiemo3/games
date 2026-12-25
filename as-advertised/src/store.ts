@@ -1,4 +1,4 @@
-// Everything saved on this device. It is only sent anywhere if the player signs in (`saves` in main.ts).
+// Everything saved on this device. It is only sent anywhere if the player signs in (`saves` in main.ts) or includes it in a problem report (`reports`).
 import { UPGRADE_IDS, UPGRADE_LEVELS, noUpgrades } from './data.ts';
 import type { Upgrades } from './data.ts';
 import { STAGES } from './stages.ts';

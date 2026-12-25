@@ -1,14 +1,15 @@
-// Everything saved on this device. It is only sent anywhere if the player signs in (`saves` in main.ts).
+// Everything saved on this device. It is only sent anywhere if the player signs in (`saves` in main.ts) or includes it in a problem report (`reports`).
 import { LEVELS } from './data.ts';
 import { MAPS } from './maps.ts';
 import { REWARDS } from './rewards.ts';
 import type { Slot } from './rewards.ts';
-import { unpack } from './sim.ts';
+import { pack, unpack } from './sim.ts';
 import type { Saved } from './sim.ts';
 /** Stars and endless bests are kept under the map number plus the level's letter: '4' is House Cat (as in older saves), '4t' Tiny Tiger. */
 export type Save = { level: number; wear: Record<Slot, number>; stars: Record<string, number>; endless: Record<string, number>; battle: Saved | null; sound: boolean; speed: number; taught: number; met: string[] };
 export const KEY = 'nine-lives-keep-1';
 export const blank = (): Save => ({ level: 1, wear: { cushion: 0, flag: 0, neck: 0 }, stars: {}, endless: {}, battle: null, sound: true, speed: 1, taught: 0, met: [] });
+const word = (v: unknown): v is string => typeof v === 'string' && /^[\w-]{1,30}$/.test(v); // a save can come from somebody else's report
 /** Reads a save, dropping anything damaged and keeping the rest. */
 export function read(text: string | null): Save {
   const s = blank();
@@ -23,8 +24,8 @@ export function read(text: string | null): Save {
     if (typeof raw.sound === 'boolean') s.sound = raw.sound;
     if ([1, 2, 3].includes(raw.speed)) s.speed = raw.speed;
     if (Number.isInteger(raw.taught)) s.taught = Math.max(0, Math.min(9, raw.taught));
-    if (Array.isArray(raw.met)) s.met = raw.met.filter((m: unknown) => typeof m === 'string').slice(0, 60);
-    if (raw.battle && unpack(raw.battle)) s.battle = raw.battle;
+    if (Array.isArray(raw.met)) s.met = raw.met.filter(word).slice(0, 60);
+    const battle = raw.battle && unpack(raw.battle); if (battle) s.battle = pack(battle);
   } catch { /* damaged: start afresh */ }
   return s;
 }

@@ -10,7 +10,7 @@ An original cat logic puzzle for friends: one cat per row, column and patch, and
 ## Where things are
 - `src/puzzle.ts`: makes quilts, checks for one answer, finds hints. A code always rebuilds the same quilt, so once codes are shared, changes to generation break them (a test guards this).
 - `src/art.ts`: cats (`COATS`, the first six are the real ones and appear in every quilt), fabrics, the board. Tongues: never on the first screen, random on found cats (`tongueOut`), always for Midna and Chego in the album.
-- `src/main.ts`: screens, touch, hints, sharing. `src/store.ts`: saves on this device. Optional sign-in is `../shared/` (`saves` in `src/main.ts`): a new part of the save needs a rule in `../shared/merges.ts`. `src/sound.ts`: sounds, `src/lullaby*.ts`: generated music. `src/album*`, `src/calendar*`: those windows.
+- `src/main.ts`: screens, touch, hints, sharing. `src/store.ts`: saves on this device. Optional sign-in is `../shared/` (`saves` in `src/main.ts`): a new part of the save needs a rule in `../shared/merges.ts`. "Report a problem" is `reports` in `src/main.ts`, in Settings and in "How to play"; "Check for updates" is `updates`, beside it. Use `reports.note` for anything new worth knowing when a bug is reported. `src/sound.ts`: sounds, `src/lullaby*.ts`: generated music. `src/album*`, `src/calendar*`: those windows.
 - Dog quilts are codes E to H: no cat on a dog's square or directly beside it (corners are fine).
 
 ## How play works

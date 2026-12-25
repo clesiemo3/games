@@ -1,4 +1,4 @@
-// Everything saved on this device. It is only sent anywhere if the player signs in (`saves` in main.ts).
+// Everything saved on this device. It is only sent anywhere if the player signs in (`saves` in main.ts) or includes it in a problem report (`reports`).
 import type { Deeds } from './holes.ts';
 export const STICKS = ['free', 'left', 'middle', 'right'] as const; // free: the joystick appears under the thumb
 export type Save = {
@@ -9,6 +9,7 @@ export type Save = {
 export const KEY = 'pocket-void-1';
 export const blank = (): Save => ({ stick: 'free', stars: {}, best: {}, clean: [], calm: [], eaten: 0, daily: [], hole: 'pocket', seen: ['pocket'], relaxed: false, sound: true, taught: false });
 
+const word = (v: unknown): v is string => typeof v === 'string' && /^[\w-]{1,30}$/.test(v); // a save can come from somebody else's report
 /** Reads a save, keeping what makes sense and dropping anything damaged. */
 export function read(text: string | null): Save {
   const s = blank();
@@ -21,9 +22,9 @@ export function read(text: string | null): Save {
   const words = (v: unknown, ok: (k: string) => boolean) => [...new Set((Array.isArray(v) ? v : []).filter((k): k is string => typeof k === 'string' && ok(k)))];
   s.clean = words(raw.clean, stage); s.calm = words(raw.calm, stage);
   s.daily = words(raw.daily, k => /^\d{4}-\d\d-\d\d$/.test(k)).slice(-400);
-  s.seen = words(raw.seen, k => k.length < 20); if (!s.seen.includes('pocket')) s.seen.push('pocket');
+  s.seen = words(raw.seen, word); if (!s.seen.includes('pocket')) s.seen.push('pocket');
   if (typeof raw.eaten === 'number' && Number.isFinite(raw.eaten) && raw.eaten >= 0) s.eaten = Math.floor(raw.eaten);
-  if (typeof raw.hole === 'string') s.hole = raw.hole;
+  if (word(raw.hole)) s.hole = raw.hole;
   s.stick = STICKS.find(k => k === raw.stick) ?? (raw.side === 'left' || raw.side === 'right' ? raw.side : 'free'); // `side`: for a day in Dec 2026, always saved, 'middle' unless chosen
   for (const k of ['relaxed', 'sound', 'taught'] as const) if (typeof raw[k] === 'boolean') s[k] = raw[k];
   return s;

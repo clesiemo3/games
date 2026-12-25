@@ -11,6 +11,8 @@ import { COUNT, LIST, daily, hasBombs, stage } from './stages.ts';
 import { STICKS, after, deeds, keep, read, save, today, unlocked, wonStage } from './store.ts';
 import { THEMES } from './themes.ts';
 import { View } from './view.ts';
+import { startReports } from '../../shared/reports.ts';
+import { startUpdates } from '../../shared/updates.ts';
 import { startSaves } from '../../shared/saves.ts';
 import { hole as joinHole } from '../../shared/merges.ts';
 
@@ -59,7 +61,9 @@ function home(fresh = true) {
     <div class="small"><a class="round all" href="https://clesiemo3.com/games/"><span aria-hidden="true">‹</span> All games</a><button class="round" data-do="progress" aria-label="Your progress and sign-in">${ICON.cloud}</button>${soundButton()}</div></div></section>`;
   saves.changed();
 }
-function progress() { open(`<h2>Your progress</h2><div id="saves"><p>Your progress is saved on this device only.</p></div><div class="menu"><button class="big go" data-do="close">Done</button></div>`); saves.panel($('#saves')); }
+function progress() { open(`<h2>Your progress</h2><div id="saves"><p>Your progress is saved on this device only.</p></div><div id="report"></div><div id="version"></div><div class="menu"><button class="big go" data-do="close">Done</button></div>`); saves.panel($('#saves')); trouble(); }
+/** "Report a problem" and the version, in the window that is open. */
+function trouble(back?: () => void) { reports.panel($('#report'), closeSheet, back); updates.panel($('#version')); }
 const soundButton = () => `<button class="round" data-do="sound" aria-label="Sound ${save.sound ? 'on' : 'off'}">${save.sound ? ICON.on : ICON.off}</button>`;
 const modeSwitch = () => `<div class="switch" role="group" aria-label="Pace"><button data-do="timed" aria-pressed="${!save.relaxed}">Timed</button><button data-do="relaxed" aria-pressed="${save.relaxed}">Relaxed</button></div>
   <p class="note">${save.relaxed ? 'No clock and no stars. Take all day.' : 'Beat the clock. Time left over earns stars.'}</p>`;
@@ -87,6 +91,7 @@ function holes() {
 const card = (id: string, n: number, done = false) => `<div class="need${done ? ' done' : ''}" data-id="${id}" aria-label="${done ? KINDS[id].many + ' done' : count(n, id)}"><img src="${view.picture(id)}" alt=""><b>${done ? ICON.tick : n}</b></div>`;
 function begin(s: Stage, n: number, date = '') {
   go('play'); closeSheet(); number = n; day = date; bot = null; paused = false; moving = false; eatenHere = 0; ending = 0; shown = ''; tag.hidden = true;
+  reports.note(`${n ? `stage ${n}` : `day ${date}`}, hole ${holeNow().id}${save.relaxed ? ', relaxed' : ''}, ${touch ? `joystick ${save.stick}` : 'mouse'}`);
   run = new Run(s, holeNow().perk, save.relaxed); view.zoom = 1; view.lift = 0; view.load(run, holeNow().id);
   app.innerHTML = `<div id="hud"><div class="bar"><button class="round" data-do="pause" aria-label="Pause">${ICON.pause}</button><div id="clock" role="timer"></div>
     <div id="size"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="25" fill="#2a2440" stroke="#5b5478" stroke-width="6"/><circle class="fill" cx="28" cy="28" r="25" fill="none" stroke="#f2b63c" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/></svg><b></b></div></div>
@@ -123,6 +128,7 @@ function happened(h: Happening) {
   view.happen(h);
   if (!hud) return; // the title screen plays without a sound
   const hole = run.hole;
+  if (h.t !== 'eat' && h.t !== 'land') reports.note(`${h.t}${'id' in h ? ' ' + h.id : ''}, size ${hole.size}, at ${hole.x.toFixed(1)} ${hole.z.toFixed(1)}, ${run.left} to go, ${Math.round(run.time)} s`);
   if (h.t === 'eat') {
     eatenHere++; play(h.target ? 'target' : 'eat', KINDS[h.id].size);
     const c = hud.cards.get(h.id);
@@ -175,9 +181,10 @@ function ended() {
 const sideNote = () => `Joystick: ${save.stick === 'free' ? 'wherever your thumb lands' : 'stays in one place'}`;
 const sideSwitch = () => `<div id="side"><p>${sideNote()}</p><div class="switch four" role="group" aria-label="Joystick position">${STICKS.map(k => `<button data-side="${k}" aria-pressed="${save.stick === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div></div>`;
 function pause() {
-  if (screen !== 'play' || run.over || sheet.open) return;
+  if (screen !== 'play' || run.over || sheet.open || reports.open) return;
   paused = true; dots();
-  open(`<h2>Paused</h2><p>${number ? `${number}. ` : ''}${run.stage.name}</p><div class="menu"><button class="big go" data-do="resume">Carry on</button><div class="pair"><button class="big" data-do="again">Restart</button><button class="big" data-do="stages">Stages</button></div>${touch ? sideSwitch() : ''}<div class="small">${soundButton()}</div></div>`);
+  open(`<h2>Paused</h2><p>${number ? `${number}. ` : ''}${run.stage.name}</p><div class="menu"><button class="big go" data-do="resume">Carry on</button><div class="pair"><button class="big" data-do="again">Restart</button><button class="big" data-do="stages">Stages</button></div>${touch ? sideSwitch() : ''}<div class="small">${soundButton()}</div></div><div id="report"></div><div id="version"></div>`);
+  trouble(pause);
 }
 const resume = () => { paused = false; closeSheet(); };
 
@@ -190,6 +197,7 @@ const acts: Record<string, () => void> = {
 document.addEventListener('click', e => {
   const b = (e.target as Element).closest<HTMLElement>('button'); if (!b) return;
   wakeSound();
+  if (Object.keys(b.dataset).length) reports.note(Object.entries(b.dataset).flat().join(' '));
   if (b.dataset.do) { play('tap'); acts[b.dataset.do]?.(); }
   else if (b.dataset.side) { play('tap'); save.stick = STICKS.find(k => k === b.dataset.side)!; keep(); sheet.querySelector('#side p')!.textContent = sideNote(); sheet.querySelectorAll<HTMLElement>('[data-side]').forEach(o => o.setAttribute('aria-pressed', String(o === b))); }
   else if (b.dataset.gift) { // a hole just won, put on from the finished window; its twist counts from the next stage
@@ -288,11 +296,14 @@ function loop(now: number) {
   if (import.meta.env.DEV) { times.push(raw * 1000); works.push(performance.now() - begun); if (times.length > 600) { times.shift(); works.shift(); } }
 }
 
+const current = () => { save.eaten += eatenHere; eatenHere = 0; return JSON.stringify(save); };
+const updates = startUpdates(import.meta.env.VITE_BUILD, () => (screen === 'play' && !run.over ? ' Updating starts this stage again.' : ''));
+const reports = startReports({ game: 'pocket-void', version: import.meta.env.VITE_BUILD, read: current, apply: text => { eatenHere = 0; Object.assign(save, read(text)); keep(); home(); } });
 // Optional sign-in.
 const saves = startSaves({
   game: 'pocket-void', merge: joinHole, own: ['sound', 'relaxed', 'stick'],
   started: s => s.eaten > 0,
-  read: () => { save.eaten += eatenHere; eatenHere = 0; return JSON.stringify(save); },
+  read: current,
   busy: () => screen === 'play' || !view,
   apply: text => {
     const here = sheet.open; Object.assign(save, read(text)); keep();
@@ -304,7 +315,7 @@ after.keep = saves.changed;
 function start() {
   try { view = new View($<HTMLCanvasElement>('#view')); }
   catch { app.innerHTML = '<section class="page"><h1>Pocket Void</h1><p>This browser could not start 3D drawing (WebGL). Closing other tabs, or another browser, may help.</p></section>'; return; }
-  view.onLost = () => { if (screen === 'play') pause(); };
+  view.onLost = () => { reports.note('graphics memory lost'); if (screen === 'play') pause(); };
   view.onBack = () => { last = 0; };
   history.replaceState({ pv: 0 }, '');
   home(); requestAnimationFrame(loop);
