@@ -2,8 +2,8 @@
 // nothing here is waited for, and if the service is missing or broken the game carries on as if this file were not there.
 import { plain, same, type Merge } from './merges.ts';
 
-const LIVE = false; // true shows the sign-in button to everyone
-/** Where the service is, or '' to stay out of sight. Until LIVE, opening a game once with ?try-saves shows it in that browser only. */
+const LIVE = true; // true shows the sign-in button to everyone
+/** Where the service is, or '' to stay out of sight. If LIVE is off, opening a game once with ?try-saves shows it in that browser only. */
 export function find(at: { hostname: string; search: string } | undefined, live = LIVE) {
   if (at?.hostname === 'localhost') return 'http://localhost:8790';
   if (at?.hostname !== 'clesiemo3.com') return '';
