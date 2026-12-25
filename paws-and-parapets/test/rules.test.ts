@@ -83,3 +83,32 @@ test('damaged and older saves still open', () => {
   const s = read(JSON.stringify({ stars: { 1: 3, 2: 9, 3: -1, 50: 2 }, sound: false, speed: 7, battle: { map: 2, heroes: 'x' } }));
   assert.deepEqual(s.stars, { 1: 3, 2: 3 }); assert.equal(s.sound, false); assert.equal(s.speed, 1); assert.equal(s.battle, null); assert.equal(opened(s), 3); assert.equal(LIVES, 9);
 });
+
+test('reach: the lit path is exactly where the battle lets a cat hit', () => {
+  for (const m of [3, 7, 11]) for (const cls of ['rogue', 'wizard'] as const) for (let spot = 0; spot < MAPS[m - 1].spots.length; spot++) {
+    const g = rich(m), h = S.place(g, spot, cls)!, lit = S.covered(g, cls, spot, S.stats(h).range); h.settle = 0;
+    S.startWave(g); while (!g.foes.length) S.step(g); const e = g.foes[0]; g.queue = []; e.foe = { ...e.foe, speed: 0, fly: false, sneaky: false }; e.seen = true; e.max = e.hp = 1e9;
+    for (let i = 5; i < lit[0].length - 3; i += 7) for (const lane of [-S.LANE, 0, S.LANE]) {
+      e.s = i * 4; e.lane = lane; e.stun = 0; h.cd = 0; g.shots = []; g.events = []; g.foes = [e]; S.step(g); g.foes = [e];
+      h.cd = 0; g.events = []; S.step(g); const hit = g.events.some(v => v.k === 'attack'), share = lit[0][i];
+      if (share === 1) assert.ok(hit, `map ${m} ${cls} ${spot}: bright but safe at ${i}`); if (share === 0) assert.ok(!hit, `map ${m} ${cls} ${spot}: dark but hit at ${i}`);
+    }
+  }
+});
+
+test('reach: a cat that barely reaches the path says so', () => {
+  const g = rich(3); assert.ok(S.lowReach(g, 'rogue', 0)); assert.ok(!S.lowReach(g, 'wizard', 0)); assert.ok(!S.lowReach(g, 'rogue', 9));
+  for (const m of MAPS) { const b = rich(m.id); m.spots.forEach((_, i) => { assert.ok(!S.lowReach(b, 'fighter', i)); assert.ok(HERO_IDS.some(c => c !== 'fighter' && !S.lowReach(b, c, i)), `map ${m.id} cushion ${i} suits nobody`); }); }
+});
+
+test('reach: toy mice hit enemies on the lit path and nowhere else', () => {
+  for (const [m, spot] of [[5, 7], [3, 0]]) {
+    const g = rich(m), h = S.place(g, spot, 'conjurer')!, lit = S.covered(g, 'conjurer', spot, S.stats(h).range); S.startWave(g); while (!g.foes.length) S.step(g); const first = g.foes[0]; g.queue = [];
+    lit.forEach((path, way) => { for (let i = 8; i < path.length - 3; i += 9) {
+      const e = { ...first, way, s: i * 4, lane: 0, stun: 0, seen: true, hp: 1e9, max: 1e9, foe: { ...first.foe, speed: 0, fly: false, sneaky: false } }; g.foes = [e]; g.mice = []; h.cd = 0; h.settle = 0;
+      for (let k = 0; k < 60 * 6 && e.hp === 1e9; k++) S.step(g);
+      const near = path.slice(Math.max(0, i - 6), i + 7), hit = e.hp < 1e9; // a mouse is wide: 20 to either side
+      if (path[i]) assert.ok(hit, `map ${m}, way ${way}: lit but safe at ${i}`); else if (!near.some(Boolean)) assert.ok(!hit, `map ${m}, way ${way}: dark but hit at ${i}`);
+    } });
+  }
+});

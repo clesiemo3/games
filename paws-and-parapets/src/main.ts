@@ -85,7 +85,7 @@ function progress() {
 }
 function how() {
   open(`<button class="x" data-do="close" aria-label="Close">${ICON.close}</button><h2>How to play</h2>
-    <ul class="how"><li><i>${heroPicture('wizard')}</i><p>Tap a cushion, pick a cat and tap <b>Place</b>. The circle shows how far that cat can reach.</p></li><li><i>${foePicture('cucumber')}</i><p>Enemies follow the path to your keep. You have <b>nine lives</b>. Nobody gets hurt: they run off, or fall asleep.</p></li>
+    <ul class="how"><li><i>${heroPicture('wizard')}</i><p>Tap a cushion, pick a cat and tap <b>Place</b>. The path lights up where that cat can hit.</p></li><li><i>${foePicture('cucumber')}</i><p>Enemies follow the path to your keep. You have <b>nine lives</b>. Nobody gets hurt: they run off, or fall asleep.</p></li>
     <li><i>${ICON.biscuit}</i><p>Beaten enemies drop biscuits. Spend them on more cats and on levels. After level 3, choose one of <b>two specialties</b>.</p></li><li><i>${ICON.storm}</i><p><b>Yarn Drop</b> and <b>Big Yawn</b> are free, and come back after a while.</p></li><li><i>${ICON.play}</i><p>Pause any time and keep building. Starting a wave early earns extra biscuits.</p></li></ul>
     <div class="row end"><button class="go" data-do="close">Got it</button></div>`);
 }
@@ -164,8 +164,8 @@ function paint(force = false) {
   else if (h) panel.innerHTML = heroPanel(h, close);
   else if (spot >= 0) {
     const kindOf = S.spotKind(g.map, spot), p = pick && HEROES[pick], cost = pick ? S.price(g, pick) : 0;
-    panel.innerHTML = `<div class="head">${p ? `<p><b>${p.cat}, ${p.job}</b>${p.short}</p><button class="go" data-do="place" ${cash(cost) ? '' : 'disabled'}>Place<small>${coins(cost)}</small></button>` : `<p><b>${SPOT_INFO[kindOf].name}</b>${kindOf === 'plain' ? 'Who sits here? Tap a cat to see its reach.' : SPOT_INFO[kindOf].text}</p>`}${close}</div>
-      <div class="shop">${HERO_IDS.map(id => (available(id) ? `<button data-do="pick" data-id="${id}" class="${pick === id ? 'on' : ''}${cash(S.price(g!, id)) ? '' : ' poor'}" aria-label="${jobOf(id)}, ${S.price(g!, id)} biscuits">${heroFace(id)}<b>${S.price(g!, id)}</b></button>` : `<button disabled aria-label="${HEROES[id].job}, joins on map ${HEROES[id].from}"><em>${ICON.lock}</em><b>Map ${HEROES[id].from}</b></button>`)).join('')}</div>`;
+    panel.innerHTML = `<div class="head">${p ? `<p><b>${p.cat}, ${p.job}</b>${S.lowReach(g, pick!, spot) ? '<span class="far">Low reach here: barely touches the path.</span>' : p.short}</p><button class="go" data-do="place" ${cash(cost) ? '' : 'disabled'}>Place<small>${coins(cost)}</small></button>` : `<p><b>${SPOT_INFO[kindOf].name}</b>${kindOf === 'plain' ? 'Who sits here? Tap a cat to see its reach.' : SPOT_INFO[kindOf].text}</p>`}${close}</div>
+      <div class="shop">${HERO_IDS.map(id => (available(id) ? `<button data-do="pick" data-id="${id}" class="${pick === id ? 'on' : ''}${cash(S.price(g!, id)) ? '' : ' poor'}${S.lowReach(g!, id, spot) ? ' low' : ''}" aria-label="${jobOf(id)}, ${S.price(g!, id)} biscuits${S.lowReach(g!, id, spot) ? ', low reach here' : ''}">${heroFace(id)}<b>${S.price(g!, id)}</b>${S.lowReach(g!, id, spot) ? '<small>Low reach</small>' : ''}</button>` : `<button disabled aria-label="${HEROES[id].job}, joins on map ${HEROES[id].from}"><em>${ICON.lock}</em><b>Map ${HEROES[id].from}</b></button>`)).join('')}</div>`;
   } else {
     const can = S.canStart(g), last = g.wave >= S.totalWaves(g);
     panel.innerHTML = `<div class="coming"><span>${last ? 'Last wave!' : `Wave ${g.wave + 1}`}</span>${groups(next).map(([f, n]) => `<button data-do="who" data-id="${f}" aria-label="${n} ${FOES[f].name}">${foePicture(f)}<b>${FOES[f].boss ? '!' : '×' + n}</b></button>`).join('')}</div>

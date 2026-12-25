@@ -11,7 +11,7 @@ import { INK, paintGround, thingWants } from './ground.ts';
 import { pointAt } from './path.ts';
 import { pic, stock } from './sprites.ts';
 import type { Want } from './sprites.ts';
-import { GATE, heroAt, pathsOf, postOf, reach, spotKind, stats, statsOf } from './sim.ts';
+import { covered, GATE, heroAt, pathsOf, postOf, reach, spotKind, stats, statsOf } from './sim.ts';
 import type { Battle, Event, FoeUnit, HeroUnit } from './sim.ts';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -107,7 +107,7 @@ export class Stage {
     c.lineJoin = c.lineCap = 'round';
     this.wetGround(g, c);
     for (const p of g.patches) this.brambles(c, p.x, p.y, p.r, p.left, p.ivy);
-    this.cushions(g, c, aim);
+    this.glow(g, c, aim); this.cushions(g, c, aim);
     // everything standing, sorted by its feet
     const things: { y: number; go: () => void }[] = [], end = g.paths[0].pts.at(-1)!;
     things.push({ y: end.y + 26, go: () => { const k = pic('keep'); if (!k) return; const hit = Math.max(0, 1 - (t - this.keepHit) / 0.4), w = 100; c.save(); c.translate(end.x, end.y + 28); if (hit && !calm.matches) c.rotate(Math.sin(t * 50) * 0.05 * hit); c.drawImage(k, -w / 2, -w + 4, w, w); c.restore(); } });
@@ -146,6 +146,20 @@ export class Stage {
     });
     if (aim?.hint !== undefined && aim.spot < 0) { const [x, y] = g.map.spots[aim.hint], b = Math.abs(Math.sin(this.t * 3.4)) * 9; c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x, y - 22 - b); c.lineTo(x - 12, y - 38 - b); c.lineTo(x - 5, y - 38 - b); c.lineTo(x - 5, y - 54 - b); c.lineTo(x + 5, y - 54 - b); c.lineTo(x + 5, y - 38 - b); c.lineTo(x + 12, y - 38 - b); c.closePath(); c.fill(); c.stroke(); }
   }
+  /** Lights up the stretch of path this cat can really hit: bright where everyone is close enough, faint where only some are. What the next level adds is yellow. */
+  private glow(g: Battle, c: CanvasRenderingContext2D, aim: Aim | null) {
+    const cls = aim?.cls ?? aim?.hero?.cls; if (!aim || aim.spot < 0 || !cls || cls === 'fighter') return;
+    const level = aim.hero?.level ?? 1, now = covered(g, cls, aim.spot, (aim.hero ? stats(aim.hero) : statsOf(cls, 1, -1)).range);
+    const next = aim.hero && (level < 3 || level === 3 && aim.branch !== undefined) ? covered(g, cls, aim.spot, statsOf(cls, level + 1, aim.branch ?? 0).range) : null;
+    const kind = (way: number, i: number) => { const a = now[way][i], b = next?.[way][i] ?? 0; return a === 1 ? 'all' : b === 1 ? 'soon' : a ? 'some' : b ? 'maybe' : ''; };
+    const pulse = calm.matches ? 0.5 : 0.5 + 0.5 * Math.sin(this.t * 4), color: Record<string, string> = { all: `rgba(255,255,255,${0.62 + pulse * 0.16})`, some: 'rgba(255,255,255,.3)', soon: `rgba(255,214,90,${0.6 + pulse * 0.16})`, maybe: 'rgba(255,214,90,.3)' };
+    c.save(); c.lineCap = 'butt'; c.lineWidth = 30;
+    g.paths.forEach((p, way) => { const end = p.pts.length - 1 - Math.round(GATE / 4); /* not over the keep's tunnel */ for (let i = 0; i < end;) { const k = kind(way, i), from = i; while (i < end && kind(way, i) === k) i++; if (!k) continue; c.strokeStyle = color[k]; c.beginPath(); for (let j = from; j <= i; j++) c.lineTo(p.pts[j].x, p.pts[j].y); c.stroke(); } });
+    c.restore();
+    if (cls === 'conjurer') { const [x, y] = g.map.spots[aim.spot], at = nearestPost(g, x, y); this.leash(c, x, y, at); this.mouse(c, at.x, at.y, 1.3, 0); }
+  }
+  /** From a cushion to the place on the path that its cat looks after. */
+  private leash(c: CanvasRenderingContext2D, x: number, y: number, at: { x: number; y: number }) { c.strokeStyle = INK; c.lineWidth = 6; c.beginPath(); c.moveTo(x, y); c.lineTo(at.x, at.y); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.setLineDash([5, 7]); c.stroke(); c.setLineDash([]); }
   /** Drawn on top of everything, so the reach is always clear before paying. */
   private range(g: Battle, c: CanvasRenderingContext2D, aim: Aim | null) {
     if (!aim) return;
@@ -155,9 +169,9 @@ export class Stage {
     const ring = (r: number, line: string, fill: string, dash: number[]) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = fill; c.fill(); c.strokeStyle = 'rgba(43,42,51,.45)'; c.lineWidth = 5; c.stroke(); c.strokeStyle = line; c.lineWidth = 2.5; c.setLineDash(dash); c.stroke(); c.setLineDash([]); };
     const level = aim.hero?.level ?? 1, now = aim.hero ? stats(aim.hero) : statsOf(cls, 1, -1);
     if (cls === 'fighter') { // blockers matter where they stand
-      const at = aim.hero ? { x: aim.hero.px, y: aim.hero.py } : nearestPost(g, x, y); c.strokeStyle = INK; c.lineWidth = 6; c.beginPath(); c.moveTo(x, y); c.lineTo(at.x, at.y); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.setLineDash([5, 7]); c.stroke(); c.setLineDash([]);
+      const at = aim.hero ? { x: aim.hero.px, y: aim.hero.py } : nearestPost(g, x, y); this.leash(c, x, y, at);
       c.fillStyle = 'rgba(147,190,235,.45)'; c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.ellipse(at.x, at.y, 24, 18, 0, 0, 7); c.fill(); c.stroke();
-    } else {
+    } else if (cls !== 'conjurer') { // toy mice only run along the nearest path, so a circle would mislead: see glow
       ring(reach(g.map, aim.spot, now.range), '#fff', 'rgba(255,255,255,.16)', []);
       if (aim.hero && level < 4) { const next = statsOf(cls, level + 1, aim.branch ?? 0); if (level < 3 || aim.branch !== undefined) ring(reach(g.map, aim.spot, next.range), '#ffe08a', 'rgba(255,224,138,.06)', [8, 7]); }
     }

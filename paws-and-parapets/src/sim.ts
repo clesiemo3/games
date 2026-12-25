@@ -3,7 +3,7 @@ import { CROWD, FOES, HAT, HEROES, LEVELS, SPELLS, UP } from './data.ts';
 import type { Foe, FoeId, HeroId, SpellId, Stats } from './data.ts';
 import { MAPS, readWave, waveText } from './maps.ts';
 import type { GameMap, Spawn, SpotKind } from './maps.ts';
-import { nearest, pointAt, smooth } from './path.ts';
+import { nearest, pointAt, smooth, STEP } from './path.ts';
 import type { Path } from './path.ts';
 
 export const DT = 1 / 60;
@@ -57,6 +57,23 @@ export const refund = (g: Battle, h: HeroUnit) => (h.bought === g.wave && !g.foe
 export const heroAt = (g: Battle, spot: number) => g.heroes.find(h => h.spot === spot);
 /** How far from its end each path goes into the cardboard tunnel that leads into the keep. Nobody can be seen past that point. */
 export const GATE = 60;
+/** Enemies walk up to this far to either side of the middle of a path. */
+export const LANE = 9;
+/** Less path than this, about the width of the rug, is hardly worth paying for. */
+export const LOW_REACH = 50;
+/** Which parts of each path a hero on this cushion can hit, by the same rule as the battle: for every point, the share of enemies walking there that are close enough, 0 to 1. */
+export function covered(g: Battle, cls: HeroId, spot: number, range: number): number[][] {
+  const [x, y] = g.map.spots[spot], R = reach(g.map, spot, range), tun = g.map.tunnel, at = postOf(g, x, y);
+  return g.paths.map((p, way) => p.pts.map((q, i) => {
+    const s = i * STEP; if (s <= 14 || tun && s > tun[0] && s < tun[1]) return 0;
+    if (cls === 'conjurer') return way === at.way && s > at.post - R * 1.5 && s < at.post + R * 0.6 ? 1 : 0; // the mice run along the path
+    const a = pointAt(p, s + 6), d = Math.hypot(a.x - q.x, a.y - q.y) || 1; let n = 0;
+    for (const side of [-1, -0.5, 0, 0.5, 1]) if (Math.hypot(q.x - (a.y - q.y) / d * side * LANE - x, q.y + (a.x - q.x) / d * side * LANE - y) < R) n++;
+    return n / 5;
+  }));
+}
+/** A blocker walks out to the path, so only the others can be too far away. */
+export const lowReach = (g: Battle, cls: HeroId, spot: number) => cls !== 'fighter' && covered(g, cls, spot, statsOf(cls, 1, -1).range).flat().reduce((a, b) => a + b, 0) * STEP < LOW_REACH;
 /** Where a blocker from this cushion stands on the nearest path: never inside a tunnel. */
 export function postOf(g: Battle, x: number, y: number) {
   let best = 1e9, way = 0, post = 0;
@@ -104,7 +121,7 @@ export function startWave(g: Battle): boolean {
 export const toughness = (m: GameMap, wave: number, level = 1) => m.hp * LEVELS[level].hp * (1 + 0.13 * wave + 0.011 * wave * wave + (wave >= m.waves.length ? (wave - m.waves.length + 1) ** 2 * 0.02 : 0));
 function spawn(g: Battle, foe: FoeId, way: number, s: number, tough: number): FoeUnit {
   const f = FOES[foe], hp = Math.round(f.hp * tough), id = g.ids++;
-  const e: FoeUnit = { id, foe: f, way, s, lane: f.boss ? 0 : (rand(g) - 0.5) * 18, x: 0, y: 0, hp, max: hp, slow: 0, stun: 0, pushSafe: 0, stunSafe: 0, mark: 0, markFor: 0, held: 0, seen: !f.sneaky, ok: false, hiddenFor: 0, next: 4, dash: 0, hitAt: -9, under: false, gone: false, hat: 0, zoom: false, wild: false, tricked: false, proof: 0 };
+  const e: FoeUnit = { id, foe: f, way, s, lane: f.boss ? 0 : (rand(g) - 0.5) * 2 * LANE, x: 0, y: 0, hp, max: hp, slow: 0, stun: 0, pushSafe: 0, stunSafe: 0, mark: 0, markFor: 0, held: 0, seen: !f.sneaky, ok: false, hiddenFor: 0, next: 4, dash: 0, hitAt: -9, under: false, gone: false, hat: 0, zoom: false, wild: false, tricked: false, proof: 0 };
   where(g, e); g.foes.push(e); return e;
 }
 const A = { x: 0, y: 0 }, B = { x: 0, y: 0 };
