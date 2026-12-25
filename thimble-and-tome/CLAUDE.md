@@ -1,0 +1,25 @@
+# Thimble & Tome (folder: thimble-and-tome)
+A cosy merge-2 game for friends: merge sewing, cross stitch and book things, help visitors, mend an old library. TypeScript and Vite, no game library, all art is SVG text. The name was changed because "Stitch & Story" is a craft kit company.
+
+## Rules for this project
+- No ads, purchases, energy, timers, tracking or pressure to come back. The challenge is board space only.
+- It shares only the general merge rules with other games. Names, art, words, sounds and layout are our own. `RESEARCH.md` says what was kept and dropped.
+- Lene is a real cat's name and look, already public in Catnap Quilt.
+- Ask before publishing or committing.
+
+## Where things are
+- `src/items.ts`: chains, names, what each tool drops. `src/story.ts`: chapters, requests, repairs, every spoken line, prices. `src/rules.ts`: all rules, pure and repeatable from the seed kept in the save.
+- `src/art.ts` items, `src/people.ts` faces and the cat, `src/house.ts` the library (a before and after drawing per repair), `src/motifs.ts` pictures of the endless sampler.
+- `src/main.ts`: screens and touch. `src/store.ts`: saves, with a spare copy. `test/player.ts`: the pretend players.
+
+## How play works
+- 7 by 7 board. A dust sheet lifts when something merges directly beside it; the thing under it is then in tissue until a match is dropped on it.
+- Tools (basket, cart, floss box, sewing machine, typewriter) never run out. They favour chains someone is still waiting for.
+- Nobody can get stuck: anything but the last tool of its kind can be put back, and Undo goes back 12 moves (not past a repair).
+- Repairs of a chapter cost about 85% of what its requests pay, so one hard request can wait. The last repair of a chapter comes last because it tells the big news. One story request per person at a time, so nobody gets ahead of their own news.
+- After the ending, every request adds a third of a picture to the long sampler.
+
+## Checking
+- `npm test` (about 40 seconds: whole stories from many seeds), then `npm run build`. `npm run dev` serves port 5191. `npm run pictures` redraws the link preview and icon.
+- Dev builds have `qa` in the console: `qa.chapter(3)`, `qa.finish()`, `qa.steps(50)`, `qa.rich()`, `qa.house(2)`, `qa.state()`.
+- Item and request changes are safe for old saves as long as ids and chain names stay; `repair` in `src/rules.ts` mends the rest. New requests go at the end of a chapter only before release, because saves remember request numbers.

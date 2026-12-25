@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Character sheet (development only)</title>
+<style>body{margin:0;background:#cfe0c8;font:700 13px ui-rounded,system-ui;color:#2b2a33;padding:8px}main{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}figure{margin:0;text-align:center;background:#ffffff55;border-radius:8px}svg{width:100%;max-height:170px}.small svg{width:52px}</style>
+<main id="m"></main>
+<script type="module">
+import { HERO_IDS, HEROES, FOE_IDS, FOES } from './src/data.ts';
+import { heroPicture, heroFace } from './src/art-heroes.ts';
+import { foePicture, LEAF } from './src/art-foes.ts';
+import { KEEP, spotArt, THINGS } from './src/art-world.ts';
+const f = (a, t, c = '') => `<figure class="${c}">${a}<figcaption>${t}</figcaption></figure>`, part = new URLSearchParams(location.search).get('part') ?? 'heroes';
+m.innerHTML = part === 'heroes' ? HERO_IDS.map((h, i) => f(heroPicture(h, i % 3 - 1), `${HEROES[h].cat}, ${HEROES[h].job}`)).join('') + HERO_IDS.map(h => f(heroFace(h), '', 'small')).join('')
+  : part === 'foes' ? FOE_IDS.map(e => f(foePicture(e), FOES[e].name)).join('') + f(`<svg viewBox="0 0 100 100">${LEAF}</svg>`, 'disguise')
+  : f(`<svg viewBox="-4 -8 128 128">${KEEP}</svg>`, 'keep') + [0, 1, 2].map(r => f(`<svg viewBox="-4 -4 88 88">${spotArt('plain', r)}</svg>`, 'plain')).join('') + ['perch', 'sun', 'catnip', 'dim'].map(k => f(`<svg viewBox="-4 -4 88 88">${spotArt(k, 0)}</svg>`, k)).join('') + THINGS.flat().map(t => f(`<svg viewBox="-3 -5 ${t.w + 6} ${t.h + 8}">${t.art}</svg>`, '')).join('');
+</script>

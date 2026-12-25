@@ -1,0 +1,29 @@
+// Everything saved on this device. It is only sent anywhere if the player signs in (`saves` in main.ts).
+import { UPGRADE_IDS, UPGRADE_LEVELS, noUpgrades } from './data.ts';
+import type { Upgrades } from './data.ts';
+import { STAGES } from './stages.ts';
+/** `won` holds the most soldiers brought home, stage by stage; its length is how many stages are beaten. */
+export type Save = { v: 1; coins: number; up: Upgrades; won: number[]; best: number; sound: boolean; taught: boolean };
+const KEY = 'gate-squad';
+export const blank = (): Save => ({ v: 1, coins: 0, up: noUpgrades(), won: [], best: 0, sound: true, taught: false });
+const whole = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(0, Math.floor(v))) : 0);
+
+/** Turns whatever was stored into a save that works, keeping every part that still makes sense. */
+export function clean(raw: unknown): Save {
+  const s = blank();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return s;
+  const r = raw as Record<string, unknown>, up = r.up && typeof r.up === 'object' ? r.up as Record<string, unknown> : {};
+  s.coins = whole(r.coins, 1e6); s.best = whole(r.best, 1e6);
+  for (const id of UPGRADE_IDS) s.up[id] = whole(up[id], UPGRADE_LEVELS);
+  if (Array.isArray(r.won)) s.won = r.won.slice(0, STAGES.length).map(n => whole(n, 9999));
+  s.sound = r.sound !== false; s.taught = r.taught === true || s.won.length > 0;
+  return s;
+}
+export function read(text: string | null): Save { try { return clean(JSON.parse(text ?? 'null')); } catch { return blank(); } }
+function stored() { try { return localStorage.getItem(KEY); } catch { return null; } }
+export const save: Save = read(stored());
+export const after = { keep() {} }; // called after every save
+export function keep() {
+  try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private browsing: play on without saving */ }
+  after.keep();
+}

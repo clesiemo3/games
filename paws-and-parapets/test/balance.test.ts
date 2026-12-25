@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { HEROES, HERO_IDS } from '../src/data.ts';
+import { PLANS, careless, mapIds, only, run } from './bot.ts';
+
+test('every map can be won by at least two of the three sensible plans, whatever the dice say', () => {
+  for (const seed of [1, 2, 3]) {
+    const table = PLANS.map(p => mapIds.map(i => run(i, p, seed)));
+    console.log(`seed ${seed}\n` + PLANS.map((p, k) => p.name.padEnd(18) + table[k].map(r => (r.won ? `${r.lives}` : `x${r.wave}`).padStart(4)).join('')).join('\n'));
+    mapIds.forEach((id, j) => assert.ok(table.filter(row => row[j].won).length >= 2, `map ${id}, seed ${seed}`));
+  }
+});
+test('no single class wins everything it can be used on', () => {
+  for (const id of HERO_IDS) for (const b of [0, 1] as const) {
+    const maps = mapIds.filter(i => i >= HEROES[id].from), won = maps.filter(i => run(i, only(id, b)).won);
+    console.log(`only ${HEROES[id].job}, ${HEROES[id].specs[b].name}: won ${won.length} of ${maps.length} (${won.join(' ')})`); assert.ok(won.length <= maps.length / 2, id);
+  }
+});
+test('a careless player wins some early maps and hardly any late ones', () => {
+  const wins = mapIds.map(i => Array.from({ length: 12 }, (_, s) => careless(i, s + 1)).filter(r => r.won).length);
+  console.log('careless wins out of 12, by map: ' + wins.join(' ')); assert.ok(wins[0] >= 2, 'the first map is kind'); assert.ok(wins.slice(4).every(w => w <= 6)); assert.ok(wins.slice(8).reduce((a, b) => a + b) <= 6);
+});

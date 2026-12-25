@@ -3,6 +3,11 @@
 Small browser games, published at [clesiemo3.com/games](https://clesiemo3.com/games/). Free, with no ads.
 
 - [Catnap Quilt](https://clesiemo3.com/games/catnap-quilt/): a logic puzzle about sleepy cats, a patchwork quilt and some very determined dogs.
+- [Paws & Parapets](https://clesiemo3.com/games/paws-and-parapets/): dress brave cats as wizards, knights and rogues, and guard a cardboard castle full of treats.
+- [Thimble & Tome](https://clesiemo3.com/games/thimble-and-tome/): merge thread, buttons and books to mend an old library, and find out what its founders left behind.
+- [Thrice Nice](https://clesiemo3.com/games/thrice-nice/): match three in a bakery, a night garden or a tide pool. Switch between them whenever you like.
+- [Pocket Void](https://clesiemo3.com/games/pocket-void/): steer a small hole with a big appetite. Tip things in, grow, and mind the bombs.
+- [As Advertised](https://clesiemo3.com/games/as-advertised/): the game from the phone ads, with toy soldiers, gates and robots.
 
 ## How it works
 
@@ -15,7 +20,7 @@ Pushing to `main` runs `scripts/build.sh`, which tests and builds every game int
 1. Make a folder whose name is its address: `my-game` becomes `/games/my-game/`.
 2. Give it `test` and `build` scripts in `package.json`, a committed `package-lock.json`, relative asset paths (`base: "./"` in Vite) and output in `dist/`.
 3. Give it a link preview, so a texted link shows a picture: `public/preview.png` (1200 by 630), `public/icon.png` (512 by 512) and the `og:` tags, as in `catnap-quilt/index.html`. Draw them from the game's own art by adding it to `scripts/previews.mjs`. The build stops if any of this is missing.
-4. Add it to `home/index.html` and to the list above.
+4. Add it to `home/index.html` and to the list above. Its picture there is a small copy of the preview: `sips -Z 760 -s format jpeg -s formatOptions 82 my-game/public/preview.png --out home/art/my-game.jpg`. Make it again when the preview changes.
 5. Add it to the Games list on the [clesiemo3.com](https://clesiemo3.com/) home page, which is `index.html` in the `clesiemo3.github.io` repo.
 
 `shared/` is not a game: it is the optional sign-in that lets progress follow a player between devices, for any game that uses it.
