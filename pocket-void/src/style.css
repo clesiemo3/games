@@ -136,8 +136,11 @@ dialog .need { background: #f4ead6; box-shadow: none; }
 .prize .won { animation: star .5s backwards cubic-bezier(.2, 1.6, .5, 1); }
 .prize .won:nth-child(1) { animation-delay: .25s; } .prize .won:nth-child(2) { animation-delay: .5s; } .prize .won:nth-child(3) { animation-delay: .75s; }
 @keyframes star { from { transform: scale(0) rotate(-90deg); } }
-.gift { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 8px 12px; text-align: left; border-radius: 18px; background: #dff1ea; font-size: 14.5px; }
+.gift { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: 8px 12px; margin-top: 14px; padding: 8px 12px; text-align: left; border-radius: 18px; background: #dff1ea; font-size: 14.5px; }
 .gift img { width: 74px; height: 64px; object-fit: contain; }
+.gift .big { grid-column: 1 / -1; min-height: 46px; margin-bottom: 4px; font-size: 16.5px; }
+dialog .gift .big { background: var(--paper); } .gift .big[aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--teal); }
+.gift .big svg { width: 20px; height: 20px; }
 @media (max-height: 700px) { #hint { bottom: calc(var(--bottom) + 5vh); } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; } #teach i, #joy i { animation: none !important; } }
 .round.all { pointer-events: auto; width: auto; display: flex; align-items: center; gap: 7px; padding: 0 16px; color: inherit; font-weight: 800; text-decoration: none; touch-action: manipulation; }

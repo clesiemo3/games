@@ -69,7 +69,7 @@ export class View {
     this.resize();
   }
 
-  /** Leaves out the part of a flat surface that is over the hole. */
+  /** Leaves out the part of a flat surface that is over the hole. Not for an InstancedMesh: it does not know where each copy stands. */
   private holed<T extends THREE.Material>(m: T) {
     m.onBeforeCompile = s => {
       s.uniforms.uHole = this.holeAt;
@@ -172,8 +172,9 @@ export class View {
       const geo = this.keep(new THREE.BufferGeometry()), pos: number[] = [], col: number[] = [], n = 48;
       for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832, c = Math.floor(i / 4) % 2 ? [1, 1, 1] : [1, 0.12, 0.08], p = (t: number, r: number) => pos.push(Math.cos(t) * r, 0, Math.sin(t) * r); p(a, 0.62); p(b, 0.62); p(b, 0.8); p(a, 0.62); p(b, 0.8); p(a, 0.8); for (let j = 0; j < 6; j++) col.push(...c); }
       geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-      const mesh = this.keep(new THREE.InstancedMesh(geo, this.mat('warn', () => this.holed(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 }))), bombs.length));
-      mesh.frustumCulled = false; mesh.renderOrder = 4; g.add(mesh); this.warn = { mesh, bodies: bombs };
+      // Not `holed`: that ignores where each copy stands, so every ring vanished while the hole crossed the middle of the board. A warning should stay whole anyway.
+      const mesh = this.keep(new THREE.InstancedMesh(geo, this.mat('warn', () => new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 })), bombs.length));
+      mesh.frustumCulled = false; mesh.renderOrder = 4.5; /* above syrup, which is 4 */ g.add(mesh); this.warn = { mesh, bodies: bombs };
     }
     this.wear(holeId);
     this.camX = run.hole.x; this.camZ = run.hole.z; this.wide = this.width(); this.shake = 0; this.waveT = 1; this.rattles.clear();

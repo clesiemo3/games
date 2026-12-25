@@ -157,7 +157,7 @@ function finish(won: boolean) {
 function open(html: string) { sheet.innerHTML = html; if (!sheet.open) sheet.showModal(); sheet.querySelector<HTMLElement>('.go')?.focus({ preventScroll: true }); }
 function closeSheet() { if (sheet.open) sheet.close(); }
 function ended() {
-  const gifts = result.fresh.map(id => { const h = holeOf(id); return `<div class="gift"><img src="${view.picture(id, true, 200)}" alt=""><span><b>New hole: ${h.name}</b><br>${h.twist}</span></div>`; }).join('');
+  const gifts = result.fresh.map(id => { const h = holeOf(id); return `<div class="gift"><img src="${view.picture(id, true, 200)}" alt=""><span><b>New hole: ${h.name}</b><br>${h.twist}</span><button class="big" data-gift="${id}" aria-pressed="false" aria-label="Use ${h.name}">Use it</button></div>`; }).join('');
   if (run.over === 'won') {
     const last = !day && number === COUNT, share = Math.round(run.time / run.total * 100);
     open(`<h2>${last ? 'That was everything!' : ['All swallowed!', 'Gulp!', 'Not a crumb left!', 'Down the hatch!'][Math.floor(run.clock) % 4]}</h2>
@@ -192,6 +192,10 @@ document.addEventListener('click', e => {
   wakeSound();
   if (b.dataset.do) { play('tap'); acts[b.dataset.do]?.(); }
   else if (b.dataset.side) { play('tap'); save.stick = STICKS.find(k => k === b.dataset.side)!; keep(); sheet.querySelector('#side p')!.textContent = sideNote(); sheet.querySelectorAll<HTMLElement>('[data-side]').forEach(o => o.setAttribute('aria-pressed', String(o === b))); }
+  else if (b.dataset.gift) { // a hole just won, put on from the finished window; its twist counts from the next stage
+    play('tap'); save.hole = b.dataset.gift; keep(); view.wear(save.hole);
+    sheet.querySelectorAll<HTMLElement>('[data-gift]').forEach(o => { const on = o === b, name = holeOf(o.dataset.gift!).name; o.setAttribute('aria-pressed', String(on)); o.setAttribute('aria-label', on ? `Using ${name}` : `Use ${name}`); o.innerHTML = on ? `${ICON.tick}In use` : 'Use it'; });
+  }
   else if (b.dataset.stage) { play('tap'); const n = Number(b.dataset.stage); begin(stage(n), n); }
   else if (b.dataset.hole) { const h = holeOf(b.dataset.hole); if (!earned(h, deeds(save))) { play('blocked'); return; } play('tap'); if (picking()) { if (h.id === holeNow().id) closeSheet(); else { save.hole = h.id; keep(); again(); } return; } save.hole = h.id; keep(); view.wear(h.id); const y = app.querySelector('.page')!.scrollTop; holes(); app.querySelector('.page')!.scrollTop = y; }
 });
