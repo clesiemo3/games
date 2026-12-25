@@ -8,6 +8,9 @@ button:disabled { opacity: .4; cursor: default; }
 :focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
 small { font-size: .82rem; color: var(--soft); }
 h1, h2, p { margin: 0; }
+/* A thin cream edge, or the black cats and dogs vanish on the dark page. */
+.pile svg, .switch svg { filter: drop-shadow(1px 0 0 var(--edge)) drop-shadow(-1px 0 0 var(--edge)) drop-shadow(0 1px 0 var(--edge)) drop-shadow(0 -1px 0 var(--edge)); --edge: #fbf3e2; }
+.pile .cat > ellipse:first-child, .switch .dog > ellipse:first-child { display: none; }
 main { max-width: 520px; margin: auto; min-height: 100dvh; padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px); }
 
 .home { display: flex; flex-direction: column; gap: 14px; }
@@ -85,6 +88,7 @@ footer button { background: var(--deep); border-radius: 14px; min-height: 50px; 
 
 dialog { border: 0; border-radius: 22px; background: var(--wool); color: var(--ink); width: min(92vw, 420px); max-height: 90dvh; overflow: auto; padding: 22px; }
 dialog::backdrop { background: #0a1e1ecc; }
+dialog h2:focus { outline: none; }
 dialog p { margin-top: 12px; }
 dialog ul { padding-left: 20px; margin: 12px 0 0; }
 dialog label { display: flex; gap: 12px; align-items: center; padding: 12px 0; }

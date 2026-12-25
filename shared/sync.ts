@@ -75,15 +75,16 @@ export function connect(setup: Setup, ask: Ask, service = SERVICE) {
 
   /** Brings this device and the account level. True when they are. */
   async function level(pull: boolean): Promise<boolean> {
-    let remote: Remote | null = null, spare: string | undefined;
+    let remote: Remote | null = null, spare: string | undefined, late = false;
     for (let tries = 0; tries < 5; tries++) {
       const who = me();
       if (!who) return true;
       let known = box.get<Known>(KNOWN);
       const stranger = known?.who !== who.who;
       if (!remote && (pull || stranger)) {
-        if (setup.busy?.()) return false;
-        remote = await call(service, 'GET', '/saves/' + game, who.token) as Remote; pulled = Date.now();
+        late = !!setup.busy?.(); // still send, but look at the other side later
+        if (late && stranger) return false;
+        if (!late) remote = await call(service, 'GET', '/saves/' + game, who.token) as Remote, pulled = Date.now();
         known = box.get<Known>(KNOWN);
       }
       if (remote && setup.busy?.()) return false;
@@ -117,11 +118,11 @@ export function connect(setup: Setup, ask: Ask, service = SERVICE) {
       const level = !spare && theirs !== null && same(open(theirs), save), sent = { id: random(9), rev: known.rev, text };
       if (!level) known.sent = [...known.sent.slice(-2), sent];
       box.set(KNOWN, known);
-      if (level) return true;
+      if (level) return !late;
       try {
         const { rev } = await call(service, 'PUT', '/saves/' + game, who.token, { rev: known.rev, id: sent.id, data: text, spare });
         box.set(KNOWN, { who: who.who, rev, base: text, sent: [] });
-        return true;
+        return !late;
       } catch (e) {
         if (!(e instanceof Refused) || e.status !== 409) throw e;
         remote = e.body as Remote; // another device was first: join with its copy and try again

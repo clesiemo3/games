@@ -268,7 +268,9 @@ async function share() {
 /* ---------- Windows ---------- */
 function show(html: string) {
   sheet.innerHTML = html + '<button class="close" data-do="close">Done</button>';
+  const top = sheet.querySelector('h2'); if (top) { top.tabIndex = -1; top.autofocus = true; } // else Done is focused, and long windows open at the bottom
   if (!sheet.open) sheet.showModal();
+  sheet.scrollTop = 0; // a window opened before remembers how far it was scrolled
 }
 function rules() {
   const { region, nap } = DEMO;
@@ -308,7 +310,7 @@ const actions: Record<string, (b: HTMLElement) => void> = {
   home, rules, settings, share: () => void share(), hint: askHint, use: () => { useHint(); refocus(); },
   close: () => sheet.close(),
   dogs: () => { save.dogs = !save.dogs; keep(); home(); $('.switch').focus({ preventScroll: true }); },
-  album: () => { show(albumHtml(finished())); sheet.scrollTop = 0; },
+  album: () => { show(albumHtml(finished())); },
   calendar: () => calendar(),
   month: b => {
     const label = b.getAttribute('aria-label'); calendar(b.dataset.month);
