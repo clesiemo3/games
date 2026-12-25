@@ -267,9 +267,9 @@ export class View {
         const arch = this.arches[a++]; if (!arch) return;
         const wide = gate.half * 2, good = isGood(gate), chosen = aim === k, taken = row.used > 0 && chosen, fade = row.used ? Math.max(0, 1 - row.used * 5) : 1;
         arch.group.visible = fade > 0; arch.group.position.set(gate.x, 0, z); arch.panel.scale.set(wide - 0.2, taken ? 1 + row.used * 2 : 1, 1);
-        // Blue helps, red hurts, purple does both, gold is as good as it gets. The one you are lined up with lights up.
+        // Blue helps, red hurts, purple does both, gold is as good as it gets. The one you are lined up with gets brighter, and nothing moves: moving posts pulled the eye off the road.
         arch.panel.material.color.setHex(gate.also ? 0x7a3fd0 : good ? (gate.cap !== undefined && gate.v >= gate.cap ? 0xf2a91c : 0x1f8fe0) : 0xe0342c); arch.panel.material.opacity = Math.min(0.95, (0.55 + gate.flash * 0.2 + (chosen ? 0.28 : 0)) * fade);
-        const post = chosen && !row.used ? 1.12 : 1; this.posts.put(gate.x - gate.half + 0.1, 0, z, post); this.posts.put(gate.x + gate.half - 0.1, 0, z, post);
+        this.posts.put(gate.x - gate.half + 0.1, 0, z, 1); this.posts.put(gate.x + gate.half - 0.1, 0, z, 1);
         if (fade > 0 && !taken) this.gateText(gate, z, t, fade);
       });
     }
