@@ -1,9 +1,11 @@
 // Turns an SVG into a PNG of an exact size, drawn by Safari's engine (Mac only).
-//   swift scripts/picture.swift in.svg out.png 1200 630
+//   swift scripts/picture.swift in.svg out.png 1200 630 [6]
+// The last number is optional: round each colour to a multiple of it. Nobody sees 6, and the file is much smaller.
 import AppKit
 import WebKit
 
-let args = CommandLine.arguments
+var args = CommandLine.arguments
+let round = args.count == 6 ? Int(args.removeLast()) ?? 1 : 1
 let w = args.count == 5 ? Int(args[3]) ?? 0 : 0, h = args.count == 5 ? Int(args[4]) ?? 0 : 0
 let svg = args.count == 5 ? (try? String(contentsOfFile: args[1], encoding: .utf8)) ?? "" : ""
 if w < 1 || h < 1 || svg.isEmpty { print("Usage: picture.swift in.svg out.png width height"); exit(2) }
@@ -18,6 +20,7 @@ class Painter: NSObject, WKNavigationDelegate {
       NSGraphicsContext.current?.imageInterpolation = .high
       shot.draw(in: NSRect(x: 0, y: 0, width: w, height: h))
       NSGraphicsContext.current?.flushGraphics()
+      if round > 1, let dots = page.bitmapData { for i in 0..<(page.bytesPerRow * h) where i % 4 < 3 { dots[i] = UInt8(min(255, (Int(dots[i]) + round / 2) / round * round)) } }
       do { try page.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: args[2])) } catch { print(error); exit(1) }
       exit(0)
     }

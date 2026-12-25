@@ -28,7 +28,10 @@ draw('catnap-quilt/public/preview.png', 1200, 630, `<rect width="1200" height="6
   ${at(dogPicture(0), 40, 392, 270)}${at(dogPicture(1), 270, 402, 270)}`);
 draw('catnap-quilt/public/icon.png', 512, 512, `<rect width="512" height="512" fill="#f3c969"/><rect x="26" y="26" width="460" height="460" rx="60" fill="none" stroke="#fffaf0" stroke-width="10" stroke-dasharray="30 22" stroke-linecap="round"/>${at(catPicture(0), 66, 62, 380)}`);
 
-// The page that lists the games
-draw('home/preview.png', 1200, 630, `<rect width="1200" height="630" fill="#173b3a"/>${words(64, 210, 170, 'Games')}
-  ${words(70, 284, 40, 'Small ones, made for friends. No ads.', 'fill="#f3c969" font-weight="700"')}
-  ${[0, 1, 2, 3].map(i => at(catPicture(i), 44 + i * 218, 350, 224)).join('')}${at(dogPicture(0), 924, 334, 250)}`);
+// The page that lists the games: a collage from all of them, laid out in scripts/cast.ts
+const { build } = await import(join(root, 'as-advertised/node_modules/rolldown/dist/index.mjs'));
+const { output } = await build({ input: join(root, 'scripts/cast.ts'), write: false, output: { format: 'iife', minify: true } });
+const page = join(work, 'cast.html');
+writeFileSync(page, `<body><script>${output[0].code.replaceAll('</script', '<\\/script')}</script>`);
+execFileSync(join(work, 'picture'), [page, join(root, 'home/preview.png'), '1200', '630', '6'], { stdio: 'inherit' });
+console.log('home/preview.png');
