@@ -9,7 +9,7 @@ const FLAGS = [
   `<path d="M61 4Q76 -2 92 4L86 13L92 22Q76 16 61 22Z" fill="#f09a3c" ${line(2.600)}/><path d="M67 3L69 11M74 1.500L76 10M81 2.500L82 10M70 20L71 14M78 19L79 13" stroke="#2b2a33" stroke-width="2.600" stroke-linecap="round"/>`,
 ];
 export const keepArt = (flag = 0) => `<ellipse cx="60" cy="110" rx="54" ry="9" fill="#000" opacity=".2"/>
-  <path d="M60 30V4" ${line(4)}/>${FLAGS[flag] ?? FLAGS[0]}
+  <path d="M58 32V3" ${line(7.500)}/><path d="M58 32V3" stroke="#f6e3b4" stroke-width="3.400" stroke-linecap="round"/>${FLAGS[flag] ?? FLAGS[0]}
   <path d="M38 72V32H46V38H54V32H66V38H74V32H82V72Z" fill="#cf9f62" ${line()}/><path d="M8 110V48H15V54H22V48H29V54H36V48H41V110Z" fill="#d9ab6e" ${line()}/><path d="M79 110V48H84V54H91V48H98V54H105V48H112V110Z" fill="#d9ab6e" ${line()}/><path d="M36 112V62H43V68H51V62H69V68H77V62H84V112Z" fill="#e3b97e" ${line()}/>
   <path d="M47 112V92Q47 78 60 78Q73 78 73 92V112Z" fill="#5a3c26" ${line()}/><path d="M53 100Q57 96 60 100Q63 96 67 100L60 108Z" fill="#f08a9b"/><path d="M20 66Q20 60 24.500 60Q29 60 29 66V76H20Z" fill="#5a3c26" ${line(2.400)}/><path d="M91 66Q91 60 95.500 60Q100 60 100 66V76H91Z" fill="#5a3c26" ${line(2.400)}/>
   <path d="M12 92H34M86 92H108" stroke="#efd9a4" stroke-width="6"/><path d="M54 44H66V54H54Z" fill="#5a3c26" ${line(2.400)}/>`;
