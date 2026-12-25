@@ -18,4 +18,6 @@ Pushing to `main` runs `scripts/build.sh`, which tests and builds every game int
 4. Add it to `home/index.html` and to the list above.
 5. Add it to the Games list on the [clesiemo3.com](https://clesiemo3.com/) home page, which is `index.html` in the `clesiemo3.github.io` repo.
 
+`shared/` is not a game: it is the optional sign-in that lets progress follow a player between devices, for any game that uses it.
+
 After a notable update to a game, refresh the same places: its line in `home/index.html` (what's new, and "Updated in <month>"), its description on the home page if that changed, and its preview picture if the look changed.

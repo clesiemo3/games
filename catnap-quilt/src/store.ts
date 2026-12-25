@@ -1,15 +1,17 @@
-// Everything saved on this device. Nothing is sent anywhere.
+// Everything saved on this device. It is only sent anywhere if the player signs in (`saves` in main.ts).
 export type Game = { cells: string; elapsed: number; hints: number; done: boolean; at: number; counted?: boolean; treats?: number; retried?: boolean };
 export const TREATS = 3;
 export const treatsLeft = (g: Game) => g.treats ?? TREATS; // saves from before treats existed have none
 type Save = { games: Record<string, Game>; best: Record<string, number>; solved: Record<string, number>; days: string[]; pastDays: string[]; music: boolean; dogs: boolean; autoCross: boolean; tool: 'x' | 'c'; sound: boolean; taught: boolean };
 const KEY = 'catnap-quilt-1';
+export const after = { keep() {} }; // called after every save
 const blank: Save = { games: {}, best: {}, solved: {}, days: [], pastDays: [], music: false, dogs: false, autoCross: false, tool: 'x', sound: true, taught: false };
 
 /** Reads the save, dropping anything damaged. Null if there is nothing to read. */
-export function load(): Save | null {
+export function load(): Save | null { try { return read(localStorage.getItem(KEY)); } catch { return null; } }
+export function read(text: string | null): Save | null {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    const raw = JSON.parse(text ?? 'null');
     if (!raw || typeof raw !== 'object') return null;
     const s: Save = { ...blank, ...raw };
     for (const k of ['games', 'best', 'solved'] as const) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
@@ -20,11 +22,17 @@ export function load(): Save | null {
   } catch { return null; }
 }
 export const save: Save = load() ?? structuredClone(blank);
-export function keep() {
+/** The save as it is stored: without untouched quilts, and only the latest 200. */
+export function written() {
   const games = Object.fromEntries(Object.entries(save.games).filter(([, g]) => g.done || /[xcw]/.test(g.cells))
     .sort((a, b) => b[1].at - a[1].at).slice(0, 200));
-  try { localStorage.setItem(KEY, JSON.stringify({ ...save, games })); } catch { /* private browsing: play on without saving */ }
+  return JSON.stringify({ ...save, games });
 }
+export function keep() {
+  try { localStorage.setItem(KEY, written()); } catch { /* private browsing: play on without saving */ }
+  after.keep();
+}
+export const replace = (text: string | null) => { Object.assign(save, read(text) ?? structuredClone(blank)); };
 export function today(shift = 0) {
   const d = new Date();
   d.setDate(d.getDate() + shift);

@@ -1,10 +1,12 @@
 import { TIERS, PATCHES, makePuzzle, randomCode, dailyCode, cleanCode, findCode, blockedBy, dogZone, brokenRule, nextStep, type Puzzle, type Step } from './puzzle';
 import { quilt, cat, catPicture, catName, dog, dogPicture, treat, DOGS, NAMED, DEMO } from './art';
-import { save, load, keep, today, streak, treatsLeft, TREATS, type Game } from './store';
+import { save, load, keep, after, written, replace, today, streak, treatsLeft, TREATS, type Game } from './store';
 import { play, audio } from './sound';
 import { albumHtml, newlyUnlocked } from './album';
 import { calendarHtml, dayForCode, longestStreak } from './calendar';
 import { startLullaby, stopLullaby } from './lullaby';
+import { startSaves } from '../../shared/saves.ts';
+import { catnap } from '../../shared/merges.ts';
 
 const app = document.querySelector<HTMLElement>('#app')!;
 const sheet = document.querySelector<HTMLDialogElement>('#sheet')!;
@@ -280,7 +282,8 @@ function rules() {
 function settings() {
   show(`<h2>Settings</h2><label><input type="checkbox" data-set="autoCross" ${save.autoCross ? 'checked' : ''}> Cross off squares around cats and dogs for me</label>
     <label><input type="checkbox" data-set="sound" ${save.sound ? 'checked' : ''}> Sounds</label>
-    <label><input type="checkbox" data-set="music" ${save.music ? 'checked' : ''}> Music</label><p>Your progress is saved on this device only.</p>`);
+    <label><input type="checkbox" data-set="music" ${save.music ? 'checked' : ''}> Music</label><div id="saves"><p>Your progress is saved on this device only.</p></div>`);
+  saves.panel($('#saves', sheet));
 }
 const music = () => { try { startLullaby(audio()); } catch { /* no sound available */ } };
 function calendar(month = today().slice(0, 7)) {
@@ -350,15 +353,29 @@ document.addEventListener('visibilitychange', () => {
   const fresh = load();
   if (fresh) Object.assign(save, fresh);
   if (app.className === 'home') { if (homeDay !== today()) home(); return; }
+  resume();
+});
+/** After the save was replaced: shows the open quilt as it is now. */
+function resume() {
   const saved = save.games[puzzle.code];
   if (saved && (saved.cells !== game.cells || saved.done !== game.done || treatsLeft(saved) !== treatsLeft(game))) start(puzzle.code);
   else save.games[puzzle.code] = game;
-});
+}
 addEventListener('pagehide', () => { if (!document.hidden) keep(); });
 const open = () => {
   const code = cleanCode(location.hash.slice(1));
   if (sheet.open) sheet.close();
   if (code) start(code); else home();
 };
+// Optional sign-in. Before `open`, because coming back from Google uses the address too.
+const saves = startSaves({
+  game: 'catnap-quilt', merge: catnap, own: ['music', 'sound', 'autoCross', 'dogs', 'tool'],
+  started: s => Object.keys(s.games ?? {}).length > 0 || Object.keys(s.solved ?? {}).length > 0,
+  read: () => { if (playing) tick(); return written(); },
+  // The quilt being played is left alone until the player is back on the first screen.
+  busy: () => playing && undo.length > 0,
+  apply: text => { replace(text); keep(); if (app.className === 'home') home(); else if (app.className === 'game') resume(); },
+});
+after.keep = saves.changed;
 addEventListener('popstate', open); // also fires when the # part changes
 open();
