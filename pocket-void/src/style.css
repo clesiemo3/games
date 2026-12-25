@@ -52,6 +52,13 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 @keyframes slide { 0%, 30%, 100% { transform: translate(70px, -20px) scale(1); } 15% { transform: translate(70px, -20px) scale(.7); } }
 #stick { position: fixed; left: 0; top: 0; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .8); background: rgba(42, 36, 64, .16); pointer-events: none; }
 #stick i { position: absolute; inset: 16px; border-radius: 50%; background: rgba(255, 255, 255, .7); }
+#joy { position: fixed; left: 50%; bottom: calc(var(--bottom) + 26px); width: 136px; height: 136px; margin-left: -68px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .6); background: rgba(42, 36, 64, .22); box-shadow: 0 0 0 2px rgba(42, 36, 64, .25); pointer-events: none; }
+#joy i { position: absolute; inset: 37px; border-radius: 50%; background: rgba(255, 255, 255, .6); box-shadow: 0 0 0 2px rgba(42, 36, 64, .3); }
+#joy[data-side=left] { left: calc(var(--left) + 22px); margin-left: 0; } #joy[data-side=right] { left: auto; right: calc(var(--right) + 22px); margin-left: 0; }
+#joy.held { border-color: rgba(255, 255, 255, .85); } #joy.held i { background: rgba(255, 255, 255, .85); }
+#joy.teach:not(.held) i { animation: sway 2.6s infinite ease-in-out; }
+@keyframes sway { 0%, 50%, 100% { translate: 0 0; } 15%, 32% { translate: 0 -34px; } 65%, 82% { translate: 34px 0; } }
+#joy:not([hidden]) ~ #app #hint { bottom: calc(var(--bottom) + 176px); }
 #tag { position: fixed; left: 0; top: 0; padding: 4px 12px; border-radius: 13px; background: var(--ink); color: #fff; font-weight: 800; font-size: 15px; white-space: nowrap; pointer-events: none; }
 #flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 90px 30px #ff4a35; }
 #flash.on { animation: flash .6s; }
@@ -75,6 +82,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .sum { display: flex; align-items: center; gap: 5px; font-weight: 800; font-size: 18px; }
 .sum svg { width: 23px; height: 23px; }
 .switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 17px; background: #e2d4b8; }
+.switch.three { grid-template-columns: repeat(3, 1fr); }
+#side p { margin: 0 0 4px; font-size: 14.5px; }
 .switch button { min-height: 44px; border-radius: 14px; font-weight: 800; }
 .switch [aria-pressed=true] { background: var(--paper); box-shadow: 0 2px 0 rgba(42, 36, 64, .14); }
 .note { font-size: 14.5px; color: var(--soft); margin-block: 8px 0; text-align: center; }
@@ -120,4 +129,4 @@ dialog .need { background: #f4ead6; box-shadow: none; }
 .gift { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 8px 12px; text-align: left; border-radius: 18px; background: #dff1ea; font-size: 14.5px; }
 .gift img { width: 74px; height: 64px; object-fit: contain; }
 @media (max-height: 700px) { #hint { bottom: calc(var(--bottom) + 5vh); } }
-@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; } #teach i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; } #teach i, #joy i { animation: none !important; } }

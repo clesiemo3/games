@@ -8,7 +8,7 @@ const PI = Math.PI;
 
 const plans: Plan[] = [
   // ---- Picnic
-  { theme: 'picnic', name: 'First Crumbs', tip: 'Tap where to go, or hold to keep moving. Swallow what the cards show.', w: 14, d: 19, time: 60, need: { berry: 22, cookie: 14 }, fill: [['berry', 3, 5], ['cookie', 2, 5]], build: l => {
+  { theme: 'picnic', name: 'First Crumbs', tip: 'Swallow what the cards show.', w: 14, d: 19, time: 60, need: { berry: 22, cookie: 14 }, fill: [['berry', 3, 5], ['cookie', 2, 5]], build: l => {
     l.row('berry', 0, 4.4, 0, -1.5, 6).ring('cookie', 0, -5, 2.2, 8).ring('berry', 0, -5, 0.9, 4);
     l.row('berry', -4.5, 3, -4.5, -3, 5).row('berry', 4.5, 3, 4.5, -3, 5).row('cookie', -3.4, 6, -5.6, 5, 3).row('cookie', 3.4, 6, 5.6, 5, 3);
     l.at('sandwich', -4.8, -6.6, 0, 0.4).at('sandwich', 4.8, -6.6, 0, -0.4).at('apple', -2.4, 0.6).at('apple', 2.4, 0.6);

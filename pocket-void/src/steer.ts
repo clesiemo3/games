@@ -1,8 +1,14 @@
-// Turns taps and holds into steering. The hole stays mid-screen, so a finger simply points the way. No drawing here.
+// Turns a thumb on the joystick, or a mouse pointing at the ground, into steering. No drawing here.
 export type Spot = { x: number; z: number };
 export type Way = { x: number; z: number };
+/** The joystick at the bottom of a phone. x, y: from its middle to the thumb, where 1 is its rim. Full speed comes well before the rim. */
+export function thumb(x: number, y: number): Way {
+  const d = Math.hypot(x, y); if (d <= REST) return { x: 0, z: 0 };
+  const power = Math.min(1, Math.max(0.15, (d - REST) / (FULL - REST))); return { x: x / d * power, z: y / d * power };
+}
+const REST = 0.14, FULL = 0.65;
 const TAP = 0.24, STALL = 0.5; // seconds
-/** Hold: keep going towards the finger. Tap: travel to that spot and stop there. */
+/** For a mouse. Hold: keep going towards the pointer. Tap: travel to that spot and stop there. */
 export class Steer {
   goal: Spot | null = null; private held = 0; private near = Infinity; private stuck = 0; private down = false;
   press() { this.down = true; this.held = 0; this.goal = null; }

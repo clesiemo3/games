@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Run } from '../src/game.ts';
-import { Steer } from '../src/steer.ts';
+import { Steer, thumb } from '../src/steer.ts';
+import { read } from '../src/store.ts';
 import { stage } from '../src/stages.ts';
 const DT = 1 / 120;
 /** Runs a stage with taps or a held finger. A held finger keeps its place on the screen, so it stays the same way from the hole. */
@@ -33,4 +34,16 @@ test('the open picnic can be crossed from edge to edge, right up to the rim', ()
 test('a tap on something out of reach gives up instead of pushing for ever', () => {
   const run = new Run(stage(1), {}, true), hand = new Steer(); hand.press(); hand.lift({ x: 500, z: -500 }, run.stage.w, run.stage.d);
   for (let i = 0; i < 120 * 12; i++) { const w = hand.way(DT, run.hole, null); run.step(w.x, w.z); } assert.equal(hand.goal, null);
+});
+test('the joystick: rests in the middle, points where the thumb is, and is at full speed before the rim and beyond it', () => {
+  assert.deepEqual(thumb(0, 0), { x: 0, z: 0 }); assert.deepEqual(thumb(0.1, -0.05), { x: 0, z: 0 });
+  assert.deepEqual(thumb(0, -0.8), { x: 0, z: -1 }); assert.deepEqual(thumb(3, 0), { x: 1, z: 0 });
+  const slow = thumb(0.3, 0), slant = thumb(-0.6, 0.6); assert.ok(slow.x > 0.15 && slow.x < 0.6); assert.ok(Math.abs(Math.hypot(slant.x, slant.z) - 1) < 1e-9 && slant.x < 0 && slant.z > 0);
+});
+test('the joystick held up travels up and stops when let go', () => {
+  const run = new Run(stage(1), {}, true), z = run.hole.z, w = thumb(0, -1); for (let i = 0; i < 120; i++) run.step(w.x, w.z);
+  assert.ok(run.hole.z < z - 2.5); for (let i = 0; i < 60; i++) run.step(0, 0); assert.ok(Math.hypot(run.hole.vx, run.hole.vz) < 0.05);
+});
+test('the joystick side: kept, and back to the middle for an older or damaged save', () => {
+  assert.equal(read('{"side":"left"}').side, 'left'); for (const t of [null, '{}', '{"side":"up"}', '{"side":7}']) assert.equal(read(t).side, 'middle');
 });

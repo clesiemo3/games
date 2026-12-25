@@ -1,5 +1,5 @@
 // Screens, steering and the loop that joins the rules (game.ts) to the picture (view.ts).
-import { Steer } from './steer.ts';
+import { Steer, thumb } from './steer.ts';
 import { Bot } from './bot.ts';
 import { Run, STARS, type Happening } from './game.ts';
 import { HOLES, earned, holeOf } from './holes.ts';
@@ -8,14 +8,14 @@ import type { Stage } from './layout.ts';
 import { DT } from './physics.ts';
 import { hush, play, wakeSound } from './sound.ts';
 import { COUNT, LIST, daily, hasBombs, stage } from './stages.ts';
-import { after, deeds, keep, read, save, today, unlocked, wonStage } from './store.ts';
+import { SIDES, after, deeds, keep, read, save, today, unlocked, wonStage } from './store.ts';
 import { THEMES } from './themes.ts';
 import { View } from './view.ts';
 import { startSaves } from '../../shared/saves.ts';
 import { hole as joinHole } from '../../shared/merges.ts';
 
 const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
-const app = $('#app'), sheet = $<HTMLDialogElement>('#sheet'), pad = $('#pad'), stick = $('#stick'), tag = $('#tag'), flash = $('#flash');
+const app = $('#app'), sheet = $<HTMLDialogElement>('#sheet'), pad = $('#pad'), stick = $('#stick'), joy = $('#joy'), tag = $('#tag'), flash = $('#flash');
 
 // ---- Little drawings
 const svg = (inner: string, box = 24) => `<svg viewBox="0 0 ${box} ${box}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
@@ -91,7 +91,8 @@ function begin(s: Stage, n: number, date = '') {
   app.innerHTML = `<div id="hud"><div class="bar"><button class="round" data-do="pause" aria-label="Pause">${ICON.pause}</button><div id="clock" role="timer"></div>
     <div id="size"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="25" fill="#2a2440" stroke="#5b5478" stroke-width="6"/><circle class="fill" cx="28" cy="28" r="25" fill="none" stroke="#f2b63c" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/></svg><b></b></div></div>
     <div class="cards">${Object.entries(s.need).map(([id, k]) => card(id, k)).join('')}</div></div>
-    <div id="hint"><h2>${n ? `${n}. ` : ''}${s.name}</h2><p>${s.tip}</p></div>${n === 1 && !save.taught ? '<div id="teach"><i></i></div>' : ''}`;
+    <div id="hint"><h2>${n ? `${n}. ` : ''}${s.name}</h2><p>${n !== 1 ? '' : touch ? 'Slide your thumb in the circle to steer. ' : 'Click where to go, or hold to keep moving. '}${s.tip}</p></div>${n === 1 && !save.taught && !touch ? '<div id="teach"><i></i></div>' : ''}`;
+  joy.classList.toggle('teach', n === 1 && !save.taught);
   hud = { clock: $('#clock'), size: $('#size'), ring: document.querySelector('#size .fill')!, cards: new Map([...app.querySelectorAll<HTMLElement>('.need')].map(e => [e.dataset.id!, e])) };
   drawHud();
 }
@@ -162,10 +163,11 @@ function ended() {
       <div class="menu"><button class="big go" data-do="again">Try again</button><div class="pair"><button class="big" data-do="calm">No clock</button><button class="big" data-do="stages">Stages</button></div></div>`);
   }
 }
+const sideSwitch = () => `<div id="side"><p>Joystick</p><div class="switch three" role="group" aria-label="Joystick position">${SIDES.map(k => `<button data-side="${k}" aria-pressed="${save.side === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div></div>`;
 function pause() {
   if (screen !== 'play' || run.over || sheet.open) return;
   paused = true; dots();
-  open(`<h2>Paused</h2><p>${number ? `${number}. ` : ''}${run.stage.name}</p><div class="menu"><button class="big go" data-do="resume">Carry on</button><div class="pair"><button class="big" data-do="again">Restart</button><button class="big" data-do="stages">Stages</button></div><div class="small">${soundButton()}</div></div>`);
+  open(`<h2>Paused</h2><p>${number ? `${number}. ` : ''}${run.stage.name}</p><div class="menu"><button class="big go" data-do="resume">Carry on</button><div class="pair"><button class="big" data-do="again">Restart</button><button class="big" data-do="stages">Stages</button></div>${touch ? sideSwitch() : ''}<div class="small">${soundButton()}</div></div>`);
 }
 const resume = () => { paused = false; closeSheet(); };
 
@@ -179,6 +181,7 @@ document.addEventListener('click', e => {
   const b = (e.target as Element).closest<HTMLElement>('button'); if (!b) return;
   wakeSound();
   if (b.dataset.do) { play('tap'); acts[b.dataset.do]?.(); }
+  else if (b.dataset.side) { play('tap'); save.side = SIDES.find(k => k === b.dataset.side)!; keep(); sheet.querySelectorAll<HTMLElement>('[data-side]').forEach(o => o.setAttribute('aria-pressed', String(o === b))); }
   else if (b.dataset.stage) { play('tap'); const n = Number(b.dataset.stage); begin(stage(n), n); }
   else if (b.dataset.hole) { const h = holeOf(b.dataset.hole); if (!earned(h, deeds(save))) { play('blocked'); return; } play('tap'); save.hole = h.id; keep(); view.wear(h.id); const y = app.querySelector('.page')!.scrollTop; holes(); app.querySelector('.page')!.scrollTop = y; }
 });
@@ -189,26 +192,40 @@ addEventListener('popstate', () => {
   else if (screen !== 'home') home(false);
 });
 
-// ---- Steering: the hole stays mid-screen. Hold to travel towards the finger, tap to go to that spot.
-const hand = new Steer(); let finger = -1, fx = 0, fy = 0;
-function stopDrag() { finger = -1; hand.clear(); stick.hidden = true; }
+// ---- Steering: the hole stays mid-screen. Fingers use the joystick, so the hand never covers the game. A mouse points at the ground: hold to travel, click to go to that spot.
+const hand = new Steer(); let finger = -1, fx = 0, fy = 0, touch = matchMedia('(pointer: coarse)').matches, middle = { x: 0, y: 0, r: 1 };
+const GRAB = 1.35; // a thumb landing just outside the circle still counts
+addEventListener('pointerdown', e => { if (finger === -1) touch = e.pointerType !== 'mouse'; }, true);
+function stopDrag() { finger = -1; hand.clear(); stick.hidden = joy.hidden = true; }
 pad.addEventListener('pointerdown', e => {
   wakeSound();
   if (screen !== 'play' || paused || run.over || finger !== -1 || e.button > 0) return;
-  e.preventDefault(); finger = e.pointerId; fx = e.clientX; fy = e.clientY; hand.press(); keys.clear();
+  e.preventDefault();
+  if (touch) {
+    joy.hidden = false; joy.dataset.side = save.side; const b = joy.getBoundingClientRect(); middle = { x: b.x + b.width / 2, y: b.y + b.height / 2, r: b.width / 2 };
+    if (Math.hypot(e.clientX - middle.x, e.clientY - middle.y) > middle.r * GRAB) return;
+    hand.clear();
+  } else hand.press();
+  finger = e.pointerId; fx = e.clientX; fy = e.clientY; keys.clear();
   try { pad.setPointerCapture(e.pointerId); } catch { /* a pretend finger */ }
   if (!moving) started();
 });
 addEventListener('pointermove', e => { if (e.pointerId === finger) { fx = e.clientX; fy = e.clientY; } });
-addEventListener('pointerup', e => { if (e.pointerId === finger) { finger = -1; hand.lift(view.spotAt(e.clientX, e.clientY), run.stage.w, run.stage.d); } });
+addEventListener('pointerup', e => { if (e.pointerId === finger) { finger = -1; if (!touch) hand.lift(view.spotAt(e.clientX, e.clientY), run.stage.w, run.stage.d); } });
 for (const t of ['pointercancel', 'lostpointercapture'] as const) addEventListener(t, e => { if (e.pointerId === finger) stopDrag(); });
-/** A ring under the finger, or on the spot the hole is travelling to. */
+/** The joystick for fingers. For a mouse, a ring under the pointer or on the spot the hole is travelling to. */
 function ring() {
-  const g = hand.goal, p = screen !== 'play' || run.over ? null : finger !== -1 ? { x: fx, y: fy } : g ? view.onScreen(g.x, 0, g.z) : null;
+  joy.hidden = !touch || screen !== 'play' || !!run.over;
+  if (!joy.hidden) {
+    joy.dataset.side = save.side;
+    const x = fx - middle.x, y = fy - middle.y, k = finger === -1 ? 0 : Math.min(1, middle.r * 0.62 / (Math.hypot(x, y) || 1)); // the knob stays inside
+    joy.classList.toggle('held', finger !== -1); (joy.firstElementChild as HTMLElement).style.transform = `translate(${x * k}px, ${y * k}px)`;
+  }
+  const g = hand.goal, p = screen !== 'play' || run.over || touch ? null : finger !== -1 ? { x: fx, y: fy } : g ? view.onScreen(g.x, 0, g.z) : null;
   stick.hidden = !p; if (p) stick.style.transform = `translate(${p.x}px, ${p.y}px)`;
 }
 /** The clock only starts once the player moves. */
-function started() { moving = true; setTimeout(() => document.querySelector('#hint')?.classList.add('away'), number === 1 ? 2600 : 1900); document.querySelector('#teach')?.remove(); }
+function started() { moving = true; setTimeout(() => document.querySelector('#hint')?.classList.add('away'), number === 1 ? 2600 : 1900); document.querySelector('#teach')?.remove(); joy.classList.remove('teach'); }
 const KEYS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
 addEventListener('keydown', e => {
   if (screen !== 'play') return;
@@ -234,7 +251,7 @@ function loop(now: number) {
     // 60 and 120 pictures a second come out as whole steps: do not let tiny timing noise cause a stutter.
     let n = Math.floor(owed / DT + 0.08); owed = Math.max(0, owed - n * DT); n = Math.min(n, 8);
     if (keys.size) hand.clear();
-    let { x, z } = hud && !run.over ? hand.way(dt, run.hole, finger !== -1 ? view.spotAt(fx, fy) : null) : { x: 0, z: 0 }; for (const k of keys) { x += KEYS[k][0]; z += KEYS[k][1]; }
+    let { x, z } = !hud || run.over ? { x: 0, z: 0 } : touch ? (finger !== -1 ? thumb((fx - middle.x) / middle.r, (fy - middle.y) / middle.r) : { x: 0, z: 0 }) : hand.way(dt, run.hole, finger !== -1 ? view.spotAt(fx, fy) : null); for (const k of keys) { x += KEYS[k][0]; z += KEYS[k][1]; }
     const mine = run;
     for (let i = 0; i < n; i++) {
       if (bot) bot.step(); else if (auto && !run.over) auto.step(); else run.step(x, z);
@@ -253,7 +270,7 @@ function loop(now: number) {
 
 // Optional sign-in.
 const saves = startSaves({
-  game: 'pocket-void', merge: joinHole, own: ['sound', 'relaxed'],
+  game: 'pocket-void', merge: joinHole, own: ['sound', 'relaxed', 'side'],
   started: s => s.eaten > 0,
   read: () => { save.eaten += eatenHere; eatenHere = 0; return JSON.stringify(save); },
   busy: () => screen === 'play' || !view,
