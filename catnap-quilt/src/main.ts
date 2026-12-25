@@ -1,5 +1,5 @@
 import { TIERS, PATCHES, makePuzzle, randomCode, dailyCode, cleanCode, findCode, blockedBy, dogZone, brokenRule, nextStep, type Puzzle, type Step } from './puzzle';
-import { quilt, cat, catPicture, catName, dog, dogPicture, treat, DOGS, NAMED, DEMO } from './art';
+import { quilt, cat, tongueOut, catPicture, catName, dog, dogPicture, treat, DOGS, NAMED, DEMO } from './art';
 import { save, load, keep, after, written, replace, today, streak, treatsLeft, TREATS, type Game } from './store';
 import { play, audio } from './sound';
 import { albumHtml, newlyUnlocked } from './album';
@@ -104,7 +104,7 @@ function draw() {
     if (drawn[i] === look) return;
     drawn[i] = look;
     spots[i].setAttribute('class', `spot ${look}`);
-    spots[i].innerHTML = x === 'c' ? cat(region[i])
+    spots[i].innerHTML = x === 'c' ? cat(region[i], false, tongueOut(region[i], puzzle.code, i))
       : x === 'w' ? '<g><circle cx="50" cy="50" r="29" fill="#c62f3f" stroke="#fff" stroke-width="5"/><path d="M39 39L61 61M61 39L39 61" stroke="#fff" stroke-width="9" stroke-linecap="round"/></g>'
       : look ? '<path d="M37 37L63 63M63 37L37 63" stroke="#2b2a33" stroke-width="10" stroke-linecap="round"/>' : '';
     buttons[i].setAttribute('aria-label', `${buttons[i].dataset.where}: ${{ cat: catName(region[i]) ?? 'cat', wrong: 'no cat here, already tried', cross: 'crossed off', auto: 'ruled out', '': 'empty' }[look]}`);
