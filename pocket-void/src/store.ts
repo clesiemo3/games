@@ -1,13 +1,13 @@
 // Everything saved on this device. It is only sent anywhere if the player signs in (`saves` in main.ts).
 import type { Deeds } from './holes.ts';
-export const SIDES = ['left', 'middle', 'right'] as const; // where the joystick sits
+export const STICKS = ['free', 'left', 'middle', 'right'] as const; // free: the joystick appears under the thumb
 export type Save = {
-  side: typeof SIDES[number];
+  stick: typeof STICKS[number];
   stars: Record<string, number>; best: Record<string, number>; clean: string[]; calm: string[];
   eaten: number; daily: string[]; hole: string; seen: string[]; relaxed: boolean; sound: boolean; taught: boolean;
 };
 export const KEY = 'pocket-void-1';
-export const blank = (): Save => ({ side: 'middle', stars: {}, best: {}, clean: [], calm: [], eaten: 0, daily: [], hole: 'pocket', seen: ['pocket'], relaxed: false, sound: true, taught: false });
+export const blank = (): Save => ({ stick: 'free', stars: {}, best: {}, clean: [], calm: [], eaten: 0, daily: [], hole: 'pocket', seen: ['pocket'], relaxed: false, sound: true, taught: false });
 
 /** Reads a save, keeping what makes sense and dropping anything damaged. */
 export function read(text: string | null): Save {
@@ -24,7 +24,7 @@ export function read(text: string | null): Save {
   s.seen = words(raw.seen, k => k.length < 20); if (!s.seen.includes('pocket')) s.seen.push('pocket');
   if (typeof raw.eaten === 'number' && Number.isFinite(raw.eaten) && raw.eaten >= 0) s.eaten = Math.floor(raw.eaten);
   if (typeof raw.hole === 'string') s.hole = raw.hole;
-  s.side = SIDES.find(k => k === raw.side) ?? 'middle';
+  s.stick = STICKS.find(k => k === raw.stick) ?? (raw.side === 'left' || raw.side === 'right' ? raw.side : 'free'); // `side`: for a day in Dec 2026, always saved, 'middle' unless chosen
   for (const k of ['relaxed', 'sound', 'taught'] as const) if (typeof raw[k] === 'boolean') s[k] = raw[k];
   return s;
 }

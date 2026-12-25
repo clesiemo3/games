@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Run } from '../src/game.ts';
-import { Steer, thumb } from '../src/steer.ts';
+import { Steer, thumb, trail } from '../src/steer.ts';
 import { read } from '../src/store.ts';
 import { stage } from '../src/stages.ts';
 const DT = 1 / 120;
@@ -44,6 +44,12 @@ test('the joystick held up travels up and stops when let go', () => {
   const run = new Run(stage(1), {}, true), z = run.hole.z, w = thumb(0, -1); for (let i = 0; i < 120; i++) run.step(w.x, w.z);
   assert.ok(run.hole.z < z - 2.5); for (let i = 0; i < 60; i++) run.step(0, 0); assert.ok(Math.hypot(run.hole.vx, run.hole.vz) < 0.05);
 });
-test('the joystick side: kept, and back to the middle for an older or damaged save', () => {
-  assert.equal(read('{"side":"left"}').side, 'left'); for (const t of [null, '{}', '{"side":"up"}', '{"side":7}']) assert.equal(read(t).side, 'middle');
+test('where the joystick sits: floating unless chosen, also for an older or damaged save', () => {
+  for (const k of ['free', 'left', 'middle', 'right']) assert.equal(read(JSON.stringify({ stick: k })).stick, k);
+  assert.equal(read('{"side":"left"}').stick, 'left'); for (const t of [null, '{}', '{"side":"middle"}', '{"stick":"up"}', '{"stick":7}']) assert.equal(read(t).stick, 'free');
+});
+test('a floating joystick trails a thumb past its rim, so turning back answers within a short slide', () => {
+  const m = { x: 100, y: 100, r: 68 }; trail(m, 140, 100); assert.deepEqual(m, { x: 100, y: 100, r: 68 });
+  trail(m, 100, -100); assert.ok(Math.abs(m.y + 32) < 1e-9 && m.x === 100);
+  assert.ok(thumb(0, (0 - m.y) / m.r).z > 0, 'a thumb that came back 100 dots already travels down');
 });

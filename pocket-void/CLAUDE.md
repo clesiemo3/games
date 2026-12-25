@@ -12,7 +12,7 @@ An original "steer a hole, swallow things, grow" game: 20 timed stages in 5 plac
 - `src/poster.ts` and `scripts/pictures.mjs` draw the link preview and icon (`npm run pictures` with the server running).
 
 ## How play works
-- The hole stays in the middle of the screen and the ground moves (Jimmy's choice). Fingers steer with a see-through joystick at the bottom (`#joy`), because pointing at the ground put the hand over the game; touches outside it do nothing. The pause window can move it left or right (`side` in the save, kept per device). A mouse still points: hold to travel, click to go to that spot. Both are in `src/steer.ts`. The clock starts at the first move.
+- The hole stays in the middle of the screen and the ground moves (Jimmy's choice). Fingers steer with a see-through joystick (`#joy`), because pointing at the ground put the hand over the game. By default it floats: it appears where the thumb lands and trails a thumb that slides past its rim, because a fixed one was hard to find again without looking. The pause window can fix it at the bottom left, middle or right instead (`stick` in the save, kept per device); touches outside a fixed one do nothing. A mouse still points: hold to travel, click to go to that spot. Both are in `src/steer.ts`. The clock starts at the first move.
 - A thing falls in only if the hole is its size or bigger. Smaller holes make it rock and show "Needs size 3". Crayons, spoons and skewers are longer than the hole and tip in from one end; after 1.8 s across the middle they give way anyway.
 - A bomb costs 10 seconds and a moment of slowness, nothing else. Relaxed mode has no clock and no stars, but still opens stages and counts towards holes.
 - Three stars: 35% of the time left. Two: 15%.

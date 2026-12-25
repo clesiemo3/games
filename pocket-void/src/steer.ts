@@ -6,6 +6,11 @@ export function thumb(x: number, y: number): Way {
   const d = Math.hypot(x, y); if (d <= REST) return { x: 0, z: 0 };
   const power = Math.min(1, Math.max(0.15, (d - REST) / (FULL - REST))); return { x: x / d * power, z: y / d * power };
 }
+/** A floating joystick trails a thumb that slides past its rim, so turning back answers at once. */
+export function trail(middle: { x: number; y: number; r: number }, x: number, y: number) {
+  const dx = x - middle.x, dy = y - middle.y, d = Math.hypot(dx, dy), over = d - middle.r;
+  if (over > 0) { middle.x += dx / d * over; middle.y += dy / d * over; }
+}
 const REST = 0.14, FULL = 0.65;
 const TAP = 0.24, STALL = 0.5; // seconds
 /** For a mouse. Hold: keep going towards the pointer. Tap: travel to that spot and stop there. */
