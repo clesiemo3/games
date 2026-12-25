@@ -4,7 +4,7 @@
 import { call, find, random } from './sync.ts';
 import { cost, newest, update } from './updates.ts';
 
-const LIVE = false; // true shows the button to everyone. Until then, opening a game once with ?try-reports shows it in that browser only
+const LIVE = true; // true shows the button to everyone. If off, opening a game once with ?try-reports shows it in that browser only
 const SERVICE = find(globalThis.location, LIVE, 'try-reports');
 const LAPTOP = globalThis.location?.hostname === 'localhost';
 export const MOST = 120, LONGEST = 300; // notes kept, and letters in one. The service refuses more
@@ -50,7 +50,8 @@ const css = `.report,.report-bar{font:17px/1.4 system-ui,sans-serif;color:#1f1f1
 .report summary{padding:11px 0;font-size:.9em;cursor:pointer}.report pre{margin:0 0 10px;max-height:200px;overflow:auto;padding:10px;background:#f1f1f1;border-radius:10px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .report button,.report-bar button,.report-open{font:inherit;color:inherit;min-height:44px;padding:8px 14px;border:1px solid currentColor;border-radius:12px;background:none;box-shadow:none;cursor:pointer;touch-action:manipulation}
 .report button{display:block;width:100%;margin:8px 0 0}.report button.go{background:#1f1f1f;color:#fff}.report button:disabled{opacity:.4}.report button[hidden]{display:none}.report [role=status] button{margin-bottom:14px}
-.report b.code{display:block;font-size:1.7em;letter-spacing:.12em;text-align:center;user-select:all;-webkit-user-select:all}
+.report .copy{display:flex;align-items:center;justify-content:center;gap:16px;margin:4px 0 14px}.report .copy button{width:auto;min-width:92px;margin:0}
+.report b.code{font-size:1.7em;letter-spacing:.12em;user-select:all;-webkit-user-select:all}
 .report-bar{padding:calc(env(safe-area-inset-top) + 10px) 16px 10px}.report-bar p{margin:0 0 8px}.report-bar button{margin:0 8px 0 0}.report-bar.over{position:fixed;inset:auto 0 0;z-index:99}.report-open{margin-top:12px}`;
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', name = '') => { const e = document.createElement(tag); e.textContent = text; e.className = name; return e; };
@@ -126,7 +127,13 @@ export function startReports(setup: Setup) {
         const { code } = await call(SERVICE, 'POST', '/reports', undefined, report()) as { code: string };
         text = '';
         const done = el('button', 'Done', 'go'); done.onclick = () => d.close();
-        d.replaceChildren(el('h2', 'Thank you'), el('p', 'Your report was sent. If you know who made this game, tell them this code:'), el('b', code, 'code'), ...(old() ? [newer] : []), done);
+        const word = el('b', code, 'code'), copy = el('button', 'Copy'), row = el('div', '', 'copy'); copy.setAttribute('aria-label', 'Copy code'); row.append(word, copy);
+        copy.onclick = async () => {
+          let ok = true;
+          try { await navigator.clipboard.writeText(code); } catch { getSelection()?.selectAllChildren(word); ok = document.execCommand('copy'); } // if both fail, the code is at least selected
+          copy.textContent = ok ? 'Copied' : 'Selected'; copy.setAttribute('aria-label', ok ? 'Code copied' : 'Code selected');
+        };
+        d.replaceChildren(el('h2', 'Thank you'), el('p', 'Your report was sent. If you know who made this game, tell them this code:'), row, ...(old() ? [newer] : []), done);
         if (old()) offer('A newer version of the game is out, and it may fix this.');
         done.focus();
       } catch { problem.textContent = 'The report could not be sent. Try again, or share it with whoever told you about this game.'; share.hidden = false; go.textContent = 'Try again'; go.disabled = false; }
