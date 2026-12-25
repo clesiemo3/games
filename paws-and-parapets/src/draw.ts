@@ -1,7 +1,7 @@
 // Draws one battle on a canvas: still background once, then everything that moves, back to front by how far down it stands.
 import { FOES, HEROES } from './data.ts';
 import type { FoeId, HeroId } from './data.ts';
-import { heroPart, HERO_BOX } from './art-heroes.ts';
+import { heroPart, HERO_BOX, sticksOut } from './art-heroes.ts';
 import type { HeroPart } from './art-heroes.ts';
 import { foeArt, LEAF, WING } from './art-foes.ts';
 import { HAT_ART, keepArt, spotArt } from './art-world.ts';
@@ -37,7 +37,7 @@ export class Stage {
     this.canvas.width = Math.round(this.w * this.dpr); this.canvas.height = Math.round(this.h * this.dpr);
     const wants: Want[] = [], hb: Want['box'] = [HERO_BOX.x, HERO_BOX.y, HERO_BOX.w, HERO_BOX.h];
     for (const id of heroes) {
-      for (const p of ['body', 'head', 'shut', 'arm'] as HeroPart[]) wants.push({ key: `${id}-${p}`, art: heroPart(id, p), box: hb, width: HERO_W });
+      for (const p of ['body', 'head', 'shut', 'arm', ...(sticksOut(id) ? ['blep'] : [])] as HeroPart[]) wants.push({ key: `${id}-${p}`, art: heroPart(id, p), box: hb, width: HERO_W });
       for (const b of [-1, 0, 1]) wants.push({ key: `${id}-back${b}`, art: heroPart(id, 'back', b), box: hb, width: HERO_W });
     }
     for (const id of new Set([...foes, 'dust' as FoeId])) for (const shut of [false, true]) wants.push({ key: `foe-${id}${shut ? '-shut' : ''}`, art: foeArt(id, shut), box: [-4, -8, 108, 108], width: FOES[id].size * 1.15 });
@@ -163,15 +163,17 @@ export class Stage {
     }
     if (aim.cls && !aim.hero) { c.globalAlpha = 0.65 + 0.15 * Math.sin(this.t * 5); const f = aim.cls === 'fighter' ? nearestPost(g, x, y) : { x, y: y + 4 - (spotKind(g.map, aim.spot) === 'perch' ? 8 : 0) }; this.cat(c, aim.cls, f.x, f.y + 4, 1, -1, false, 0, 0); c.globalAlpha = 1; }
   }
+  /** Tongues come out for a few seconds now and then, each cat in its own time. */
+  private blep(t: number) { const n = Math.floor(t / 8), roll = Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1; return roll < 0.35 && t % 8 < 4; }
   private heroPlace(h: HeroUnit, dt: number): Look {
     const l = this.look(h, h.x, h.y), out = h.cls === 'fighter', tx = out ? h.px : h.x, ty = out ? h.py + 4 : h.y + 8, d = Math.hypot(tx - l.x, ty - l.y), go = 150 * dt;
     l.walk = d > 2 ? l.walk + dt : 0; if (d > go) { l.x += (tx - l.x) / d * go; l.y += (ty - l.y) / d * go; l.dir = tx > l.x ? 1 : -1; } else { l.x = tx; l.y = ty; }
     return l;
   }
-  private cat(c: CanvasRenderingContext2D, id: HeroId, x: number, y: number, dir: number, branch: number, shut: boolean, bob: number, arm: number, sway = 0) {
+  private cat(c: CanvasRenderingContext2D, id: HeroId, x: number, y: number, dir: number, branch: number, shut: boolean, bob: number, arm: number, sway = 0, blep = false) {
     const w = HERO_W, hh = HERO_BOX.h * SCALE, left = -(50 - HERO_BOX.x) * SCALE, top = -(104 - HERO_BOX.y) * SCALE, put = (k: string) => { const p = pic(k); if (p) c.drawImage(p, left, top, w, hh); };
     c.save(); c.translate(x, y); c.scale(dir, 1); c.save(); c.rotate(sway * 0.5); c.scale(1 + bob * 0.015, 1 - bob * 0.02); put(`${id}-back${branch}`); put(`${id}-body`); c.restore();
-    c.save(); c.translate(0, bob * 1.1); c.rotate(sway); put(`${id}-${shut ? 'shut' : 'head'}`); c.restore();
+    c.save(); c.translate(0, bob * 1.1); c.rotate(sway); put(`${id}-${shut ? 'shut' : blep && sticksOut(id) ? 'blep' : 'head'}`); c.restore();
     const ax = 20 * SCALE, ay = -24 * SCALE; c.save(); c.translate(ax, ay + bob * 0.5); c.rotate(arm); c.translate(-ax, -ay); put(`${id}-arm`); c.restore(); c.restore();
   }
   private hero(c: CanvasRenderingContext2D, h: HeroUnit, l: Look, aim: Aim | null, g: Battle) {
@@ -191,7 +193,7 @@ export class Stage {
     if (h.cls === 'barbarian' && !still) sway += Math.sin(t * 5) * 0.03;
     const shut = nap || dizzy || (t % 4.3) < 0.13 || (h.cls === 'bard' && Math.sin(t * 0.8) > 0.6);
     if (nap) { c.save(); c.translate(x, y - 6); c.rotate(-1.35 * dir); this.cat(c, h.cls, 4, 6, dir, h.branch, true, bob, 0.5); c.restore(); this.zzz(c, x - dir * 26, y - 14); }
-    else this.cat(c, h.cls, dizzy && !still ? x + Math.sin(this.t * 40) * 1.5 : x, y, dir, h.branch, shut, bob, arm, sway);
+    else this.cat(c, h.cls, dizzy && !still ? x + Math.sin(this.t * 40) * 1.5 : x, y, dir, h.branch, shut, bob, arm, sway, this.blep(this.t + h.id * 31));
     if (h.level > 1) for (let i = 0; i < Math.min(3, h.level - (h.level > 3 ? 1 : 0)); i++) { const px = l.x + (i - (Math.min(3, h.level - (h.level > 3 ? 1 : 0)) - 1) / 2) * 9; star(c, px, l.y + 7, 5, h.level > 3 ? (h.branch ? '#6fe0cd' : '#ffd24a') : '#fff6df'); }
     if (h.cls === 'fighter' && !nap) { const st = stats(h), f = h.stamina / st.stamina!; if (f < 0.99) bar(c, l.x, l.y - 58, 26, f, '#8fc8f0'); }
     if (dizzy) { c.font = '900 17px ui-rounded, system-ui'; c.textAlign = 'center'; outlined(c, '!?', l.x, l.y - 56, '#fff'); }

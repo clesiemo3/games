@@ -41,7 +41,7 @@ export class View {
     this.gl.info.autoReset = true;
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; this.onLost(); });
     canvas.addEventListener('webglcontextrestored', () => { this.lost = false; if (this.run) this.load(this.run, this.lookId); this.onBack(); });
-    this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.03; this.sun.shadow.radius = 3; this.sun.shadow.intensity = 0.55;
+    this.sun.castShadow = true; this.sun.shadow.mapSize.setScalar(innerWidth > 700 ? 2048 : 1024); this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.03; this.sun.shadow.radius = 3; this.sun.shadow.intensity = 0.55;
     this.scene.add(this.sun, this.sun.target, this.fill);
     // Things grow dark as they sink into the hole.
     this.itemMat = new THREE.MeshLambertMaterial({ vertexColors: true });

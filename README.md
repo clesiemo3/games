@@ -20,7 +20,7 @@ Pushing to `main` runs `scripts/build.sh`, which tests and builds every game int
 1. Make a folder whose name is its address: `my-game` becomes `/games/my-game/`.
 2. Give it `test` and `build` scripts in `package.json`, a committed `package-lock.json`, relative asset paths (`base: "./"` in Vite) and output in `dist/`.
 3. Give it a link preview, so a texted link shows a picture: `public/preview.png` (1200 by 630), `public/icon.png` (512 by 512) and the `og:` tags, as in `catnap-quilt/index.html`. Draw them from the game's own art by adding it to `scripts/previews.mjs`. The build stops if any of this is missing.
-4. Add it to `home/index.html` and to the list above. Its picture there is a small copy of the preview: `sips -Z 760 -s format jpeg -s formatOptions 82 my-game/public/preview.png --out home/art/my-game.jpg`. Make it again when the preview changes.
+4. Add it to `home/index.html` and to the list above. Its card there shows the game's own `preview.png`, so there is nothing to copy.
 5. Add it to the Games list on the [clesiemo3.com](https://clesiemo3.com/) home page, which is `index.html` in the `clesiemo3.github.io` repo.
 
 `shared/` is not a game: it is the optional sign-in that lets progress follow a player between devices, for any game that uses it.

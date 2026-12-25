@@ -53,7 +53,7 @@ function kit(id: HeroId, fur: string, c: string): Kit {
     case 'ranger': return {
       back: `<path d="M62 60L80 56L84 88L68 92Z" fill="#8a5a3a" ${line(2.6)}/><path d="M66 58L64 44M72 57L72 42M78 56L80 43" stroke="${INK}" stroke-width="5"/><path d="M66 58L64 44M72 57L72 42M78 56L80 43" stroke="#f1e4bd" stroke-width="2.200"/>`,
       body: `<path d="M34 71Q27 86 30 98L38 93L44 100L50 94L56 100L62 93L70 98Q73 86 66 71Q50 62 34 71Z" fill="${c}" ${line()}/><path d="M36 71L63 91" stroke="${INK}" stroke-width="7.500"/><path d="M36 71L63 91" stroke="#a8703f" stroke-width="3.500"/><path d="M34 88Q50 93 66 88" stroke="#6b4426" stroke-width="4" fill="none"/>${paw(29, 84, fur)}`,
-      head: `<path d="M27 27Q34 0 58 3Q78 6 86 23Q60 15 27 27Z" fill="${c}" ${line()}/><path d="M26 28Q56 13 87 24Q80 28 74 27Q50 21 27 32Z" fill="#3b6f43" ${line(2.4)}/><path d="M42 12Q36 -10 16 -14Q20 0 36 16Z" fill="#d8573f" ${line(2.4)}/><path d="M39 11Q32 -2 21 -10" stroke="#8e3327" stroke-width="1.800" fill="none"/>`,
+      head: `<path d="M29 27Q31 8 43 2Q50 -2 57 2Q69 8 71 27Q50 17 29 27Z" fill="${c}" ${line()}/><path d="M50 3Q47 9 50 15" stroke="#3b6f43" stroke-width="2.600" fill="none" stroke-linecap="round"/><path d="M23 28Q50 9 77 28Q75 34 70 32.500Q50 23 30 32.500Q25 34 23 28Z" fill="#3b6f43" ${line(2.4)}/><path d="M42 12Q36 -10 16 -14Q20 0 36 16Z" fill="#d8573f" ${line(2.4)}/><path d="M39 11Q32 -2 21 -10" stroke="#8e3327" stroke-width="1.800" fill="none"/>`,
       arm: `<path d="M70 44Q100 70 74 106" stroke="${INK}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M70 44Q100 70 74 106" stroke="#b47a45" stroke-width="3.800" fill="none" stroke-linecap="round"/><path d="M70 44L74 106" stroke="#fff8e6" stroke-width="1.800"/><path d="M58 78L97 74" stroke="${INK}" stroke-width="3"/><path d="M95 69L105 73L96 79Z" fill="#dfe7ee" ${line(2)}/>${paw(83, 76, fur)}` };
     case 'rogue': return {
       back: `<path d="M34 64Q14 88 18 106L30 100L38 107H62L70 100L82 106Q86 88 66 64Z" fill="#7c2f46" ${line()}/>`,
@@ -96,7 +96,8 @@ const NECK = ['', `<path d="M50 72L37 65V79ZM50 72L63 65V79Z" fill="#e2607a" ${l
 let neck = 0;
 export const dress = (n: number) => { neck = n; };
 const CAPES = ['#eab23c', '#3fa99b'];
-export type HeroPart = 'back' | 'body' | 'head' | 'shut' | 'arm';
+export type HeroPart = 'back' | 'body' | 'head' | 'blep' | 'shut' | 'arm'; // blep: the head with its tongue out
+export const sticksOut = (id: HeroId) => !!COATS.find(c => c.name === HEROES[id].cat)!.over;
 /** branch: -1 before the specialty, then 0 or 1, which adds a gold or teal cape. */
 export function heroPart(id: HeroId, part: HeroPart, branch = -1): string {
   const h = HEROES[id], coat = COATS.find(c => c.name === h.cat)!, { fur, tip, ink = INK, eye = '#fff3dc', mask = '', over = '', fluffy } = coat, b = BODY[h.cat], k = kit(id, b.sock ?? fur, h.color);
@@ -109,12 +110,12 @@ export function heroPart(id: HeroId, part: HeroPart, branch = -1): string {
     <path d="M34 70Q28 90 34 102Q50 107 66 102Q72 90 66 70Q50 62 34 70Z" fill="${fur}" ${line()}/>${b.bib || b.belly ? `<ellipse cx="50" cy="83" rx="10" ry="15" fill="${b.bib ?? b.belly}"/>` : ''}${b.bars ? `<path d="M33 78L39 79M32 85L38 86M67 78L61 79M68 85L62 86" stroke="${b.bars}" stroke-width="3" stroke-linecap="round"/>` : ''}${k.body}${NECK[neck] ?? ''}`;
   const head = fluffy ? 'M17 49L15 28L29 37Q37 34 45 37L59 28L57 49L61 55L57 58L58 64L50 67L45 72L37 71L29 72L24 67L16 64L17 58L13 55Z' : 'M17 51L16 30L29 38Q37 35 45 38L58 30L57 51Q58 70 37 71Q16 70 17 51Z';
   const open = (x: number) => `<circle cx="${x}" cy="56" r="5.200" fill="${eye}" stroke="${INK}" stroke-width="1.500"/><ellipse cx="${x + 0.6}" cy="56" rx="2.300" ry="3.200" fill="#1d1a20"/><circle cx="${x + 1.6}" cy="54.300" r="1.100" fill="#fff"/>`;
-  const eyes = part === 'head' ? open(28) + open(46) : `<path d="M23 56Q28 61 32 56M42 56Q46 61 51 56" stroke="${ink}" stroke-width="2.800" fill="none" stroke-linecap="round"/>`;
+  const eyes = part !== 'shut' ? open(28) + open(46) : `<path d="M23 56Q28 61 32 56M42 56Q46 61 51 56" stroke="${ink}" stroke-width="2.800" fill="none" stroke-linecap="round"/>`;
   const ears = `<path d="M20 38L20 34.500L25 38ZM54 38L54 34.500L49 38Z" fill="#f0a9b6" opacity=".8"/>`;
-  return `<g transform="translate(1.900 -25) scale(1.300)"><path d="${head}" fill="${fur}"/>${mask}${ears}<path d="${head}" fill="none" ${line(2.4)}/>${eyes}<path d="M34 61.500H40L37 65Z" fill="#dd7280"/><path d="M37 65V67M37 67Q33.500 69.500 31 67M37 67Q40.500 69.500 43 67" stroke="${fur === '#383034' ? '#8d7b80' : INK}" stroke-width="1.300" fill="none" stroke-linecap="round"/>${over}</g>${k.head}`;
+  return `<g transform="translate(1.900 -25) scale(1.300)"><path d="${head}" fill="${fur}"/>${mask}${ears}<path d="${head}" fill="none" ${line(2.4)}/>${eyes}<path d="M34 61.500H40L37 65Z" fill="#dd7280"/><path d="M37 65V67M37 67Q33.500 69.500 31 67M37 67Q40.500 69.500 43 67" stroke="${fur === '#383034' ? '#8d7b80' : INK}" stroke-width="1.300" fill="none" stroke-linecap="round"/>${part === 'blep' ? over : ''}</g>${k.head}`;
 }
 export const HERO_BOX = { x: -10, y: -26, w: 124, h: 140 };
-export const heroWhole = (id: HeroId, branch = -1, shut = false) => (['back', 'body', shut ? 'shut' : 'head', 'arm'] as const).map(p => heroPart(id, p, branch)).join('');
-export const heroPicture = (id: HeroId, branch = -1) => `<svg viewBox="-10 -26 124 140" aria-hidden="true">${heroWhole(id, branch)}</svg>`;
+export const heroWhole = (id: HeroId, branch = -1, shut = false, blep = false) => (['back', 'body', shut ? 'shut' : blep ? 'blep' : 'head', 'arm'] as const).map(p => heroPart(id, p, branch)).join('');
+export const heroPicture = (id: HeroId, branch = -1, blep = false) => `<svg viewBox="-10 -26 124 140" aria-hidden="true">${heroWhole(id, branch, false, blep)}</svg>`;
 /** Just the face, for buttons. */
-export const heroFace = (id: HeroId) => `<svg viewBox="3 -26 100 104" aria-hidden="true">${heroPart(id, 'head')}</svg>`;
+export const heroFace = (id: HeroId, blep = false) => `<svg viewBox="3 -26 100 104" aria-hidden="true">${heroPart(id, blep ? 'blep' : 'head')}</svg>`;

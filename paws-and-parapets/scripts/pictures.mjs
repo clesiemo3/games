@@ -22,6 +22,6 @@ draw('public/preview.png', 1200, 630, `<rect width="1200" height="630" fill="#33
   ${at(keep, 838, 178, 370)}
   ${words(52, 150, 118, 'Paws &amp; Parapets', '#ffe6a8')}${words(58, 226, 45, 'Brave cats. Cardboard castle. No ads.', '#fbf3e2')}
   ${at(foePicture('winston'), 6, 372, 212)}${at(foePicture('cucumber'), 180, 410, 176)}${at(foePicture('vacuum'), 312, 418, 178)}
-  ${at(heroPicture('rogue'), 470, 278, 216, 252, true)}${at(heroPicture('wizard'), 604, 282, 236, 275, true)}${at(heroPicture('fighter'), 742, 330, 246, 287, true)}`);
-draw('public/icon.png', 512, 512, `<rect width="512" height="512" fill="#7b62b8"/><path d="M0 330H512V512H0Z" fill="#d9ab6e"/><path d="M-10 336V262H52V298H104V262H166V298H218V262H294V298H346V262H408V298H460V262H522V336Z" fill="#e3b97e" stroke="${ink}" stroke-width="14" stroke-linejoin="round"/><path d="M0 336H512" stroke="${ink}" stroke-width="10"/><path d="M60 420H190M330 460H450" stroke="#c4935a" stroke-width="12" stroke-linecap="round"/>${at(heroFace('wizard'), 44, 14, 424, 441)}`);
+  ${at(heroPicture('rogue'), 470, 278, 216, 252, true)}${at(heroPicture('wizard', -1, true), 604, 282, 236, 275, true)}${at(heroPicture('fighter'), 742, 330, 246, 287, true)}`);
+draw('public/icon.png', 512, 512, `<rect width="512" height="512" fill="#7b62b8"/><path d="M0 330H512V512H0Z" fill="#d9ab6e"/><path d="M-10 336V262H52V298H104V262H166V298H218V262H294V298H346V262H408V298H460V262H522V336Z" fill="#e3b97e" stroke="${ink}" stroke-width="14" stroke-linejoin="round"/><path d="M0 336H512" stroke="${ink}" stroke-width="10"/><path d="M60 420H190M330 460H450" stroke="#c4935a" stroke-width="12" stroke-linecap="round"/>${at(heroFace('wizard', true), 44, 14, 424, 441)}`);
 rmSync(work, { recursive: true });

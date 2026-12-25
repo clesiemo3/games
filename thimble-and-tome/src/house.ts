@@ -116,12 +116,12 @@ export function room(ch: number, done: string[], fresh = '') {
 /** The whole building. `now` is the chapter being worked on; later rooms stay in the dark. */
 export function house(done: string[], now: number, fresh = '') {
   const rooms = ROOMS.map(([x, y], ch) => {
-    const inside = `<g transform="translate(${x} ${y})">${room(ch, done, fresh)}${ch > now ? `<rect x="${ch === 4 ? -175 : 0}" y="-20" width="${ch === 4 ? 690 : 340}" height="225" fill="#33253a" opacity=".62"/>` : ''}</g>`;
+    const inside = `<g transform="translate(${x} ${y})">${room(ch, done, fresh)}${ch > now ? `<rect x="${ch === 4 ? -175 : 0}" y="-20" width="${ch === 4 ? 690 : 340}" height="225" fill="#33253a" opacity=".22"/>` : ''}</g>`;
     return ch === 4 ? `<g clip-path="url(#attic)"><rect width="720" height="260" fill="${WALLS[4][0]}"/><path d="M360 30L180 260M360 30L540 260M360 30V260" stroke="#b98d55" stroke-width="5" opacity=".35"/>${inside}</g>` : `<g clip-path="url(#room${ch})">${inside}</g><rect x="${x}" y="${y}" width="340" height="205" fill="none" stroke="${INK}" stroke-width="3"/>`;
   }).join('');
   const smoke = done.includes('fire') ? `<g class="smoke" fill="#fff" opacity=".7"><circle cx="585" cy="42" r="10"/><circle cx="598" cy="24" r="14"/><circle cx="620" cy="8" r="17"/></g>` : '';
   return `<defs><clipPath id="attic"><path d="M30 250L360 34L690 250Z"/></clipPath>${ROOMS.slice(0, 4).map(([x, y], i) => `<clipPath id="room${i}"><rect x="${x}" y="${y}" width="340" height="205"/></clipPath>`).join('')}</defs>
-    <rect x="-400" y="680" width="1520" height="500" fill="#8fb07e"/><path d="M-400 680H1120" stroke="${INK}" stroke-width="3"/>${smoke}
+    <rect x="-2400" y="680" width="5520" height="500" fill="#8fb07e"/><path d="M-2400 680H3120" stroke="${INK}" stroke-width="3"/>${smoke}
     ${box(568, 60, 34, 100, 2, '#a8412b')}<rect x="5" y="245" width="710" height="440" rx="4" fill="#8f5b3c" ${L}/><path d="M-12 262L360 14L732 262Z" fill="#8f5b3c"/>${rooms}
     <path d="M30 250L360 34L690 250" fill="none" stroke="${INK}" stroke-width="3"/><path d="M-12 262L360 14L732 262" fill="none" stroke="${INK}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M-12 262L360 14L732 262" fill="none" stroke="${C.teal}" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M-12 262L360 14L732 262" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="9 8" opacity=".7"/>`;
 }

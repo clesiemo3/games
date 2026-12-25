@@ -4,7 +4,8 @@ import type { ThemeId } from './layout.ts';
 import { Build } from './models.ts';
 
 export type Theme = { name: string; line: string; sky: string; sun: string; sunPower: number; fill: string; floor: string; fillPower: number; inner: () => HTMLCanvasElement; innerSize: number; outer: () => HTMLCanvasElement; outerSize: number; edge: string; wall: [string, string]; ink: string; card: string; props: ((b: Build) => void)[]; propGap: number };
-function paint(size: number, draw: (c: CanvasRenderingContext2D, s: number) => void) { const e = document.createElement('canvas'); e.width = e.height = size; draw(e.getContext('2d')!, size); return e; }
+/** Pictures of `size` units, painted with more dots than that or they look blurry on the ground: twice as many on phones, which have little memory, and up to four times on big screens. */
+function paint(size: number, draw: (c: CanvasRenderingContext2D, s: number) => void) { const k = Math.min(innerWidth > 700 ? 4 : 2, 1024 / size), e = document.createElement('canvas'), c = e.getContext('2d')!; e.width = e.height = size * k; c.scale(k, k); draw(c, size); return e; }
 /** Soft blotches that wrap round the edges, so a repeated picture has no seams. */
 function blots(c: CanvasRenderingContext2D, s: number, n: number, colors: string[], r0: number, r1: number, seed = 7) {
   let a = seed; const rnd = () => (a = a * 48271 % 2147483647) / 2147483647;

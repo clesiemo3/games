@@ -50,7 +50,7 @@ function home() {
   leave();
   const far = opened(), sum = total(), b = save.battle, next = REWARDS.find(r => r.at > sum);
   app.className = 'home';
-  app.innerHTML = `<header class="hero"><div class="cast" aria-hidden="true">${(['rogue', 'cleric', 'wizard', 'fighter', 'ranger', 'barbarian'] as const).map(h => `<i>${heroPicture(h)}</i>`).join('')}</div>
+  app.innerHTML = `<header class="hero"><div class="cast" aria-hidden="true">${(['rogue', 'cleric', 'wizard', 'fighter', 'ranger', 'barbarian'] as const).map(h => `<i>${heroPicture(h, -1, Math.random() < 0.25)}</i>`).join('')}</div>
     <h1>Paws &amp; Parapets</h1><p>Guard the cardboard keep. Save the treats.</p></header>
     <nav class="row"><button data-do="book">Heroes</button><button data-do="how">How to play</button><button class="round" data-do="progress" aria-label="Your progress and sign-in">${ICON.cloud}</button><button class="round" data-do="sound" aria-label="${save.sound ? 'Turn sound off' : 'Turn sound on'}">${save.sound ? ICON.sound : ICON.mute}</button></nav>
     ${b ? `<button class="carry" data-do="resume"><b>Carry on</b><span>${MAPS[b.map - 1].name}${b.endless ? ', endless' : ''}, ${LEVELS[b.level ?? 1].name}, wave ${b.wave + 1}</span></button>` : ''}

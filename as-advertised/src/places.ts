@@ -10,8 +10,9 @@ export const LOOKS: Record<PlaceId, Look> = {
   attic: { sky: 0x39306b, sun: 0xffecd2, sunPower: 1.9, fill: 0xd6ccff, ground: 0x9a6a8a, fillPower: 2, edge: 0xc99a5c, fogNear: 32, fogFar: 66 },
 };
 type Pen = CanvasRenderingContext2D;
+/** Painted with more dots than its size says, or it looks blurry on the ground: twice as many on phones, which have little memory, four times on big screens. */
 const paper = (w: number, h: number, paint: (g: Pen) => void) => {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d')!);
+  const k = innerWidth > 700 ? 4 : 2, c = document.createElement('canvas'), g = c.getContext('2d')!; c.width = w * k; c.height = h * k; g.scale(k, k); paint(g);
   const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
 };
 const fill = (g: Pen, c: string, x: number, y: number, w: number, h: number) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
