@@ -120,7 +120,7 @@ function finish() {
   say(''); $('#tools').className = 'over'; $('#tools').innerHTML = `<p class="kicker">${whole ? 'That was the last one on this sampler.' : CHEERS[(numberOf(id) + p.w) % CHEERS.length]}</p><h2>${p.name}</h2>${opened > 0 ? `<p class="lead">A new sampler is open: ${BOOK[opened].name}.</p>` : ''}<div class="row">${whole ? `<button class="go" data-do="hang" data-id="${s!.id}">Hang it up</button>` : `<button data-do="${s ? 'tosampler' : 'back'}" data-id="${s?.id ?? ''}">${s ? 'See the sampler' : 'Done'}</button>${n ? `<button class="go" data-do="next" data-id="${s?.ids.find(i => !isDone(i)) ?? n}">Next picture</button>` : ''}`}</div>`;
   board.fit(); if (whole) setTimeout(() => play('piece'), 1500); if (all) saw('full');
 }
-function hang(id: string) { toSampler(id); if (total() === COUNT && !has('ending')) { saw('ending'); keep(); last(); } }
+function hang(id: string) { toSampler(id); if (total() === COUNT && !has('ending-' + COUNT)) { saw('ending-' + COUNT); keep(); last(); } }
 /** From a picture to its sampler, without leaving the picture behind the Back button. */
 function toSampler(id: string) { go({ at: 'sampler', id }, 'swap'); }
 function check() {

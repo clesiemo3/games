@@ -1,10 +1,10 @@
 # A Stitch in Nine (folder: stitch-in-nine)
-Picture logic (nonograms) as cross stitch: nine samplers, 136 hand-drawn pictures of our pets, heroes and monsters, and a daily square. TypeScript and Vite, 2D canvas, no game library.
+Picture logic (nonograms) as cross stitch: nine samplers, 150 hand-drawn pictures of our pets, heroes and monsters, and a daily square. TypeScript and Vite, 2D canvas, no game library.
 
 ## Rules for this project
 - No ads, purchases, tracking, timers or streaks. Mistakes are never punished; Check and Show me are free.
 - Reasoning is always enough and no square is ever given. `npm test` proves it for every picture.
-- Picture ids are in saves: never rename one. New pictures may be added to a sampler (numbers shift, saves do not mind). `src/daily.ts` must keep giving the same square for a date; a test guards it, with whole numbers only.
+- Picture ids are in saves: never rename one. New pictures may be added to a sampler (numbers shift, saves do not mind). Achievements count to the numbers of the first 136 (`FIRST` and `WALL` in `src/feats.ts`), so nobody loses one; a test holds the first list. `src/daily.ts` must keep giving the same square for a date; a test guards it, with whole numbers only.
 - Real pets: see `../cast/STYLE.md`. Ask before committing or publishing.
 
 ## Where things are

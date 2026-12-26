@@ -981,6 +981,14 @@
       "t": "foe",
       "id": "laser"
      }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
+      "id": "laser"
+     }
     }
    ],
    "next": []
@@ -1348,6 +1356,14 @@
       "t": "visitor",
       "id": "tomas"
      }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
+      "id": "tomas"
+     }
     }
    ],
    "next": []
@@ -1583,6 +1599,14 @@
      "art": {
       "t": "foe",
       "id": "crab"
+     }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
+      "id": "crabbook"
      }
     }
    ],
@@ -2053,6 +2077,14 @@
       "t": "monster",
       "id": "troll"
      }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
+      "id": "troll"
+     }
     }
    ],
    "next": []
@@ -2132,6 +2164,14 @@
       "t": "monster",
       "id": "harpy"
      }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
+      "id": "harpy"
+     }
     }
    ],
    "next": []
@@ -2183,6 +2223,14 @@
      "role": "Monster, then a campfire friend",
      "art": {
       "t": "monster",
+      "id": "griffon"
+     }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
       "id": "griffon"
      }
     }
@@ -2448,6 +2496,14 @@
       "t": "monster",
       "id": "salamander"
      }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
+      "id": "salamander"
+     }
     }
    ],
    "next": []
@@ -2528,6 +2584,14 @@
       "t": "visitor",
       "id": "wilf"
      }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
+      "id": "wilf"
+     }
     }
    ],
    "next": []
@@ -2553,6 +2617,14 @@
      "role": "Visitor in part two",
      "art": {
       "t": "visitor",
+      "id": "ines"
+     }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
       "id": "ines"
      }
     }
@@ -2615,6 +2687,14 @@
       "t": "hero",
       "id": "paladin"
      }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
+      "id": "mochi"
+     }
     }
    ],
    "next": []
@@ -2648,6 +2728,14 @@
      "art": {
       "t": "hero",
       "id": "artificer"
+     }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
+      "id": "pickle"
      }
     }
    ],
@@ -2724,6 +2812,14 @@
      "role": "Boss",
      "art": {
       "t": "foe",
+      "id": "flurry"
+     }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
       "id": "flurry"
      }
     }
@@ -2909,6 +3005,14 @@
       "t": "boss",
       "id": "quack"
      }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
+      "id": "quack"
+     }
     }
    ],
    "next": []
@@ -2960,6 +3064,14 @@
      "art": {
       "t": "boss",
       "id": "advert"
+     }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
+      "id": "ad"
      }
     }
    ],
