@@ -119,6 +119,8 @@ test('the big maps are the ones the holes and achievements count, and each is se
   for (const n of maps) { const s = stage(n); assert.ok(s.w * s.d >= 900, `stage ${n}: ${s.w} by ${s.d}`); assert.ok(s.zones!.length >= 4); }
 });
 test('stages 1 to 20 and the stages of past dates stay exactly as they were', () => {
-  const mark = (x: unknown) => createHash('sha1').update(JSON.stringify(x)).digest('hex').slice(0, 10), of = (s: Stage) => mark([s.theme, s.w, s.d, s.time, s.need, s.puts, s.walls, s.gates, s.puddles, s.currents, s.startX, s.startZ]);
-  assert.equal(mark(Array.from({ length: 20 }, (_, i) => of(stage(i + 1)))), '7183a76414'); assert.equal(mark(Array.from({ length: 200 }, (_, i) => of(daily(new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10))))), 'f2579df534');
+  // To a thousandth: the last digits of a sine differ between a Mac and GitHub's computer. The odd bit added keeps exact halves from tipping either way.
+  const near = (_: string, v: unknown) => (typeof v === 'number' ? Math.round(v * 1000 + 0.123) : v);
+  const mark = (x: unknown) => createHash('sha1').update(JSON.stringify(x, near)).digest('hex').slice(0, 10), of = (s: Stage) => mark([s.theme, s.w, s.d, s.time, s.need, s.puts, s.walls, s.gates, s.puddles, s.currents, s.startX, s.startZ]);
+  assert.equal(mark(Array.from({ length: 20 }, (_, i) => of(stage(i + 1)))), '2e1427f7a9'); assert.equal(mark(Array.from({ length: 200 }, (_, i) => of(daily(new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10))))), 'b06a18fdb1');
 });
