@@ -31,6 +31,18 @@
   {
    "id": "good-fetch",
    "name": "Good Fetch"
+  },
+  {
+   "id": "stitch-in-nine",
+   "name": "A Stitch in Nine"
+  },
+  {
+   "id": "window-seat",
+   "name": "Window Seat"
+  },
+  {
+   "id": "off-the-couch",
+   "name": "Off the Couch"
   }
  ],
  "places": [

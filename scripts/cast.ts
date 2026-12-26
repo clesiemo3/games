@@ -8,6 +8,10 @@ import { heroPicture } from '../paws-and-parapets/src/art-heroes.ts';
 import { foePicture } from '../paws-and-parapets/src/art-foes.ts';
 import { foePicture as monster } from '../catnaps-and-catacombs/src/art-monsters.ts';
 import { dogTrot } from '../good-fetch/src/art.ts';
+import { catArt } from '../off-the-couch/src/art.ts';
+import { picture as seat } from '../window-seat/src/art.ts';
+import { framed } from '../stitch-in-nine/src/draw.ts';
+import { get } from '../stitch-in-nine/src/book.ts';
 import { portrait as visitor } from '../thimble-and-tome/src/people.ts';
 import { THEMES } from '../thrice-nice/src/themes/index.ts';
 import { enemyShapes, portrait as soldier } from '../as-advertised/src/models.ts';
@@ -43,12 +47,12 @@ const CAST: [string, number, number, number, number][] = [
   [monster('goblin'), 632, 104, 172, 4],
   [toy(V, model('bear'), 0.3), 786, 100, 190, -4],
   [piece('mushroom'), 938, 98, 150, 7],
-  [heroPicture('rogue'), 1092, 122, 212, 5],
+  [image(framed(get('winston')!, DOTS, 1)), 1092, 116, 172, 6],
   [catPicture(1), 116, 326, 178, 6],
-  [catPicture(2), 1084, 326, 178, -6],
+  [seat([[1, 0], [1, 1], [0, 1], [0, 2]], 4), 1084, 322, 196, -5],
   [dogPicture(0), 112, 524, 196, -5],
   [toy(T, robots.walker, 0.3), 288, 528, 190, 6],
-  [catPicture(3), 458, 532, 172, -4],
+  [`<svg viewBox="-6 -66 192 192">${catArt({ id: 0, x: 2, y: 0, len: 3, way: 1, kind: 1 })}</svg>`, 458, 534, 200, -8],
   [toy(V, model('duck'), 0.45), 636, 532, 160, 5],
   [`<svg viewBox="-62 -38 130 130">${dogTrot(2, 1)}</svg>`, 790, 540, 210, -3],
   [foePicture('cucumber'), 938, 526, 178, 6],

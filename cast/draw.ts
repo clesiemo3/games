@@ -57,7 +57,14 @@ export async function draw(a: any): Promise<string> {
 /** Drawings from the newest games. */
 const monsters = once(() => import('../catnaps-and-catacombs/src/art-monsters.ts'));
 const fetch_ = once(() => import('../good-fetch/src/art.ts'));
+const couch = once(() => import('../off-the-couch/src/art.ts'));
+const seat = once(() => import('../window-seat/src/art.ts'));
+const cloth = once(async () => ({ ...(await import('../stitch-in-nine/src/draw.ts')), ...(await import('../stitch-in-nine/src/book.ts')) }));
 async function extra(a: any): Promise<string | null> {
+  if (a.t === 'couchcat') return `<svg viewBox="-6 -6 192 72" aria-hidden="true">${(await couch()).catArt({ id: 0, x: 2, y: 0, len: 3, way: 1, kind: a.i })}</svg>`;
+  if (a.t === 'couchdog') return `<svg viewBox="-6 -6 132 72" aria-hidden="true">${(await couch()).dogArt({ x: 0, y: 0, flat: true, who: a.i, n: 3 }, 3)}</svg>`;
+  if (a.t === 'seatcat') return (await seat()).picture([[0, 0], [0, 1], [1, 1], [2, 1]], a.i);
+  if (a.t === 'stitched') { const c = await cloth(); return image(c.framed(c.get(a.id), DOTS, 1)); }
   if (a.t === 'monster') return (await monsters()).foePicture(a.id);
   if (a.t === 'fetchdog') return `<svg viewBox="-60 -34 150 90" aria-hidden="true">${(await fetch_()).dogTrot(a.who, 0)}</svg>`;
   if (a.t === 'fetchcat') { // on the perch, with both paws over the edge, as its sheet.html shows it

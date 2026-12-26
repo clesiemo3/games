@@ -8,5 +8,8 @@ import { FEATS as thimbleAndTome } from '../../thimble-and-tome/src/feats.ts';
 import { FEATS as pawsAndParapets } from '../../paws-and-parapets/src/feats.ts';
 import { FEATS as pocketVoid } from '../../pocket-void/src/feats.ts';
 import { FEATS as goodFetch } from '../../good-fetch/src/feats.ts';
+import { FEATS as offTheCouch } from '../../off-the-couch/src/feats.ts';
+import { FEATS as windowSeat } from '../../window-seat/src/feats.ts';
+import { FEATS as stitchInNine } from '../../stitch-in-nine/src/feats.ts';
 
-export const GAMES: FeatList[] = [catnapQuilt, pawsAndParapets, thimbleAndTome, thriceNice, pocketVoid, asAdvertised, catnapsAndCatacombs, goodFetch];
+export const GAMES: FeatList[] = [catnapQuilt, pawsAndParapets, thimbleAndTome, thriceNice, pocketVoid, asAdvertised, catnapsAndCatacombs, goodFetch, stitchInNine, windowSeat, offTheCouch];

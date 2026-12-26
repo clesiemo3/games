@@ -7,6 +7,9 @@ import voidCss from '../pocket-void/src/style.css?raw';
 import adsCss from '../as-advertised/src/style.css?raw';
 import catnapsCss from '../catnaps-and-catacombs/src/style.css?raw';
 import fetchCss from '../good-fetch/src/style.css?raw';
+import couchCss from '../off-the-couch/src/style.css?raw';
+import seatCss from '../window-seat/src/style.css?raw';
+import stitchCss from '../stitch-in-nine/src/style.css?raw';
 import { draw } from './draw.ts';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
@@ -28,6 +31,12 @@ const GAMES: { name: string; css: string; page: string; samples: Sample[]; sound
     sound: 'Soft taps, spells and boops, with a purr.', hear: async () => { const s = await import('../catnaps-and-catacombs/src/sound.ts'); s.wake(); setTimeout(() => s.play('find'), 100); } },
   { name: 'Good Fetch', css: fetchCss, page: 'var(--night)', samples: [['go', '', 'Play'], ['', '', 'Postcards']],
     sound: 'Tunes played by the lights you hit, with soft throws and bumps.', hear: async () => { const s = await import('../good-fetch/src/sound.ts'); s.wake(); setTimeout(() => s.bulb(3), 100); } },
+  { name: 'Off the Couch', css: couchCss, page: 'var(--night, #3b4a63)', samples: [['go', '', 'Play'], ['', '', 'How to play']],
+    sound: 'Paws, bumps and a dinner bell, with a purr.', hear: async () => { const s = await import('../off-the-couch/src/sound.ts'); s.wake(); setTimeout(() => s.play('dinner'), 100); } },
+  { name: 'Window Seat', css: seatCss, page: 'var(--night, #3b4a63)', samples: [['go', '', 'Play'], ['', '', 'How to play']],
+    sound: 'Soft landings, and a small chord when a line gets up.', hear: async () => { const s = await import('../window-seat/src/sound.ts'); s.wake(); setTimeout(() => s.play('lines'), 100); } },
+  { name: 'A Stitch in Nine', css: stitchCss, page: 'var(--night, #3b4a63)', samples: [['go', '', 'Play'], ['', '', 'How to play']],
+    sound: 'Tiny thread ticks, and a phrase when a picture is done.', hear: async () => { const s = await import('../stitch-in-nine/src/sound.ts'); s.wake(); setTimeout(() => s.play('done'), 100); } },
 ];
 /** The named colours in a stylesheet's :root, then any other colour it uses most. */
 function colours(css: string): [string, string][] {

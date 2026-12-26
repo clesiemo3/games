@@ -51,6 +51,30 @@
       "t": "fetchcat",
       "id": "midna"
      }
+    },
+    {
+     "game": "off-the-couch",
+     "role": "Stretched out on the couch, in the way",
+     "art": {
+      "t": "couchcat",
+      "i": 0
+     }
+    },
+    {
+     "game": "window-seat",
+     "role": "Stretches out in the sunny window",
+     "art": {
+      "t": "seatcat",
+      "i": 0
+     }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
+      "id": "midna"
+     }
     }
    ],
    "next": [
@@ -122,6 +146,30 @@
       "t": "fetchcat",
       "id": "lene"
      }
+    },
+    {
+     "game": "off-the-couch",
+     "role": "Stretched out on the couch, in the way",
+     "art": {
+      "t": "couchcat",
+      "i": 2
+     }
+    },
+    {
+     "game": "window-seat",
+     "role": "Stretches out in the sunny window",
+     "art": {
+      "t": "seatcat",
+      "i": 2
+     }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
+      "id": "lene"
+     }
     }
    ],
    "next": []
@@ -175,6 +223,30 @@
       "t": "fetchcat",
       "id": "toby"
      }
+    },
+    {
+     "game": "off-the-couch",
+     "role": "Stretched out on the couch, in the way",
+     "art": {
+      "t": "couchcat",
+      "i": 1
+     }
+    },
+    {
+     "game": "window-seat",
+     "role": "Stretches out in the sunny window",
+     "art": {
+      "t": "seatcat",
+      "i": 1
+     }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
+      "id": "toby"
+     }
     }
    ],
    "next": []
@@ -226,6 +298,30 @@
      "role": "Throws the yarn from a perch",
      "art": {
       "t": "fetchcat",
+      "id": "cassian"
+     }
+    },
+    {
+     "game": "off-the-couch",
+     "role": "Stretched out on the couch, in the way",
+     "art": {
+      "t": "couchcat",
+      "i": 3
+     }
+    },
+    {
+     "game": "window-seat",
+     "role": "Stretches out in the sunny window",
+     "art": {
+      "t": "seatcat",
+      "i": 3
+     }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
       "id": "cassian"
      }
     }
@@ -283,6 +379,22 @@
       "t": "fetchcat",
       "id": "chego"
      }
+    },
+    {
+     "game": "window-seat",
+     "role": "Stretches out in the sunny window",
+     "art": {
+      "t": "seatcat",
+      "i": 5
+     }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
+      "id": "chego"
+     }
     }
    ],
    "next": []
@@ -336,6 +448,30 @@
       "t": "fetchcat",
       "id": "triscuit"
      }
+    },
+    {
+     "game": "off-the-couch",
+     "role": "Stretched out on the couch, in the way",
+     "art": {
+      "t": "couchcat",
+      "i": 4
+     }
+    },
+    {
+     "game": "window-seat",
+     "role": "Stretches out in the sunny window",
+     "art": {
+      "t": "seatcat",
+      "i": 4
+     }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
+      "id": "triscuit"
+     }
     }
    ],
    "next": []
@@ -380,6 +516,22 @@
      "art": {
       "t": "fetchdog",
       "who": 0
+     }
+    },
+    {
+     "game": "off-the-couch",
+     "role": "On the couch until enough cats have left",
+     "art": {
+      "t": "couchdog",
+      "i": 0
+     }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
+      "id": "winston"
      }
     }
    ],
@@ -427,6 +579,22 @@
       "t": "fetchdog",
       "who": 1
      }
+    },
+    {
+     "game": "off-the-couch",
+     "role": "On the couch until enough cats have left",
+     "art": {
+      "t": "couchdog",
+      "i": 1
+     }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
+      "id": "umbreon"
+     }
     }
    ],
    "next": []
@@ -471,6 +639,22 @@
      "art": {
       "t": "fetchdog",
       "who": 2
+     }
+    },
+    {
+     "game": "off-the-couch",
+     "role": "On the couch until enough cats have left",
+     "art": {
+      "t": "couchdog",
+      "i": 2
+     }
+    },
+    {
+     "game": "stitch-in-nine",
+     "role": "A cross stitch picture",
+     "art": {
+      "t": "stitched",
+      "id": "buster"
      }
     }
    ],
