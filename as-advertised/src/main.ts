@@ -1,19 +1,21 @@
 // Screens, fingers, the clock, and turning what happens in the rules into sights and sounds.
 import './style.css';
-import { BOSSES, POWERS, POWER_IDS, STEP, UPGRADES, UPGRADE_IDS, UPGRADE_LEVELS, WEAPONS, upgradeCost } from './data.ts';
-import type { UpgradeId } from './data.ts';
+import { BOSSES, PERKS, PERK_IDS, POWERS, POWER_IDS, STEP, UPGRADES, UPGRADE_IDS, UPGRADE_LEVELS, WEAPONS, perkCost, upgradeCost } from './data.ts';
+import type { PerkId, UpgradeId } from './data.ts';
+import { FEATS } from './feats.ts';
 import { icons } from './icons.ts';
 import { POP } from './models.ts';
 import { Sim, clamp } from './sim.ts';
 import type { Course } from './sim.ts';
 import { hush, play, wake } from './sound.ts';
-import { PLACES, STAGES, buildEndless, buildStage, placeAt } from './stages.ts';
+import { CHAPTERS, OLD_END, STAGES, buildEndless, buildStage, placeAt } from './stages.ts';
 import { after as saved, keep, read, save } from './store.ts';
 import { Steer } from './steer.ts';
 import { View } from './view.ts';
 import { startReports } from '../../shared/reports.ts';
 import { startUpdates } from '../../shared/updates.ts';
 import { startSaves } from '../../shared/saves.ts';
+import { startFeats } from '../../shared/feats.ts';
 import { advertised } from '../../shared/merges.ts';
 
 const $ = <E extends HTMLElement>(q: string) => document.querySelector<E>(q)!;
@@ -35,7 +37,9 @@ const keys = new Set<string>(), steer = new Steer();
 /** Names of stages and bosses go at the top, before anything is near; the rest goes under the squad, where it hides nothing. */
 const say = (html: string, stay = false, low = false) => { const el = app.querySelector<HTMLElement>('.shout'); if (!el) return; el.className = 'shout'; void el.offsetWidth; el.innerHTML = html; el.className = `shout ${stay ? 'stay' : 'on'}${low ? ' low' : ''}`; };
 const purse = () => `<span class="purse">${icons.coin}<span>${save.coins}</span></span>`;
-const canBuy = () => UPGRADE_IDS.some(id => upgradeCost(save.up[id]) <= save.coins);
+const isOpen = (id: PerkId) => save.won.length >= PERKS[id].after;
+const canUpgrade = () => UPGRADE_IDS.some(id => upgradeCost(save.up[id]) <= save.coins), canPerk = () => PERK_IDS.some(id => isOpen(id) && perkCost(id, save.perks[id]) <= save.coins);
+const canBuy = () => canUpgrade() || canPerk();
 const soundButton = () => `<button class="round" data-do="sound" aria-label="${save.sound ? 'Turn sound off' : 'Turn sound on'}">${save.sound ? icons.sound : icons.mute}</button>`;
 
 function title() {
@@ -59,22 +63,31 @@ function close() { after = null; if (sheet.open) sheet.close(); }
 const head = (text: string) => `<div class="head"><button class="round" data-do="back" aria-label="Back">${icons.back}</button><h2>${text}</h2>`;
 
 function stages(then: () => void = title) {
-  open(`${head('Stages')}</div>${PLACES.map(p => `<section class="${p.id}"><h3>${p.name}</h3><div class="stages">${STAGES.map((s, i) => {
-    if (s.place !== p.id) return '';
+  // One chapter open at a time, the one being played, so that all of them fit on a phone.
+  const next = Math.min(save.won.length, STAGES.length - 1);
+  open(`${head('Stages')}</div>${CHAPTERS.map(p => `<details name="chapter" class="chapter ${p.id}" ${next >= p.from && next <= p.to ? 'open' : ''}><summary><b>${p.name}</b><span>${save.won.length < p.from ? icons.lock : `${Math.min(p.to - p.from + 1, save.won.length - p.from)} of ${p.to - p.from + 1}`}</span></summary><div class="stages">${STAGES.map((s, i) => {
+    if (i < p.from || i > p.to) return '';
     const won = save.won[i], locked = i > save.won.length;
     return `<button data-stage="${i}" class="${won !== undefined ? 'won' : locked ? '' : 'next'} ${s.boss ? 'boss' : ''}" ${locked ? 'disabled' : ''} aria-label="Stage ${i + 1}, ${s.name}${s.boss ? ', with a boss' : ''}${locked ? ', locked' : ''}">${locked ? icons.lock : `${i + 1}<small>${won !== undefined ? `${won} home` : 'new'}</small>`}</button>`;
-  }).join('')}</div></section>`).join('')}<p style="margin-bottom:0">A red dot means a boss is waiting.</p>`, then);
+  }).join('')}</div></details>`).join('')}<p style="margin-bottom:0">A red dot means a boss is waiting.</p>`, then);
 }
 /** Signing in leaves the page, so this is only on the first screen. */
-function progress() { open(`${head('Your progress')}</div><div id="saves"><p>Your progress is saved on this device only.</p></div><div id="report"></div><div id="version"></div>`, title); saves.panel($('#saves')); trouble(); }
+function progress() { open(`${head('Your progress')}</div><div id="saves"><p>Your progress is saved on this device only.</p></div><div id="feats"></div><div id="report"></div><div id="version"></div>`, title); saves.panel($('#saves')); feats.panel($('#feats')); trouble(); }
 /** "Report a problem" and the version, in the window that is open. */
 function trouble(back?: () => void) { reports.panel($('#report'), close, back); updates.panel($('#version')); }
+let tab = 0; // 1 is the endless road's part of the workshop
 function shop(then: () => void = title) {
-  const at = sheet.open ? sheet.scrollTop : 0;
-  open(`${head('Workshop')}${purse()}</div><p style="margin-bottom:0">Coins come from playing. There is nothing to buy with real money, unlike in the ad.</p><div class="shop">${UPGRADE_IDS.map(id => {
-    const l = save.up[id], cost = upgradeCost(l), full = l >= UPGRADE_LEVELS;
-    return `<button data-buy="${id}" class="${full || cost > save.coins ? 'no' : ''}" aria-disabled="${full || cost > save.coins}">${icons[id]}<span><strong>${UPGRADES[id].name}</strong><em>${UPGRADES[id].what(full ? l : l + 1)}</em><span class="pips">${Array.from({ length: UPGRADE_LEVELS }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</span></span><span class="cost">${full ? 'Full' : `${icons.coin}${cost}`}</span></button>`;
-  }).join('')}</div>`, then);
+  const at = sheet.querySelector('.tabs') ? sheet.scrollTop : 0, row = (buy: string, icon: string, name: string, what: string, level: number, of: number, cost: number, shut = '') => {
+    const full = level >= of, no = full || !!shut || cost > save.coins;
+    return `<button data-buy="${buy}" class="${no ? 'no' : ''} ${shut ? 'shut' : ''}" aria-disabled="${no}">${icon}<span><strong>${name}</strong><em>${what}</em>${of > 1 ? `<span class="pips">${Array.from({ length: of }, (_, i) => `<i class="${i < level ? 'on' : ''}"></i>`).join('')}</span>` : ''}</span><span class="cost">${shut ? icons.lock : full ? 'Full' : `${icons.coin}${cost}`}</span></button>`;
+  };
+  const perks = (after: number) => PERK_IDS.filter(id => PERKS[id].after === after).map(id => { const l = save.perks[id], p = PERKS[id], of = p.costs.length; return row(id, icons[id], p.name, p.what(Math.min(of, l + 1)), l, of, perkCost(id, l), isOpen(id) ? '' : 'shut'); }).join('');
+  const until = (n: number) => (save.won.length >= n ? '' : `<p class="until">Opens when you beat stage ${n}, ${STAGES[n - 1]!.name}.</p>`);
+  open(`${head('Workshop')}${purse()}</div><div class="tabs"><button data-do="tab-all" class="${tab ? '' : 'on'}" aria-pressed="${!tab}">Every road</button><button data-do="tab-far" class="${tab ? 'on' : ''}" aria-pressed="${!!tab}">Endless road</button></div>${tab
+    ? `<p style="margin-bottom:0">Perks that work on the endless road only. The further you get there, the more coins each metre pays.</p>${until(OLD_END)}<div class="shop">${perks(16)}</div>${until(STAGES.length)}<div class="shop">${perks(40)}</div>`
+    : `<p style="margin-bottom:0">Coins come from playing. There is nothing to buy with real money, unlike in the ad.</p><div class="shop">${UPGRADE_IDS.map(id => {
+    const l = save.up[id]; return row(id, icons[id], UPGRADES[id].name, UPGRADES[id].what(Math.min(UPGRADE_LEVELS, l + 1)), l, UPGRADE_LEVELS, upgradeCost(l));
+  }).join('')}</div>`}`, then);
   sheet.scrollTop = at;
 }
 function pause() {
@@ -90,20 +103,20 @@ function resume() { if (mode !== 'paused') return; close(); wake(); mode = 'play
 // ---- a run ----
 function start(which: number) {
   stage = which; close(); wake(); view.reset();
-  const seeds = [0, 0].map(() => 1 + Math.floor(Math.random() * 1e6)), course = which < 0 ? buildEndless() : buildStage(which, seeds[0]!);
+  const seeds = [0, 0].map(() => 1 + Math.floor(Math.random() * 1e6)), course = which < 0 ? buildEndless(save.perks.ahead, save.perks.bubbles) : buildStage(which, seeds[0]!);
   // Stuck on a stage? The box turns out to hold a few spares.
   if (lastLost !== which) lossesInARow = 0;
   const spare = which >= 0 ? Math.min(6, Math.max(0, lossesInARow - 1) * 2) : 0;
   if (spare) course.start = 1 + spare;
-  sim = new Sim(course, { ...save.up }, seeds[1]!);
-  reports.note(`${which < 0 ? 'endless' : `stage ${which + 1}`}, seeds ${seeds}, ${spare} spare, upgrades ${JSON.stringify(save.up)}`);
+  sim = new Sim(course, { ...save.up }, seeds[1]!, which < 0 ? { ...save.perks } : undefined);
+  reports.note(`${which < 0 ? 'endless' : `stage ${which + 1}`}, seeds ${seeds}, ${spare} spare, upgrades ${JSON.stringify(save.up)}${which < 0 ? `, perks ${JSON.stringify(save.perks)}` : ''}`);
   mode = 'play'; left = ending = 0; slow = 1; before = 0; steer.letGo(); steer.set(0); tips = new Set();
-  view.setPlace(which < 0 ? placeAt(0) : STAGES[which]!.place);
+  view.setPlace(which < 0 ? placeAt(sim.dist) : STAGES[which]!.place);
   app.innerHTML = `<div class="hud"><div class="bar"><button class="round" data-do="pause" aria-label="Pause">${icons.pause}</button><div class="track"></div><span class="purse">${icons.coin}<span class="won">0</span></span></div>
-    <div class="shout"></div><div class="gun"></div><div class="powers"></div><div class="real">ACTUAL GAMEPLAY</div>${save.taught ? '' : `<div class="swipe">${icons.hand}</div>`}</div><div class="ouch"></div>`;
+    <div class="shout"></div><div class="gun"></div><div class="powers"></div>${sim.stamps ? `<button class="stamp" aria-label="Stamp the next gates">${icons.redraw}<b></b></button>` : ''}<div class="real">ACTUAL GAMEPLAY</div>${save.taught ? '' : `<div class="swipe">${icons.hand}</div>`}</div><div class="ouch"></div>`;
   track(); gun(); step();
   if (!save.taught) say('Slide to move<small>They fire by themselves</small>', true);
-  else say(which < 0 ? `Endless road${save.best ? `<small>Your best is ${save.best} m</small>` : ''}` : `${which + 1}. ${STAGES[which]!.name}${spare ? `<small>The box had ${spare} spare soldiers in it</small>` : ''}`);
+  else say(which < 0 ? `Endless road${save.best ? `<small>Your best is ${save.best} m</small>` : ''}` : `${which + 1}. ${STAGES[which]!.name}${spare ? `<small>The box had ${spare} spare soldiers in it</small>` : STAGES[which]!.hint && save.won[which] === undefined ? `<small>${STAGES[which]!.hint}</small>` : ''}`);
 }
 function track() {
   const el = app.querySelector<HTMLElement>('.track'); if (!el) return;
@@ -125,6 +138,13 @@ function powers() {
   if (el && key !== chips) { chips = key; el.innerHTML = on.map(id => `<div class="${id}"><b>${Math.ceil(sim.power[id])}</b>${POWERS[id].name}<i><u></u></i></div>`).join(''); }
   el?.querySelectorAll('u').forEach((u, i) => { u.style.transform = `scaleX(${sim.power[on[i]!] / POWERS[on[i]!].seconds})`; });
 }
+/** The gate stamp, if it was bought: lit while there is a row to use it on. */
+let stampKey = '';
+function stampButton() {
+  const el = app.querySelector<HTMLElement>('.stamp'), key = `${sim.stamps}${!!sim.stampable}`;
+  if (!el || (key === stampKey && el.lastElementChild!.textContent)) return;
+  stampKey = key; el.lastElementChild!.textContent = String(sim.stamps); el.classList.toggle('ready', !!sim.stampable); el.hidden = !sim.stamps;
+}
 const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)]!;
 function finish() {
   const won = sim.state === 'won', coins = sim.coins, far = Math.round(sim.dist);
@@ -134,14 +154,26 @@ function finish() {
   let first = false;
   if (stage >= 0 && won) { first = save.won[stage] === undefined; save.won[stage] = Math.max(save.won[stage] ?? 0, sim.squad); lossesInARow = 0; }
   if (!won) { lossesInARow = lastLost === stage ? lossesInARow + 1 : 1; lastLost = stage; }
-  save.taught = true; keep();
-  const work = `<button class="mid ${canBuy() ? 'nudge' : ''}" data-do="shop"><span>Workshop${canBuy() ? '<br><small>new upgrade</small>' : ''}</span></button>`;
+  save.taught = true;
+  if (won) {
+    const boss = !!STAGES[stage]!.boss;
+    if (stage >= 20 && !sim.lost) feats.earn('nobody-lost');
+    if (stage === 3 && !sim.gatesUsed) feats.earn('no-gates');
+    if (sim.squad <= 3 && sim.peak >= 20) feats.earn('one-left');
+    if (boss && !sim.crates0) feats.earn('peas-only');
+    if (sim.red >= 2) feats.earn('wrong-gates');
+  }
+  if (sim.boom >= 20) feats.earn('big-bang');
+  if (sim.peak >= 400) feats.earn('full-house');
+  if (stage < 0 && sim.bosses >= 3) feats.earn('three-bosses');
+  keep();
+  const work = `<button class="mid ${canBuy() ? 'nudge' : ''}" data-do="shop"><span>Workshop${canBuy() ? `<br><small>new ${canUpgrade() ? 'upgrade' : 'perk'}</small>` : ''}</span></button>`;
   const tally = (list: [string | number, string][]) => `<div class="tally">${list.map(([n, w]) => `<div><b>${n}</b>${w}</div>`).join('')}</div>`;
   results = () => {
     if (stage < 0) open(`<h2>${record ? 'New best!' : 'Out of soldiers'}</h2><p>${pick(['The road went on without you.', 'The ad never showed this part.', 'Nobody has seen the end. We checked: there isn\'t one.'])}</p>${tally([[`${far} m`, record ? 'your best yet' : `best ${save.best} m`], [sim.kills, 'toys popped'], [`+${coins}`, 'coins']])}<div class="stack"><button class="big" data-do="retry">Again</button><div class="row">${work}<button class="mid" data-do="home">Home</button></div></div>`, title);
     else if (won) {
-      const last = stage === STAGES.length - 1;
-      open(`<h2>${last && first ? 'You finished it!' : 'Stage clear!'}</h2><p>${last ? 'That is the whole game, exactly as advertised. The endless road is still out there.' : pick(['This is where an ad would stop and ask you to download something else.', 'And it only took choosing the bigger number.', 'No castle to rebuild. Straight on to the next road.', 'The person playing in the ad always picks the wrong gate. Not you.'])}</p>${tally([[sim.squad, 'came home'], [sim.kills, 'toys popped'], [`+${coins}`, 'coins']])}<div class="stack">${last ? '<button class="big" data-do="endless">Endless road</button>' : `<button class="big" data-do="after"><span>Next stage<br><small>${stage + 2}. ${STAGES[stage + 1]!.name}</small></span></button>`}<div class="row">${work}<button class="mid" data-do="home">Home</button></div></div>`, title);
+      const last = stage === STAGES.length - 1, half = first && stage === OLD_END - 1;
+      open(`<h2>${last && first ? 'You finished it!' : 'Stage clear!'}</h2><p>${last ? `That is the whole game, exactly as advertised.${first ? ' The last perks for the endless road are now in the workshop.' : ' The endless road is still out there.'}` : half ? 'The attic is quiet again, but it is a long way down. The workshop now sells perks for the endless road, too.' : pick(['This is where an ad would stop and ask you to download something else.', 'And it only took choosing the bigger number.', 'No castle to rebuild. Straight on to the next road.', 'The person playing in the ad always picks the wrong gate. Not you.'])}</p>${tally([[sim.squad, 'came home'], [sim.kills, 'toys popped'], [`+${coins}`, 'coins']])}<div class="stack">${last ? '<button class="big" data-do="endless">Endless road</button>' : `<button class="big" data-do="after"><span>Next stage<br><small>${stage + 2}. ${STAGES[stage + 1]!.name}</small></span></button>`}<div class="row">${work}<button class="mid" data-do="home">Home</button></div></div>`, title);
     } else open(`<h2>${sim.progress > 0.7 ? 'So close!' : 'Out of soldiers'}</h2><p>${pick(['"Only 1% can pass this stage!" is what an ad would say. It is not true. Have another go.', 'You still keep the coins for the road you covered.', 'Even the ads lose on purpose here.'])}</p>${tally([[`${Math.round(sim.progress * 100)}%`, 'of the road'], [sim.peak, 'biggest squad'], [`+${coins}`, 'coins']])}<div class="stack"><button class="big" data-do="retry">Try again</button><div class="row">${work}<button class="mid" data-do="home">Home</button></div></div>`, title);
   };
   results();
@@ -179,6 +211,14 @@ function show() {
     case 'blast': view.ring(h.x, h.z, h.r); if (h.r > 3) { view.puff(h.x, 1, -h.z, 40, [0xff7a3d, 0xffd23f, 0xe8332a], 10, 0.34); view.shake = Math.max(view.shake, 0.6); play('blast'); } else { if (sparks++ < 3) view.puff(h.x, 0.6, -h.z, 3, [0xff9d3d, 0xffd23f], 5, 0.2); play('hit'); } break;
     case 'warn': play('warn'); break;
     case 'slam': view.slam(h.x, h.w); play('slam'); break;
+    case 'open': view.puff(h.x, 1.6, -h.z, 26, [0xff4fa8, 0xffd23f, 0xfffaf0], 6, 0.22); play(h.good ? 'good' : 'bad'); break;
+    case 'lid': view.puff(h.x, 1, -h.z, 3, [0xb9c4d6, 0xffffff], 3, 0.15); play('tick'); break;
+    case 'loot': view.note(`+${h.n}`, h.x, 2, -h.z, GOLD, 1.5); view.puff(h.x, 1, -h.z, 18, [0xffc93c, 0xffe08a], 6, 0.26); play('buy'); break;
+    case 'wind': say(`Second wind!<small>${h.n} of them get up again</small>`); view.note(`+${h.n}`, sim.x, 3, 0, GREEN, 1.7); for (const r of [4, 8, 13]) view.ring(sim.x, 0, r); view.shake = Math.max(view.shake, 0.6); view.bump(); play('win'); break;
+    case 'redraw': say('Stamped!', false, true); play('good'); break;
+    case 'honk': play('fan'); break;
+    case 'bounty': view.note(`+${h.n}`, sim.x, 3, 0, GREEN, 1.7); view.bump(); play('good'); break;
+    case 'guard': play('shut'); break;
     case 'boss': reports.note(`boss ${h.id}`); track(); say(`${BOSSES[h.id].name}<small>${BOSSES[h.id].line}</small>`); play('boss'); break;
     case 'bossdown': reports.note('boss down'); track(); slow = 0.25; view.puff(h.x, 2, -h.z, 90, [...bits, 0xffd23f, 0xffffff], 12, 0.42); for (const r of [3, 5, 8]) view.ring(h.x, h.z, r); view.shake = 0.9; play('blast'); play('weapon'); break;
     case 'win': mode = 'ending'; ending = 1.1; say('Made it!'); play('win'); for (let i = 0; i < 5; i++) view.puff((i - 2) * 2, 3, -1, 22, [0xffd23f, 0x3fb6a8, 0xe8553f, 0xffffff], 6, 0.24); break;
@@ -209,7 +249,7 @@ function frame(now: number) {
     left += dt * slow;
     while (left >= STEP) { left -= STEP; if (sim.state === 'run') sim.step(); }
     if (stage < 0) view.setPlace(placeAt(sim.dist));
-    show(); hud(); powers(); teach();
+    show(); hud(); powers(); stampButton(); teach();
   } else if (mode === 'ending') { ending -= dt; if (ending <= 0) { mode = 'title'; finish(); } }
   // Struggling for two seconds in a row? Draw fewer dots. This wipes the picture, so it has to come before drawing, not after:
   // done after, the frame reached the screen blank, which looked like a flicker.
@@ -231,7 +271,7 @@ for (const kind of ['pointerup', 'pointercancel'] as const) addEventListener(kin
 document.documentElement.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') steer.loseMouse(); });
 function learnt() { const hand = app.querySelector('.swipe'); if (hand) { hand.remove(); say('That\'s it!', false, true); } }
 const side = (k: string) => (k === 'ArrowLeft' || k === 'a' || k === 'A' ? 'l' : k === 'ArrowRight' || k === 'd' || k === 'D' ? 'r' : '');
-addEventListener('keydown', e => { const s = side(e.key); if (s && mode === 'play') { keys.add(s); learnt(); e.preventDefault(); } if ((e.key === 'Escape' || e.key === 'p') && mode === 'play') { e.preventDefault(); pause(); } });
+addEventListener('keydown', e => { const s = side(e.key); if (s && mode === 'play') { keys.add(s); learnt(); e.preventDefault(); } if ((e.key === ' ' || e.key === 'e') && mode === 'play' && !e.repeat) { e.preventDefault(); sim.stamp(); } if ((e.key === 'Escape' || e.key === 'p') && mode === 'play') { e.preventDefault(); pause(); } });
 addEventListener('keyup', e => keys.delete(side(e.key)));
 addEventListener('blur', () => { keys.clear(); steer.loseMouse(); });
 for (const kind of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(kind, e => e.preventDefault());
@@ -246,6 +286,8 @@ let deep = false;
 function step() { if (!deep) { deep = true; history.pushState({ deep }, ''); } }
 addEventListener('popstate', () => { deep = false; if (mode === 'play') pause(); else if (after) after(); });
 
+// Pressed, not clicked: a phone makes no click for a second finger while the first one steers.
+app.addEventListener('pointerdown', e => { if ((e.target as Element).closest('.stamp') && mode === 'play') { e.stopPropagation(); wake(); sim.stamp(); } });
 document.addEventListener('click', e => {
   const b = (e.target as Element).closest<HTMLElement>('[data-do], [data-stage], [data-buy]');
   if (!b) return;
@@ -253,8 +295,8 @@ document.addEventListener('click', e => {
   if (!b.dataset.stage) reports.note(b.dataset.do ?? `buy ${b.dataset.buy}`);
   if (b.dataset.stage) return start(Number(b.dataset.stage));
   if (b.dataset.buy) {
-    const id = b.dataset.buy as UpgradeId, cost = upgradeCost(save.up[id]);
-    if (cost <= save.coins) { save.coins -= cost; save.up[id]++; keep(); play('buy'); shop(after ?? title); }
+    const id = b.dataset.buy as UpgradeId & PerkId, perk = id in PERKS, cost = perk ? perkCost(id, save.perks[id]) : upgradeCost(save.up[id]);
+    if (cost <= save.coins && (!perk || isOpen(id))) { save.coins -= cost; if (perk) save.perks[id]++; else save.up[id]++; keep(); play('buy'); shop(after ?? title); }
     return;
   }
   switch (b.dataset.do) {
@@ -263,7 +305,8 @@ document.addEventListener('click', e => {
     case 'endless': return start(-1);
     case 'progress': return progress();
     case 'stages': return stages();
-    case 'shop': return shop(sheet.open ? backToResults : title);
+    case 'shop': tab = canUpgrade() ? 0 : canPerk() || (sheet.open && stage < 0) ? 1 : 0; return shop(sheet.open ? backToResults : title);
+    case 'tab-all': case 'tab-far': tab = b.dataset.do === 'tab-far' ? 1 : 0; sheet.scrollTop = 0; return shop(after ?? title);
     case 'back': return after?.();
     case 'pause': return pause();
     case 'resume': return resume();
@@ -278,15 +321,16 @@ const updates = startUpdates(import.meta.env.VITE_BUILD, () => (mode === 'paused
 const reports = startReports({ game: 'as-advertised', version: import.meta.env.VITE_BUILD, read: () => JSON.stringify(save), apply: text => { Object.assign(save, read(text)); keep(); title(); } });
 // Optional sign-in.
 const saves = startSaves({
-  game: 'as-advertised', merge: advertised(upgradeCost), own: ['sound'],
+  game: 'as-advertised', merge: advertised(upgradeCost, perkCost), own: ['sound'],
   started: s => s.coins > 0 || s.best > 0 || s.won?.length > 0,
   read: () => JSON.stringify(save),
   busy: () => mode !== 'title' || (sheet.open && !sheet.querySelector('#saves')),
   apply: text => { const here = sheet.open; Object.assign(save, read(text)); keep(); title(); if (here) progress(); },
 });
-saved.keep = saves.changed;
+const feats = startFeats(FEATS, () => save, keep);
+saved.keep = () => { saves.changed(); feats.check(); };
 
-title();
+title(); feats.check();
 requestAnimationFrame(frame);
 if (import.meta.env.DEV) void import('./qa.ts').then(m => m.expose({
   steer, view, save, start, title, shop, stages, pause, finish, get sim() { return sim; }, get mode() { return mode; }, set mode(m: string) { mode = m as Mode; },

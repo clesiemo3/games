@@ -30,7 +30,7 @@ function puff(at: number, len: number, vol: number, f: number, to = f) {
 }
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 let last = 0, run = 0, lastLand = 0;
-export type Sound = 'eat' | 'target' | 'bomb' | 'saved' | 'grow' | 'blocked' | 'gate' | 'clock' | 'magnet' | 'land' | 'win' | 'lose' | 'tap' | 'tick' | 'star';
+export type Sound = 'eat' | 'target' | 'bomb' | 'saved' | 'grow' | 'blocked' | 'gate' | 'clock' | 'magnet' | 'land' | 'win' | 'lose' | 'tap' | 'tick' | 'star' | 'ready' | 'found';
 export function play(what: Sound, size = 1) {
   if (!ready()) return;
   const now = ctx!.currentTime;
@@ -52,6 +52,8 @@ export function play(what: Sound, size = 1) {
   if (what === 'gate') { puff(0, 0.35, 0.16, 400, 120); note(196, 0.05, 0.4, 0.09, 1.5); }
   if (what === 'clock') { for (let i = 0; i < 6; i++) note(i % 2 ? 1175 : 988, i * 0.055, 0.06, 0.05); }
   if (what === 'magnet') note(180, 0, 0.5, 0.07, 3.2, 'sawtooth');
+  if (what === 'ready') note(520 + size * 130, 0.03, 0.1, 0.06, 1.05);
+  if (what === 'found') [523, 659, 880].forEach((f, i) => note(f, 0.05 + i * 0.06, 0.18, 0.07));
   if (what === 'tick') note(900, 0, 0.04, 0.05, 0.8, 'sine');
   if (what === 'tap') note(520, 0, 0.06, 0.05, 1.3, 'sine');
   if (what === 'star') note(784 * 2 ** (size * 4 / 12), 0, 0.35, 0.09, 1.01);

@@ -58,8 +58,9 @@ export const garden: Theme = {
   ],
   words: {
     zip: 'Moonbeam', puff: 'Spore Cloud', wild: 'Full Moon', cover: 'mist', block: 'tree stumps', lock: 'spider webs', item: 'lantern', items: 'lanterns',
+    crates: 'seed boxes', bells: 'wind chimes', guests: 'fireflies', spots: 'stepping stones', belt: 'the little stream', fill: 'Fill the seed boxes', ring: 'Ring the wind chimes', catch: 'Guide the fireflies home', serve: 'Light the stepping stones',
     uncover: 'Clear the mist', unblock: 'Break up the tree stumps', bring: 'Lower the lanterns to the grass',
-    chapters: ['Dusk', 'Misty Lawn', 'Old Stumps', 'Web Corner', 'Midnight'],
+    chapters: ['Dusk', 'Misty Lawn', 'Old Stumps', 'Web Corner', 'Midnight', 'Seed Shed', 'Potting Bench', 'Moon Stream', 'Reed Beds', 'Firefly Field', 'Deep Meadow', 'Chime Arbour', 'Star Path', 'The Night Bloom'],
     cheers: ['Lovely!', 'Glowing!', 'Moonstruck!', 'Bewitching!', 'Starlit!'], mix: 'A breeze blows through', win: 'The garden glows!', lose: 'The clouds rolled in',
   },
   zip(c) { // a beam of moonlight
@@ -102,6 +103,24 @@ export const garden: Theme = {
     c.globalAlpha = level > 1 ? 0.45 : 0.75;
     for (const y of [-34, -12, 12, 35]) stroke(c, `M-40 ${y} q14 -10 27 0 t27 0 t26 0`, level > 1 ? '#b9e2f0' : '#eafaff', 5);
     c.globalAlpha = 1;
+  },
+  crate(c) { // a wooden seed box
+    shape(c, box(-45, -42, 90, 86, 9), down(c, -42, 44, '#c99562', '#8a5c38'), '#2e1a10', 6);
+    stroke(c, 'M-40 -30 H40 M-40 34 H40', '#f0cb94', 5);
+    for (const x of [-36, 36]) for (const y of [-30, 34]) dot(c, x, y, 3.2, '#3b2314');
+  },
+  bell(c) { // a wind chime bell
+    stroke(c, 'M0 -44 V-32', '#d8c6a0', 6);
+    shape(c, 'M0 -34 C24 -34 26 -10 28 6 C30 18 40 20 40 30 H-40 C-40 20 -30 18 -28 6 C-26 -10 -24 -34 0 -34Z', down(c, -34, 30, '#d7f4ff', '#79c6e0', '#3f7fae'), '#132f52', 6);
+    dot(c, 0, 37, 8, '#ffd97a', '#8a5a1c', 4); shine(c, -13, -10, 5, 13, 0.15, 0.6);
+  },
+  guest(c) { // a firefly
+    dot(c, 0, 4, 46, glow(c, 0, 4, 46, 'rgba(250,255,150,.95)', 'rgba(250,255,150,0)'));
+    mirrored(c, () => dot(c, -23, -14, 22, '#e8f6ff', '#2a2a66', 5, 13, 0.55));
+    dot(c, 0, 14, 19, '#f7ff6e', '#35301a', 6, 23);
+    dot(c, 0, -14, 17, '#3b3350', '#14102a', 5);
+    mirrored(c, () => { dot(c, -7, -17, 4.5, '#fff'); dot(c, -6, -17, 2.2, '#14102a'); stroke(c, 'M-7 -30 Q-12 -42 -20 -42', '#14102a', 5); });
+    stroke(c, 'M-12 14 H12 M-9 25 H9', '#a09a20', 3.5);
   },
   background(c, w, h) {
     c.fillStyle = down(c, 0, h, '#14143a', '#2a2a66', '#3f3d86', '#2b4a78'); c.fillRect(0, 0, w, h);

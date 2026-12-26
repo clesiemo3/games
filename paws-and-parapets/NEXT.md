@@ -1,16 +1,15 @@
 # Paws & Parapets: where it stands and what is next
-Written December 24, 2026. Published December 24, 2026.
+Written December 25, 2026. Published December 24, 2026; the holiday update below is not published yet.
 
-Tower defense with cat heroes. 12 maps in 3 regions, endless mode, 10 heroes, 9 enemies, 3 dog bosses.
-## Feedback so far
-- Difficulty levels to grind: Kitten, House Cat, Alley Cat, Tiny Tiger, picked per map. 144 stars, nine cosmetic looks.
+Tower defense with cat heroes. 27 maps in 6 regions, endless mode, 12 heroes, 21 enemies including 3 dogs and 3 other bosses, four levels, 324 stars, 18 looks, 22 achievements.
+## Holiday update
+- New: The Snowy Village (13 to 17), The Windy Seaside (18 to 22), The Land of Nod (23 to 27), Mochi the Paladin, Pickle the Artificer, nine enemies, one new idea on every map.
+- Fighter is stronger, yet the automatic teams still lose about half a life less per game without Toby, so he may need more. On Tiny Tiger, stopping the zoomies leaves an enemy puffed out, so blocking and slowing now pay.
 ## Left to do
-- Play the new levels. Every map and level was won by at least one simulated plan, but Tiny Tiger map 7 by only one of five.
-- Tiny Tiger was meant to reward holding enemies back, yet attack-heavy teams still do best.
-- Fighter is the weakest hero, about 10% below average. Crowded boss waves overlap.
+- Play the new maps by hand. Simulated plans won each of them on every level, but plans are not people: watch 18, 21 and 27 on Tiny Tiger, where only two of five win.
+- Crowded boss waves overlap. Listen to the new sounds.
 ## Ideas
-- Rebalance Tiny Tiger around blockers and slowing.
-- A hero-of-the-week challenge map without any timer or streak, more looks, a fourth region.
+- A hero-of-the-week challenge map without any timer or streak, more specialties.
 
 ## Stress tests, December 24, 2026
 35 damaged saves opened; 7,700 rough actions, no errors; endless waves up to 160 stayed quick (84 enemies at once). Storage failing, hiding mid-move, Back, and lost graphics (3D games) were part of it. Sounds, real phones and Chrome were not.

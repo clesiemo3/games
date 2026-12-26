@@ -1,7 +1,7 @@
 // Screens, touch, turns and windows.
-import { ENDLESS, LEVELS, MILESTONE, daily, levelSeed, starsFor, type Tip } from './levels.ts';
+import { CHAPTERS, ENDLESS, LEVELS, MILESTONE, daily, levelSeed, starsFor, type Tip } from './levels.ts';
 import { careful } from './players.ts';
-import { encore, legal, lost, newGame, poke, stir, swap, won, type Goal, type State, type Step, type Tally } from './rules.ts';
+import { encore, legal, lost, newGame, poke, solid, stir, swap, won, type Goal, type State, type Step, type Tally } from './rules.ts';
 import { MOST, after, keep, reached, repair, save, today, type Mode, type Run } from './store.ts';
 import { hush, play as sound, setVoice, wake } from './sound.ts';
 import { picture } from './art.ts';
@@ -11,6 +11,8 @@ import { startReports } from '../../shared/reports.ts';
 import { startUpdates } from '../../shared/updates.ts';
 import { startSaves } from '../../shared/saves.ts';
 import { thrice } from '../../shared/merges.ts';
+import { startFeats } from '../../shared/feats.ts';
+import { FEATS } from './feats.ts';
 
 const $ = <T extends HTMLElement>(q: string, from: ParentNode = document) => from.querySelector(q) as T;
 const map = $('#map'), screen = $('#play'), sheet = $<HTMLDialogElement>('#sheet');
@@ -26,6 +28,8 @@ const stars = (n: number) => `<span class="stars" role="img" aria-label="${n} of
 const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 const num = (n: number) => n.toLocaleString('en-US');
 
+const feats = startFeats(FEATS, () => save, keep);
+
 // ---- theme ----
 function dress() {
   for (const [k, v] of Object.entries(theme.css)) document.documentElement.style.setProperty('--' + k, v);
@@ -36,22 +40,38 @@ function wear(next: Theme) { theme = next; save.theme = next.id; keep(); dress()
 
 // ---- map ----
 const GAP = 92;
+const chapterOf = (i: number) => CHAPTERS.filter(n => n <= i).length - 1;
 function drawMap() {
   const open = reached(), w = Math.min(innerWidth, 620), day = save.days[today()], total = save.stars.reduce((a, b) => a + b, 0);
-  const at = (i: number) => ({ x: w / 2 + Math.sin(i * 1.05) * Math.min(w * 0.31, 170), y: 86 + i * GAP + Math.floor(i / 6) * 52 });
+  const at = (i: number) => ({ x: w / 2 + Math.sin(i * 1.05) * Math.min(w * 0.31, 170), y: 86 + i * GAP + chapterOf(i) * 52 });
   const pts = LEVELS.map((_, i) => at(i)); let d = `M${pts[0].x} ${pts[0].y}`;
   for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], m = (a.y + b.y) / 2; d += ` C${a.x} ${m} ${b.x} ${m} ${b.x} ${b.y}`; }
-  map.innerHTML = `<a class="all" href="https://clesiemo3.com/games/"><span aria-hidden="true">‹</span> All games</a><header class="top"><h1 class="logo">Thrice Nice</h1>
+  map.innerHTML = `<div class="links"><a class="all" href="https://clesiemo3.com/games/"><span aria-hidden="true">‹</span> All games</a><button class="all" data-do="progress">Levels and awards</button></div><header class="top"><h1 class="logo">Thrice Nice</h1>
     <button class="round" data-do="worlds" aria-label="Change the look">${icon(ICONS.paint)}</button><button class="round" data-do="mute" aria-label="Sound">${icon(save.sound ? ICONS.on : ICONS.off)}</button><button class="round" data-do="help" aria-label="How to play">${icon(ICONS.menu)}</button></header>
     <div class="modes"><button class="mode card" data-do="endless"><span class="art"></span><span><b>Endless</b><small>${save.endless ? 'Best ' + num(save.endless) : 'No limit, no losing'}</small></span></button>
     <button class="mode card" data-do="daily"><span class="art"></span><span><b>Daily</b><small>${day ? 'Best ' + num(day) : 'Same for everyone'}</small></span></button></div>
-    <div class="path"><div class="inner" style="height:${pts[29].y + 90}px"><svg class="trail"><path d="${d}" fill="none" stroke="var(--paper)" stroke-width="16" stroke-linecap="round" opacity=".85"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 15"/></svg>
-    ${theme.words.chapters.map((c, i) => `<div class="chapter" style="top:${pts[i * 6].y - 82}px"><span>${c}</span></div>`).join('')}
+    <div class="path"><div class="inner" style="height:${pts[pts.length - 1].y + 90}px"><svg class="trail"><path d="${d}" fill="none" stroke="var(--paper)" stroke-width="16" stroke-linecap="round" opacity=".85"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 15"/></svg>
+    ${theme.words.chapters.map((c, i) => `<div class="chapter" style="top:${pts[CHAPTERS[i]].y - 82}px"><span>${c}</span></div>`).join('')}
     ${LEVELS.map((_, i) => `<button class="node ${i > open ? 'shut' : i === open && !save.stars[i] ? 'next' : ''}" ${i > open ? 'aria-disabled="true"' : ''} data-level="${i}" style="left:${pts[i].x}px;top:${pts[i].y}px" aria-label="Level ${i + 1}${i > open ? ', not open yet' : `, ${save.stars[i]} stars`}">${i + 1}${save.stars[i] ? stars(save.stars[i]) : ''}</button>`).join('')}
-    <div class="chapter" style="top:${pts[29].y + 48}px"><span>${total} of 90 stars</span></div></div></div>`;
+    <div class="chapter" style="top:${pts[pts.length - 1].y + 48}px"><span>${total} of ${LEVELS.length * 3} stars</span></div></div></div>`;
   $('[data-do=endless] .art', map).append(picture(theme, 'wild', 42)); $('[data-do=daily] .art', map).append(picture(theme, 'p1', 42));
   const node = $(`[data-level="${open}"]`, map), guest = document.createElement('span'); guest.className = 'guest'; guest.append(picture(theme, `p${open % 6}`, 40)); node.append(guest);
   $('.path', map).scrollTop = Math.max(0, pts[open].y - innerHeight * 0.3);
+}
+/** A hundred levels are a long path: jump to a chapter, and see what has been earned. */
+function progressWindow() {
+  const open = reached(), got = save.stars.reduce((a, b) => a + b, 0);
+  openSheet(`<h2>Your progress</h2><p>${save.stars.filter(Boolean).length} of ${LEVELS.length} levels, ${got} of ${LEVELS.length * 3} stars</p><div class="chapters"></div><div id="feats"></div>`, [['Done', () => {}, true]]);
+  const box = $('.chapters', sheet);
+  CHAPTERS.forEach((first, c) => {
+    const end = CHAPTERS[c + 1] ?? LEVELS.length, b = document.createElement('button'), shut = first > open;
+    b.className = 'jump' + (chapterOf(open) === c ? ' on' : '');
+    b.innerHTML = `<b></b><small>Levels ${first + 1} to ${end}${shut ? '' : `, ${save.stars.slice(first, end).reduce((a, n) => a + n, 0)} of ${(end - first) * 3} stars`}</small>`;
+    $('b', b).textContent = theme.words.chapters[c];
+    b.onclick = () => { sound('tap'); sheet.close(); onShut = null; const path = $('.path', map); path.scrollTop = $(`[data-level="${first}"]`, map).offsetTop - 120; };
+    box.append(b);
+  });
+  feats.panel($('#feats', sheet));
 }
 function showMap() { turn++; run = null; busy = false; poking = false; view.hide(); screen.hidden = true; map.hidden = false; drawMap(); saves.changed(); }
 
@@ -81,10 +101,11 @@ function begin() {
 }
 function fit() { if (!run) return; view.place($('.field', screen).getBoundingClientRect()); }
 
-const goalKey = (g: { t: Goal['t']; k?: number; s?: string }) => g.t === 'pick' ? `p${g.k}` : g.t === 'cover' ? 'c1' : g.t === 'block' ? 'b1' : g.t === 'item' ? 'item' : g.t === 'make' ? (g.s === 'zip' ? 'p0row' : g.s === 'puff' ? 'p1puff' : 'wild') : g.t === 'combo' ? 'p2puff' : 'score';
+const goalKey = (g: { t: Goal['t']; k?: number; s?: string }) => g.t === 'order' ? 'o' : g.t === 'guest' ? 'guest' : g.t === 'ring' ? 'q3' : g.t === 'spot' ? 'u' : g.t === 'pick' ? `p${g.k}` : g.t === 'cover' ? 'c1' : g.t === 'block' ? 'b1' : g.t === 'item' ? 'item' : g.t === 'make' ? (g.s === 'zip' ? 'p0row' : g.s === 'puff' ? 'p1puff' : 'wild') : g.t === 'combo' ? 'p2puff' : 'score';
 function goalWord(g: { t: Goal['t']; k?: number; s?: string; n: number }) {
   const w = theme.words;
   return g.t === 'pick' ? `Collect ${g.n} ${theme.pieces[g.k!].many}` : g.t === 'cover' ? w.uncover : g.t === 'block' ? w.unblock : g.t === 'item' ? w.bring
+    : g.t === 'order' ? w.fill : g.t === 'guest' ? w.catch : g.t === 'spot' ? w.serve : g.t === 'ring' ? `${w.ring} ${g.n} times`
     : g.t === 'make' ? `Make ${g.n} \u00d7 ${g.s === 'zip' ? w.zip : g.s === 'puff' ? w.puff : w.wild}` : g.t === 'combo' ? `Swap two special pieces together${g.n > 1 ? `, ${g.n} times` : ''}` : `Score ${num(g.n)} points`;
 }
 function tipText(tip: Tip): [string, string] {
@@ -96,6 +117,9 @@ function tipText(tip: Tip): [string, string] {
     item: ['item', `Clear the pieces below each ${w.item} until it reaches the bottom.`], combo: ['p3puff', 'Two special pieces side by side? Swap them together!'],
     block: ['b1', `Match right beside the ${w.block} to break them.`], lock: ['lock', `Pieces held by ${w.lock} cannot move. Match them to set them free.`],
     cover2: ['c2', `Darker ${w.cover} needs two matches.`], block2: ['b2', `Tougher ${w.block} need two hits.`], shape: ['p4', 'Odd shapes from now on. Pieces still fall straight down.'], split: ['p5', 'Two halves, and nothing crosses between them.'],
+    order: ['o0', `New: ${w.crates}. Match the piece on the front right beside it, or blast it.`], belt: ['p1', `New: ${w.belt}. After every move, the row with arrows slides along.`],
+    guest: ['guest', `New: ${w.guests}. Clear the piece one sits on. They move after each move.`], ring: ['q3', `New: ${w.bells}. The third match beside one rings it, clearing a row and column.`],
+    spot: ['u', `New: ${w.spots}. Clear a piece of its colour on top of each one.`],
   } as Record<Tip, [string, string]>)[tip];
 }
 function setTip(key: string, text: string) { const box = $('.tip', screen); if (!box) return; box.innerHTML = '<p role="status"></p>'; const p = $('p', box); p.append(picture(theme, key, 34), text); }
@@ -158,13 +182,25 @@ function attempt(id: number, dx: number, dy: number) {
   if (!legal(s, a, b)) { busy = true; const now = turn; void view.refuse(id, dx, dy, s.lock[a] || s.lock[b] ? 0 : s.pieces[b]?.id ?? 0).then(() => { if (now === turn) { busy = false; view.sync(s); next(); } }); return; }
   reports.note(`swap ${a} ${b}`); void act(swap(s, a, b)!);
 }
+/** Which special challenges one move met. */
+function wondersIn(steps: Step[]) {
+  const all = steps.flatMap(q => q.t === 'clear' ? [q] : []), first = steps[0], marks = all.flatMap(q => q.marks), out: string[] = [];
+  if (all.some(q => q.chain >= 7)) out.push('cascade');
+  if (all.reduce((n, q) => n + q.gone.length, 0) >= 50) out.push('clean-sweep');
+  if (all.reduce((n, q) => n + q.made.length, 0) >= 2) out.push('two-specials');
+  if (first?.t === 'swap' && all[0]?.gone.some(g => g.i === first.a && g.p.s === 'wild') && all[0].gone.some(g => g.i === first.b && g.p.s === 'wild')) out.push('two-big');
+  if (marks.filter(m => m.t === 'guest').length >= 2) out.push('both-guests');
+  if (marks.filter(m => m.t === 'bell' && m.left === 1).length >= 2) out.push('two-bells');
+  if (marks.filter(m => m.t === 'spot').length >= 3) out.push('last-plate');
+  return out;
+}
 async function act(steps: Step[]) {
   const r = run!, s = r.state, now = turn; busy = true; view.hint = null; view.selected = 0;
   if (r.mode === 'endless') { save.endless = Math.max(save.endless, s.score); while (Math.floor(s.score / MILESTONE) > r.gifts) { r.gifts++; gift(r.gifts); } }
   if (r.mode === 'daily') save.days[r.date] = Math.max(save.days[r.date] ?? 0, s.score);
-  const ended = won(s) || lost(s); if (ended) reports.note(`${won(s) ? 'won' : 'lost'}, ${s.score} points`); if (ended && r.mode !== 'endless') settleResult(r); // saved now, so closing the page mid-show loses nothing
+  const ended = won(s) || lost(s), marvels = wondersIn(steps); if (ended) reports.note(`${won(s) ? 'won' : 'lost'}, ${s.score} points`); if (ended && r.mode !== 'endless') settleResult(r); // saved now, so closing the page mid-show loses nothing
   keep();
-  await view.play(steps); if (now !== turn) return;
+  await view.play(steps); for (const id of marvels) feats.earn(id); if (now !== turn) return;
   const wrong = view.sync(s); if (wrong.length) reports.note('screen and rules differ: ' + wrong.slice(0, 4).join('; ')); if (wrong.length && import.meta.env.DEV) console.error('screen and rules differ: ' + wrong.slice(0, 4).join('; '));
   view.speed = 1; busy = false; shown = { score: s.score, have: s.goals.map(g => g.have), moves: s.moves }; refresh();
   if (s.used === 3 && r.mode === 'level' && s.goals[0]) setTip(goalKey(s.goals[0]), s.goals.map(goalWord).join('. ') + '.');
@@ -181,6 +217,8 @@ function settleResult(r: Run) {
     const n = starsFor(LEVELS[r.level], s.moves - r.extra), before = save.stars[r.level]; result = { stars: n, first: !before, gift: '' };
     if (n === 3 && before < 3) { const k = r.level % 2 ? 'stir' : 'poke'; if (save.helpers[k] < MOST) { save.helpers[k]++; result.gift = k === 'poke' ? 'Pop one' : 'Stir'; } }
     save.stars[r.level] = Math.max(before, n); save.losses[r.level] = 0;
+    if (s.moves === 0) feats.earn('crumb');
+    if (n === 3 && r.level >= 10 && save.tries[r.level] === 1) feats.earn('first-go');
   } else save.losses[r.level]++;
 }
 async function finish() {
@@ -243,6 +281,8 @@ function worlds() {
 }
 function help() {
   const w = theme.words, rows: [string, string][] = [['p0row', `<b>${w.zip}</b>: line up four. Clears a line.`], ['p2puff', `<b>${w.puff}</b>: an L or T shape. Clears all around it.`], ['wild', `<b>${w.wild}</b>: five in a line. Swap it to take one whole kind.`], ['p3puff', '<b>Two together</b>: swap two special pieces for something bigger.'], ['c1', `<b>${cap(w.cover)}</b>: match on top. Darker needs two.`], ['b2', `<b>${cap(w.block)}</b>: match right beside them.`], ['lock', `<b>${cap(w.lock)}</b>: hold a piece still until it is matched.`], ['item', `<b>${cap(w.items)}</b>: clear what is below, down to the bottom.`]];
+  const newer: [number, string, string][] = [[30, 'o0', `<b>${cap(w.crates)}</b>: match the piece on the front beside them.`], [44, 'p1', `<b>${cap(w.belt)}</b>: the arrowed row slides after every move.`], [59, 'guest', `<b>${cap(w.guests)}</b>: clear the piece they sit on.`], [74, 'q3', `<b>${cap(w.bells)}</b>: the third match beside one rings it.`], [89, 'u', `<b>${cap(w.spots)}</b>: clear their colour on top.`]];
+  for (const [level, key, text] of newer) if (reached() >= level) rows.push([key, text]);
   openSheet(`<h2>How it works</h2><p>Swipe a piece, or tap it and then its neighbour. Three alike clear.</p><div class="list"></div>`, [['Got it', () => {}, true]]);
   const box = $('.list', sheet);
   for (const [k, t] of rows) { const d = document.createElement('div'); d.append(picture(theme, k, 38)); d.insertAdjacentHTML('beforeend', `<span>${t}</span>`); box.append(d); }
@@ -263,7 +303,7 @@ document.addEventListener('click', e => {
   if (b.dataset.level) { const i = +b.dataset.level; if (i > reached()) { sound('no'); return; } sound('tap'); enter('level', i); return; }
   const what = b.dataset.do; reports.note(what!); if (what !== 'mute') sound('tap');
   if (what === 'worlds') worlds(); else if (what === 'mute') mute(); else if (what === 'help') help(); else if (what === 'endless' || what === 'daily') enter(what);
-  else if (what === 'leave') leave(); else if (what === 'pause') { if (!over) pause(); }
+  else if (what === 'progress') progressWindow(); else if (what === 'leave') leave(); else if (what === 'pause') { if (!over) pause(); }
   else if (what === 'poke' && !over) { if (!save.helpers.poke) { setTip('score', 'Earn helpers with three stars, or in Endless.'); return; } poking = !poking; view.armed = poking; view.selected = 0; if (poking) setTip('wild', 'Tap any square to pop it.'); refresh(); }
   else if (what === 'stir' && !over && !busy) { if (!save.helpers.stir) { setTip('score', 'Earn helpers with three stars, or in Endless.'); return; } save.helpers.stir--; poking = view.armed = false; void act(stir(run!.state)); refresh(); }
 });
@@ -278,7 +318,7 @@ screen.addEventListener('pointerdown', e => {
   view.hint = null; quiet = 0;
   const cell = view.cellAt(e.clientX, e.clientY);
   if (poking) { if (busy || cell < 0) return; const steps = poke(run.state, cell); if (!steps) { sound('no'); return; } poking = view.armed = false; save.helpers.poke--; reports.note(`pop ${cell}`); void act(steps); refresh(); return; }
-  if (run.state.block[cell]) { view.selected = 0; return; } // not the piece next to it
+  if (cell >= 0 && solid(run.state, cell)) { view.selected = 0; return; } // not the piece next to it
   const id = cell < 0 ? 0 : view.pieceAt(e.clientX, e.clientY); if (!id) { view.selected = 0; return; }
   grab = { finger: e.pointerId, id, x: e.clientX, y: e.clientY, cell };
 });
@@ -313,7 +353,7 @@ const saves = startSaves({
   busy: () => !!run,
   apply: text => { Object.assign(save, repair(text)); keep(); drawMap(); },
 });
-after.keep = saves.changed;
+after.keep = () => { saves.changed(); feats.check(); };
 
-dress(); view.size(); showMap();
+dress(); view.size(); showMap(); feats.check();
 if (import.meta.env.DEV) void import('./qa.ts').then(m => m.install({ view, enter, wear, get run() { return run; }, get busy() { return busy; }, act, attempt, worlds, help, showMap, finish: () => { settleResult(run!); void finish(); } }));

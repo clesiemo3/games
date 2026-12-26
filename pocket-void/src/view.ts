@@ -1,7 +1,8 @@
 // Draws a run with three.js. It only reads the run, never changes it.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import type { Happening, Run } from './game.ts';
+import { MAGNET_TIME, type Happening, type Run } from './game.ts';
+import { Gauge } from './gauge.ts';
 import { buildHole, type HoleParts } from './holelook.ts';
 import { KINDS } from './kinds.ts';
 import { Build, model } from './models.ts';
@@ -11,7 +12,7 @@ import { THEMES } from './themes.ts';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const TILT = 1.02, MAX_BITS = 150;
-type Kinded = { mesh: THREE.InstancedMesh; bodies: Body[]; settled: Uint8Array };
+type Kinded = { mesh: THREE.InstancedMesh; bodies: Body[]; settled: Uint8Array; all: Body[]; colors: Float32Array };
 type Bit = { x: number; y: number; z: number; vx: number; vy: number; vz: number; size: number; life: number; all: number; heavy: number };
 
 export class View {
@@ -28,6 +29,8 @@ export class View {
   private gates: { all: THREE.Group; down: number }[] = []; private flows: { tex: THREE.Texture; speed: number }[] = [];
   private pointer!: THREE.Mesh;
   private camX = 0; private camZ = 0; private wide = 8.5; private shake = 0; private pulse = 0; private t = 0; private crumb = 0;
+  private bites = new Gauge(15); private pulling = new Gauge(20); private shield = new Gauge(8); private inward = false; private peak = MAGNET_TIME;
+  private look2 = 0; private rustle = 0;
   private rattles = new Map<Body, number>(); private slow = 0; private frames = 0; private spent = 0;
   private shared = new Map<string, THREE.BufferGeometry>();
   private itemMat: THREE.MeshLambertMaterial;
@@ -65,7 +68,7 @@ export class View {
     const arrow = new THREE.Shape([[0, 0.32], [0.3, -0.12], [0, 0.02], [-0.3, -0.12]].map(([a, b]) => new THREE.Vector2(a, b)));
     this.pointer = new THREE.Mesh(new THREE.ShapeGeometry(arrow).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthTest: false }));
     this.pointer.renderOrder = 6;
-    this.scene.add(this.bitMesh, this.wave, this.pointer);
+    this.scene.add(this.bitMesh, this.wave, this.pointer, this.bites.mesh, this.pulling.mesh, this.shield.mesh);
     this.resize();
   }
 
@@ -86,11 +89,13 @@ export class View {
     const t = this.keep(new THREE.CanvasTexture(canvas));
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
   }
-  /** The two ground pictures of each place, made once. */
+  /** The two ground pictures of a place. Those of the last two places are kept: all eight would be 46 MB. */
   private grounds = new Map<string, THREE.CanvasTexture>();
   private ground(key: string, make: () => HTMLCanvasElement, rx: number, ry: number) {
     let t = this.grounds.get(key);
     if (!t) { t = new THREE.CanvasTexture(make()); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; this.grounds.set(key, t); }
+    this.grounds.delete(key); this.grounds.set(key, t); // newest last
+    for (const [k, old] of this.grounds) { if (this.grounds.size <= 4) break; this.grounds.delete(k); old.dispose(); const e = old.image as HTMLCanvasElement; e.width = e.height = 0; }
     t.repeat.set(rx, ry); return t;
   }
   /** Shapes are kept from stage to stage too. All of them together are only a few megabytes. */
@@ -100,7 +105,8 @@ export class View {
 
   resize() {
     const w = innerWidth, h = innerHeight;
-    this.gl.setPixelRatio(Math.min(devicePixelRatio, this.quality)); this.gl.setSize(w, h, false);
+    // A large laptop window at the full 2x took 500 MB, so there the dots are capped.
+    this.gl.setPixelRatio(Math.min(devicePixelRatio, this.quality, Math.max(1, Math.sqrt(3.2e6 / (w * h))))); this.gl.setSize(w, h, false);
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
   }
 
@@ -112,6 +118,7 @@ export class View {
     this.sun.color.set(th.sun); this.sun.intensity = th.sunPower; this.fill.color.set(th.fill); this.fill.groundColor.set(th.floor); this.fill.intensity = th.fillPower;
     const outer = this.ground(s.theme + ' outer', th.outer, (s.w + 60) / th.outerSize, (s.d + 60) / th.outerSize), inner = this.ground(s.theme + ' inner', th.inner, s.w / th.innerSize, s.d / th.innerSize);
     const flat = (w: number, d: number, y: number, mat: THREE.Material, x = 0, z = 0) => { const m = new THREE.Mesh(this.keep(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2)), mat); m.position.set(x, y, z); m.receiveShadow = true; g.add(m); return m; };
+    for (const [k, t] of [['outer', outer], ['inner', inner]] as const) { const m = this.mats.get(`${s.theme} ${k}`) as THREE.MeshLambertMaterial | undefined; if (m) m.map = t; }
     flat(s.w + 60, s.d + 60, -0.004, this.mat(s.theme + ' outer', () => this.holed(new THREE.MeshLambertMaterial({ map: outer }))));
     flat(s.w + 0.5, s.d + 0.5, 0.004, this.mat(s.theme + ' edge', () => this.holed(new THREE.MeshLambertMaterial({ color: th.edge, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }))));
     flat(s.w, s.d, 0.008, this.mat(s.theme + ' inner', () => this.holed(new THREE.MeshLambertMaterial({ map: inner, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }))));
@@ -125,6 +132,15 @@ export class View {
       flat(w, d, 0.014, water, (c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2);
       this.flows.push({ tex: t, speed: (along ? c.fz : -c.fx) / 1.7 });
     }
+    // Painted ground: ponds, beds, rugs, ice. They tell you what kind of corner you are in.
+    const patch = (key: string, color: string, power: number, x: number, z: number, w: number, d: number, round: boolean, k: number) => {
+      const pts: THREE.Vector2[] = [], a = w / 2 - k, b = d / 2 - k; if (round) for (let i = 0; i < 44; i++) { const t = i / 44 * Math.PI * 2, o = 1 + Math.sin(t * 3 + x) * 0.03 + Math.sin(t * 5 + z) * 0.02; pts.push(new THREE.Vector2(Math.cos(t) * a * o, Math.sin(t) * b * o)); }
+      const geo = this.keep((round ? new THREE.ShapeGeometry(new THREE.Shape(pts)) : new THREE.PlaneGeometry(a * 2, b * 2)).rotateX(-Math.PI / 2));
+      const m = new THREE.Mesh(geo, this.mat(`patch ${key} ${power}`, () => this.holed(new THREE.MeshLambertMaterial({ color, polygonOffset: true, polygonOffsetFactor: -power, polygonOffsetUnits: -power * 2 }))));
+      m.position.set(x, 0.008 + power * 0.001, z); m.receiveShadow = true; m.renderOrder = power - 2; g.add(m);
+    };
+    const FLOORS: Record<string, [rim: string, inner: string]> = { water: ['#d9e8c4', '#6cc3dc'], soil: ['#8a6240', '#a3774e'], sand: ['#d9c08c', '#ecd9a8'], stone: ['#a9a6b0', '#c4c1c8'], rug: ['#ffe3a1', '#b85c6e'], snow: ['#dbe9f7', '#eaf3fc'], grass: ['#86ba62', '#8fc36b'], ice: ['#f4fbff', '#a9dcf2'] };
+    for (const f of [...s.floors ?? [], ...(s.ice ?? []).map(p => ({ look: 'ice', x: p.x, z: p.z, w: p.r * 2, d: p.r * 2, round: true }))]) { const [rim, inner] = FLOORS[f.look]; patch(f.look + ' rim', rim, 3, f.x, f.z, f.w, f.d, f.round, 0); patch(f.look, inner, 4, f.x, f.z, f.w, f.d, f.round, 0.28); }
     for (const p of s.puddles) {
       const rnd = random(Math.round(p.x * 100) + 7), wob = [rnd() * 6, rnd() * 6], pts: THREE.Vector2[] = [];
       for (let i = 0; i < 48; i++) { const t = i / 48 * Math.PI * 2, r = p.r * (0.97 + Math.sin(t * 3 + wob[0]) * 0.05 + Math.sin(t * 5 + wob[1]) * 0.03); pts.push(new THREE.Vector2(Math.cos(t) * r, Math.sin(t) * r)); }
@@ -135,12 +151,20 @@ export class View {
     const lit = this.mat('lit', () => new THREE.MeshLambertMaterial({ vertexColors: true }));
     const solid = (b: Build) => { const m = new THREE.Mesh(this.keep(b.done()), lit); m.castShadow = m.receiveShadow = true; return m; };
     for (const r of s.walls) {
-      const x0 = Math.max(r.x0, -s.w / 2 - 0.2), x1 = Math.min(r.x1, s.w / 2 + 0.2), w = x1 - x0, d = r.z1 - r.z0, b = new Build();
+      const x0 = Math.max(r.x0, -s.w / 2 - 0.2), x1 = Math.min(r.x1, s.w / 2 + 0.2), w = x1 - x0, d = r.z1 - r.z0;
+      // Wall sizes repeat, so the shapes are kept: made afresh each time they piled up by a megabyte a stage.
+      const m = new THREE.Mesh(this.kept(`${s.theme} wall ${w.toFixed(2)} ${d.toFixed(2)}`, () => { const b = new Build();
       b.put(new RoundedBoxGeometry(w, 0.75, d, 2, 0.16), th.wall[0], [0, 0.375, 0]);
       const long = Math.max(w, d), n = Math.max(1, Math.round(long / 1.6));
-      if (s.theme === 'kitchen') { b.box(th.wall[1], w - 0.3, 0.02, 0.1, 0, 0.75, 0.25).box(th.wall[1], w - 0.3, 0.02, 0.1, 0, 0.75, -0.25); }
+      if (th.wallLook) for (let i = 0; i < n; i++) {
+        const o = (i + 0.5) / n * long - long / 2, x = w > d ? o : 0, z = w > d ? 0 : o, e = long / n;
+        if (th.wallLook === 'hedge') b.ball(th.wall[1], 0.5, x, 0.72, z, [w > d ? e * 1.05 : 0.95, 0.62, w > d ? 0.95 : e * 1.05], [0, 0, 0], 8).ball(['#ff9fb5', '#ffffff', '#ffd45e'][i % 3], 0.1, x + 0.25, 0.98, z + 0.2, [1, 0.7, 1], [0, 0, 0], 6);
+        else if (th.wallLook === 'snow') b.ball(th.wall[i % 2], 0.52, x, 0.7, z, [w > d ? e * 1.1 : 0.95, 0.5, w > d ? 0.95 : e * 1.1], [0, 0, 0], 8);
+        else b.box(['#4a7fc4', '#d98a4a', '#7d5a8c', '#5f8f8a'][i % 4], w > d ? e * 0.7 : w * 0.7, 0.3, w > d ? d * 0.7 : e * 0.7, x, 0.72, z, [0, 0, 0], 0.08);
+      }
+      else if (s.theme === 'kitchen') { b.box(th.wall[1], w - 0.3, 0.02, 0.1, 0, 0.75, 0.25).box(th.wall[1], w - 0.3, 0.02, 0.1, 0, 0.75, -0.25); }
       else for (let i = 0; i < n; i++) { const o = (i + 0.5) / n * long - long / 2; if (s.theme === 'market') b.box(th.wall[1], w > d ? 0.22 : w + 0.12, 1.05, w > d ? d + 0.12 : 0.22, w > d ? o : 0, 0, w > d ? 0 : o).ball('#f2b63c', 0.15, w > d ? o : 0, 1.12, w > d ? 0 : o, [1, 1, 1], [0, 0, 0], 8); else b.box(i % 2 ? '#b8b5b0' : '#9b9894', w > d ? long / n - 0.08 : w * 0.92, 0.12, w > d ? d * 0.92 : long / n - 0.08, w > d ? o : 0, 0.7, w > d ? 0 : o); }
-      const m = solid(b); m.position.set((x0 + x1) / 2, 0, (r.z0 + r.z1) / 2); g.add(m);
+      return b.done(); }), lit); m.castShadow = m.receiveShadow = true; m.position.set((x0 + x1) / 2, 0, (r.z0 + r.z1) / 2); g.add(m);
     }
     for (const q of s.gates) {
       const w = q.x1 - q.x0, d = q.z1 - q.z0, b = new Build(), n = Math.max(3, Math.round(w / 0.6)), all = new THREE.Group();
@@ -163,8 +187,9 @@ export class View {
     for (const [id, bodies] of by) {
       const mesh = this.keep(new THREE.InstancedMesh(this.geometry(id), this.itemMat, bodies.length));
       mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      const k: Kinded = { mesh, bodies, settled: new Uint8Array(bodies.length) };
+      const k: Kinded = { mesh, bodies, settled: new Uint8Array(bodies.length), all: bodies, colors: new Float32Array(0) };
       bodies.forEach((b, i) => { this.place.set(b, [k, i]); if (id === 'bomb') tint.set('#fff'); else tint.setHSL(rnd(), 0.5, 0.93 + rnd() * 0.05); mesh.setColorAt(i, tint); });
+      if (s.search) k.colors = (mesh.instanceColor!.array as Float32Array).slice();
       this.groups.push(k); g.add(mesh);
     }
     const bombs = by.get('bomb');
@@ -179,6 +204,8 @@ export class View {
     this.wear(holeId);
     this.camX = run.hole.x; this.camZ = run.hole.z; this.wide = this.width(); this.shake = 0; this.waveT = 1; this.rattles.clear();
     for (const b of this.bits) b.life = 0;
+    this.inward = false; this.look2 = 0; for (const o of [this.bites, this.pulling, this.shield]) o.hide();
+    if (s.search) this.cull(run.hole.x, run.hole.z);
     this.write(1, true);
   }
   wear(id: string) {
@@ -191,8 +218,21 @@ export class View {
     for (const x of this.stuff) x.dispose();
     this.stuff = []; this.groups = []; this.place.clear(); this.gates = []; this.flows = []; this.warn = null;
   }
-  private width() { return (8.4 + 3.5 * (this.run.hole.r - 0.7)) * this.zoom; }
+  private width() { return (8.4 + 3.5 * (this.run.hole.r - 0.7)) * this.zoom * (1 + (this.run.perk.wide ?? 0)); }
 
+  /** On a big map only the things in and just around the picture are handed to the graphics chip. */
+  private cull(x: number, z: number) {
+    const tall = this.camera.aspect < 0.8, seen = tall ? this.wide : this.wide * Math.max(1, this.camera.aspect * 1.2), sx = seen * 0.72 + 3, up = seen / this.camera.aspect * 0.85 + 4, down = seen / this.camera.aspect * 0.6 + 5;
+    for (const k of this.groups) {
+      const near = k.all.filter(b => !b.gone && Math.abs(b.x - x) < sx && b.z > z - up && b.z < z + down);
+      if (near.length === k.bodies.length && near.every((b, i) => b === k.bodies[i])) continue;
+      for (const b of k.bodies) this.place.delete(b);
+      k.bodies = near; k.settled.fill(0); k.mesh.count = near.length; k.mesh.visible = near.length > 0;
+      const c = k.mesh.instanceColor!.array as Float32Array;
+      near.forEach((b, i) => { this.place.set(b, [k, i]); const o = k.all.indexOf(b) * 3; c[i * 3] = k.colors[o]; c[i * 3 + 1] = k.colors[o + 1]; c[i * 3 + 2] = k.colors[o + 2]; });
+      k.mesh.instanceColor!.needsUpdate = true;
+    }
+  }
   /** Moves every drawn thing to where the rules say it is. */
   private write(alpha: number, all = false) {
     for (const k of this.groups) {
@@ -229,6 +269,9 @@ export class View {
     if (h.t === 'blocked') this.rattles.set(h.body, 1);
     if (h.t === 'gate') this.gates[h.index].down = 0.001;
     if (h.t === 'magnet') { this.waveT = 0; (this.wave.material as THREE.MeshBasicMaterial).color.set('#ff8a80'); }
+    if (h.t === 'surge') { this.waveT = 0; this.inward = true; (this.wave.material as THREE.MeshBasicMaterial).color.set('#ffd45e'); this.burst(20, ['#ffe07a', '#ff8a5c', '#fff6e2'].map(c => new THREE.Color(c)), 4, 0.08); this.peak = this.run.magnet; }
+    else if (h.t === 'bomb' || h.t === 'grow' || h.t === 'magnet') this.inward = false;
+    if (h.t === 'magnet') this.peak = MAGNET_TIME;
     if (h.t === 'done' && h.won) { const c = ['#ffd45e', '#ff8fab', '#7fd6e0', '#8cc152', '#fff6e2'].map(k => new THREE.Color(k)); for (let i = 0; i < 3; i++) this.burst(26, c, 5 + i * 2, 0.1, 0.55); }
     void hole;
   }
@@ -249,6 +292,9 @@ export class View {
     this.t += dtc;
     const x = run.ox + (h.x - run.ox) * alpha, z = run.oz + (h.z - run.oz) * alpha;
     for (const [b, v] of this.rattles) if (v - dtc * 2 <= 0) { this.rattles.delete(b); const p = this.place.get(b); if (p) p[0].settled[p[1]] = 0; } else this.rattles.set(b, v - dtc * 2);
+    if (run.stage.search && (this.look2 -= dtc) < 0) { this.look2 = 0.2; this.cull(x, z); }
+    // Whatever has something inside gives itself away with a little shake.
+    if ((this.rustle -= dtc) < 0) { this.rustle = 2.4; if (!run.over) for (const b of run.world.bodies) if (b.holds && !b.gone && run.wanted(b) && len(b.x - x, b.z - z) < 18) this.rattles.set(b, 1); }
     this.write(alpha);
     // The hole itself
     this.pulse = Math.max(0, this.pulse - dtc * 5);
@@ -262,7 +308,8 @@ export class View {
     const going = len(h.vx, h.vz);
     if (going > 1.5 && !quiet && (this.crumb -= dtc * going) < 0) { this.crumb = 0.55; const t = Math.atan2(-h.vz, -h.vx) + (Math.random() - 0.5) * 1.6, c = this.look.trail; this.bit(x + Math.cos(t) * r * 1.1, 0.06, z + Math.sin(t) * r * 1.1, 0, 0.7 + Math.random() * 0.5, 0, 0.035 + Math.random() * 0.035, 0.7, 0.12, c[Math.floor(Math.random() * c.length)]); }
     this.waveT = Math.min(1, this.waveT + dtc * 1.9); this.wave.visible = this.waveT < 1;
-    if (this.wave.visible) { this.wave.position.set(x, 0.06, z); this.wave.scale.setScalar(r * (1.1 + this.waveT * 1.7)); (this.wave.material as THREE.MeshBasicMaterial).opacity = (1 - this.waveT) * 0.8; }
+    if (this.wave.visible) { this.wave.position.set(x, 0.06, z); this.wave.scale.setScalar(r * (this.inward ? 3.6 - this.waveT * 2.5 : 1.1 + this.waveT * 1.7)); (this.wave.material as THREE.MeshBasicMaterial).opacity = (1 - this.waveT) * 0.8; }
+    this.rings(x, z, r);
     // Crumbs and sparks
     const a = this.bitMesh.instanceMatrix.array as Float32Array;
     this.bits.forEach((b, i) => {
@@ -293,14 +340,23 @@ export class View {
     this.gl.render(this.scene, this.camera);
     this.mind(dt);
   }
+  /** Counts worth seeing: bites towards the next pull (exactly `run.bites`), how long a magnet still works, and whether the first bomb is still harmless. */
+  private rings(x: number, z: number, r: number) {
+    const { run } = this, of = run.perk.surge ?? 0, n = run.bites, soon = of > 0 && n >= of - 3; let row = 0;
+    if (of && !run.over) { const blink = soon && !calm.matches && Math.sin(this.t * (9 + (n - of + 3) * 4)) > 0; this.bites.show(x, z, r, row++, n, soon ? (blink ? '#fff6e2' : '#ff6a3c') : '#ffd45e', soon ? '#ffb199' : undefined); } else this.bites.hide();
+    if (run.magnet > 0 && !run.over) this.pulling.show(x, z, r, row++, Math.ceil(run.magnet / this.peak * 20), '#ff5a4a'); else this.pulling.hide();
+    if (run.spare && this.warn && !run.over) this.shield.show(x, z, r, row++, 8, '#fff6e2'); else this.shield.hide();
+    this.out = row;
+  }
+  private out = 0;
   /** When nothing wanted is in sight, an arrow by the rim shows the way to the nearest. */
   private point(x: number, z: number, r: number, seen: number) {
-    const { run } = this; let best = 1e9, bx = 0, bz = 0;
-    if (!run.over) for (const b of run.world.bodies) if (!b.gone && !b.falling && (run.need[b.kind.id] ?? 0) > 0) { const d = len(b.x - x, b.z - z) + (b.kind.size > run.hole.size ? 60 : 0); if (d < best) { best = d; bx = b.x; bz = b.z; } }
+    const { run } = this, aid = run.stage.search ? run.aid : null; let best = 1e9, bx = 0, bz = 0;
+    if (aid) { best = 1; bx = aid.x; bz = aid.z; } else if (!run.over && !run.stage.search) for (const b of run.world.bodies) if (!b.gone && !b.falling && run.wanted(b)) { const d = len(b.x - x, b.z - z) + (b.kind.size > run.hole.size ? 60 : 0); if (d < best) { best = d; bx = b.x; bz = b.z; } }
     const far = len(bx - x, bz - z);
-    this.pointer.visible = best < 1e9 && (Math.abs(bx - x) > seen * 0.48 || Math.abs(bz - z) > (seen / this.camera.aspect) * 0.5) && far > r + 2;
+    this.pointer.visible = best < 1e9 && (aid ? far > r + 0.5 : (Math.abs(bx - x) > seen * 0.48 || Math.abs(bz - z) > (seen / this.camera.aspect) * 0.5) && far > r + 2);
     if (!this.pointer.visible) return;
-    const t = Math.atan2(bx - x, bz - z), d = r * 1.3 + 0.35 + (calm.matches ? 0 : Math.sin(this.t * 6) * 0.08);
+    const t = Math.atan2(bx - x, bz - z), d = r * 1.3 + 0.35 + this.out * 0.3 + (calm.matches ? 0 : Math.sin(this.t * 6) * 0.08);
     this.pointer.position.set(x + Math.sin(t) * d, 0.12, z + Math.cos(t) * d); this.pointer.rotation.y = t; this.pointer.scale.setScalar(0.8 + r * 0.5);
   }
   /** If the phone cannot keep up, draw fewer dots, then drop shadows. */

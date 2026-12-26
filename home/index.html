@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://clesiemo3.com/games/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Characters from all the games: cats in costume, sleeping cats, a serious Scottish terrier, a teddy bear, a toy robot, a rubber duck and a cross cucumber">
+<meta property="og:image:alt" content="Characters from all the games: cats in costume, sleeping cats, a serious Scottish terrier, a black lab with a basket, a goblin, a teddy bear, a toy robot, a rubber duck and a cross cucumber">
 <meta name="twitter:card" content="summary_large_image">
 <style>
   /* Same colours as the home page. */
@@ -45,6 +45,8 @@
   li img { display: block; width: 100%; height: auto; }
   .text { padding: 16px 20px 20px; }
   .text p { margin-top: 6px; }
+  .score { margin-top: 14px; }
+  .score a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
   .saves { margin-top: 36px; max-width: 62ch; color: var(--muted); font-size: .92rem; }
   .facts { color: var(--muted); font-size: .92rem; }
 </style>
@@ -54,46 +56,66 @@
   <a class="home" href="/">Jimmy Moore</a>
   <h1>Games</h1>
   <p class="intro">Small games I made for friends. They run in your browser, free and with no ads.</p>
+  <p class="score"><a href="/games/achievements/">Achievements<span id="score"></span></a></p>
   <ul>
     <!-- One <li> per public game. Private games never go here. -->
+    <li><a href="/games/good-fetch/">
+      <img src="good-fetch/preview.png" width="1200" height="630" alt="" loading="lazy">
+      <div class="text"><h2>Good Fetch</h2>
+        <p>The lights are out. A cat throws a ball of yarn, a dog fetches it, and the pictures light up again.</p>
+        <p class="facts">Aim and bounce. 60 pictures, an endless string of lights, a new picture every day. New in December 2026.</p></div>
+    </a></li>
+    <li><a href="/games/catnaps-and-catacombs/">
+      <img src="catnaps-and-catacombs/preview.png" width="1200" height="630" alt="" loading="lazy">
+      <div class="text"><h2>Catnaps &amp; Catacombs</h2>
+        <p>Brave cats put a whole dungeon to bed, floor by floor, and carry on while you nap.</p>
+        <p class="facts">Idle game with a story, an ending and endless depths after it. New in December 2026.</p></div>
+    </a></li>
     <li><a href="/games/catnap-quilt/">
       <img src="catnap-quilt/preview.png" width="1200" height="630" alt="" loading="lazy">
       <div class="text"><h2>Catnap Quilt</h2>
         <p>Find every sleepy cat its own patch of the quilt, and keep them away from the dogs.</p>
-        <p class="facts">Logic puzzle. A new quilt every day. New in December 2026.</p></div>
+        <p class="facts">Logic puzzle. A trail of 80 quilts, and a new one every day. Updated in December 2026.</p></div>
     </a></li>
     <li><a href="/games/paws-and-parapets/">
       <img src="paws-and-parapets/preview.png" width="1200" height="630" alt="" loading="lazy">
       <div class="text"><h2>Paws &amp; Parapets</h2>
         <p>Dress brave cats as wizards, knights and rogues, and guard a cardboard castle full of treats.</p>
-        <p class="facts">Tower defense. 12 maps, four difficulty levels, endless mode. New in December 2026.</p></div>
+        <p class="facts">Tower defense. 27 maps, four difficulty levels, endless mode. Updated in December 2026.</p></div>
     </a></li>
     <li><a href="/games/thimble-and-tome/">
       <img src="thimble-and-tome/preview.png" width="1200" height="630" alt="" loading="lazy">
       <div class="text"><h2>Thimble &amp; Tome</h2>
-        <p>Merge thread, buttons and books to mend an old library, and find out what its founders left behind.</p>
-        <p class="facts">Merge game with a story. No timers, no way to lose. New in December 2026.</p></div>
+        <p>Merge thread, books and wool to mend an old library, then find out who looks after the empty house across the water.</p>
+        <p class="facts">Merge game with a story in 11 chapters. No timers, no way to lose. Updated in December 2026.</p></div>
     </a></li>
     <li><a href="/games/thrice-nice/">
       <img src="thrice-nice/preview.png" width="1200" height="630" alt="" loading="lazy">
       <div class="text"><h2>Thrice Nice</h2>
-        <p>Match three in a bakery, a night garden or a tide pool. Switch between them whenever you like.</p>
-        <p class="facts">Match-three. 30 levels, endless mode, a new board every day. New in December 2026.</p></div>
+        <p>Match three in a bakery, a night garden, a tide pool or a winter window. Switch between them whenever you like.</p>
+        <p class="facts">Match-three. 100 levels, endless mode, a new board every day. Updated in December 2026.</p></div>
     </a></li>
     <li><a href="/games/pocket-void/">
       <img src="pocket-void/preview.png" width="1200" height="630" alt="" loading="lazy">
       <div class="text"><h2>Pocket Void</h2>
         <p>Steer a small hole with a big appetite. Tip things in, grow, and mind the bombs.</p>
-        <p class="facts">Action, against the clock or relaxed. 20 stages, plus a new one every day. New in December 2026.</p></div>
+        <p class="facts">Action, against the clock or relaxed. 44 stages, with big maps to search, plus a new one every day. Updated in December 2026.</p></div>
     </a></li>
     <li><a href="/games/as-advertised/">
       <img src="as-advertised/preview.png" width="1200" height="630" alt="" loading="lazy">
       <div class="text"><h2>As Advertised</h2>
         <p>The game from the ad. The actual one. Slide your toy soldiers, pick the better gate, stop the robots.</p>
-        <p class="facts">Action. 16 stages and an endless road. New in December 2026.</p></div>
+        <p class="facts">Action. 40 stages, and an endless road with perks to earn. Updated in December 2026.</p></div>
     </a></li>
   </ul>
   <p class="saves">Your progress is saved on your device. In any of these games you can also sign in with Google, and it follows you to your other devices. I then store your saves, when they were saved, and the account number Google gives me. Not your name, email or photo. You can delete it all in the game, where you signed in.</p>
 </div>
+<script>
+  // The games keep their achievement points in this browser (shared/feats.ts).
+  try {
+    const n = Object.values(JSON.parse(localStorage.getItem('feats:scores') || '{}')).reduce((a, b) => a + (Number(b) || 0), 0);
+    if (n > 0) document.getElementById('score').textContent = `: ${n.toLocaleString('en-US')} points`;
+  } catch { /* fine */ }
+</script>
 </body>
 </html>

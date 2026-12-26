@@ -207,6 +207,8 @@ export function nextStep(n: number, region: number[], cats: number[], open: bool
     const units = new Map<number, number[]>();
     for (let k = 0; k < n; k++) if (!cats.some(c => of(c) === k)) units.set(k, []);
     open.forEach((yes, i) => { if (yes) units.get(of(i))?.push(i); });
+    // A patch with no square in sight (under a trail blanket) says nothing. Never empty otherwise, so quilts come out as before.
+    for (const [k, cells] of units) if (!cells.length) units.delete(k);
     return units;
   });
   const cap = (s: string) => s[0].toUpperCase() + s.slice(1);

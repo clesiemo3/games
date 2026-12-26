@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FREE, clone, encore, findGroups, legal, moves, newGame, poke, revive, stir, swap, won, type Spec, type State } from '../src/rules.ts';
+import { FREE, clone, encore, findGroups, legal, moves, newGame, poke, revive, solid, stir, swap, won, type Spec, type State } from '../src/rules.ts';
 import { DAILY_MOVES, ENDLESS, LEVELS, daily, levelSeed, starsFor } from '../src/levels.ts';
 import { careless } from '../src/players.ts';
 
@@ -19,7 +19,7 @@ function healthy(s: State, where: string) {
   assert.equal(findGroups(s).length, 0, `${where}: left a match standing`);
   assert.ok(moves(s).length > 0, `${where}: no legal move`);
   const ids = s.pieces.flatMap(p => p ? [p.id] : []); assert.equal(new Set(ids).size, ids.length, `${where}: a piece twice`);
-  s.pieces.forEach((p, i) => { if (p) assert.ok(s.floor[i] && !s.block[i], `${where}: a piece where there is no room`); });
+  s.pieces.forEach((p, i) => { if (p) assert.ok(s.floor[i] && !solid(s, i), `${where}: a piece where there is no room`); });
   assert.ok(revive(JSON.parse(JSON.stringify(s))), `${where}: cannot be saved and opened again`);
 }
 
@@ -69,7 +69,7 @@ test('long careless play never jams, on every level, endless and 60 daily boards
     const s = newGame(spec, seed);
     for (let t = 0; t < turns; t++) { const steps = swap(s, ...careless(s, random)!); assert.ok(steps); healthy(s, `${name} turn ${t}`); if (t % 25 === 9) { stir(s); healthy(s, name + ' stirred'); } }
     if (spec.map.join('').includes('i')) assert.ok(s.pieces.filter(p => p?.item).length + s.itemsLeft + s.goals.find(g => g.t === 'item')!.have === s.goals.find(g => g.t === 'item')!.n, 'items never vanish');
-    assert.ok(!s.pieces.some((p, i) => !p && s.floor[i] && !s.block[i]) || /#|1|2|l|L/.test(spec.map.join('')), 'no gaps on open boards');
+    assert.ok(!s.pieces.some((p, i) => !p && s.floor[i] && !s.block[i]) || /#|1|2|3|l|L|Q|R|S|B/.test(spec.map.join('')), 'no gaps on open boards');
   }
 });
 test('same seed and same swaps give the same game, and daily boards differ by day', () => {
@@ -78,6 +78,30 @@ test('same seed and same swaps give the same game, and daily boards differ by da
   assert.deepEqual(daily('2027-01-05'), daily('2027-01-05')); assert.notDeepEqual(daily('2027-01-05'), daily('2027-01-06'));
 });
 test('the ending show always finishes, and stars follow the moves left', () => {
-  for (let i = 0; i < 40; i++) { const s = newGame(LEVELS[i % 30], i); for (const g of s.goals) g.have = g.n; encore(s); assert.equal(s.moves, 0); assert.equal(findGroups(s).length, 0); }
+  for (let i = 0; i < LEVELS.length; i++) { const s = newGame(LEVELS[i], i); for (const g of s.goals) g.have = g.n; encore(s); assert.equal(s.moves, 0); assert.equal(findGroups(s).length, 0); }
   for (const l of LEVELS) { assert.ok(l.stars[0] < l.stars[1] && l.stars[1] < l.moves); assert.equal(starsFor(l, 0), 1); assert.equal(starsFor(l, l.stars[1]), 3); }
+});
+
+test('an order box opens for its own kind beside it, or for any blast, and not for other kinds', () => {
+  const s = board(['0012', '3#05', '1523', '2341']); s.block[5] = 0; s.crate = s.block.map((_, i) => i === 5 ? 2 : 0); s.goals = [{ t: 'order', n: 1, have: 0 }];
+  assert.equal(firstClear(swap(clone(s), 2, 6)).marks.length, 0, 'wants kind 1, a line of 0 went by');
+  s.crate[5] = 1; assert.equal(firstClear(swap(s, 2, 6)).marks.length, 1); assert.ok(won(s));
+  const t = board(['0123', '1#34', '2301', '3012']); t.block[5] = 0; t.crate = t.block.map((_, i) => i === 5 ? 6 : 0); poke(t, 5); assert.equal(t.crate[5], 0);
+});
+test('a bell rings on the third knock, clears its row and column, and fills again', () => {
+  const s = board(['0123', '1#34', '2301', '3012']); s.block[5] = 0; s.bell = s.block.map((_, i) => i === 5 ? 1 : 0); s.goals = [{ t: 'ring', n: 1, have: 0 }];
+  const knock = () => firstClear(poke(s, 5)).marks[0]!.left, kept = () => { s.bell![5] = seen; };
+  let seen = 1; for (const n of [2, 3, 1]) { kept(); seen = knock(); assert.equal(seen, n); } // set back each time: falling pieces can knock too
+  assert.ok(won(s)); healthy(s, 'after the bell');
+});
+test('the moving shelf slides after a move, visitors hop next door, place settings want their own kind', () => {
+  const shelf = newGame(LEVELS[44], 3), m = moves(shelf)[0]!; const steps = swap(shelf, ...m)!; assert.ok(steps.some(q => q.t === 'belt')); healthy(shelf, 'shelf');
+  const visit = newGame(LEVELS[59], 3), here = visit.guest!.slice(), hop = swap(visit, ...moves(visit)[0]!)!.find(q => q.t === 'hop');
+  assert.ok(hop?.t === 'hop' && hop.moves.length > 0); for (const h of hop.moves) assert.equal(Math.abs(h.from % 8 - h.to % 8) + Math.abs(Math.floor(h.from / 8) - Math.floor(h.to / 8)), 1);
+  assert.equal(visit.guest!.filter(Boolean).length + visit.goals[0]!.have, here.filter(Boolean).length, 'no visitor vanishes uncounted');
+  const s = board(['0012', '3405', '1523', '2341']); s.spot = s.block.map((_, i) => i === 1 ? 1 : i === 0 ? 2 : 0); s.goals = [{ t: 'spot', n: 2, have: 0 }];
+  swap(s, 2, 6); assert.equal(s.spot[1], 0); assert.equal(s.spot[0], 2, 'the wrong kind leaves it'); assert.equal(s.goals[0]!.have, 1);
+});
+test('damage to the newer parts of a saved board is noticed', () => {
+  for (const n of [30, 44, 59, 74, 89]) { const s = newGame(LEVELS[n], 1); assert.deepEqual(revive(JSON.parse(JSON.stringify(s))), s); for (const hurt of [{ crate: [1] }, { bell: 'x' }, { guest: [9] }, { spot: {} }, { belt: [2] }]) assert.equal(revive({ ...s, ...hurt }), null, `${n} ${JSON.stringify(hurt)}`); }
 });

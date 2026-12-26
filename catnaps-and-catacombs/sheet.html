@@ -1,0 +1,11 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Character sheet (development only)</title>
+<style>body{margin:0;background:#8d86a6;font:700 13px ui-rounded,system-ui;color:#fff;padding:6px}main{display:grid;grid-template-columns:repeat(var(--n,6),1fr);gap:4px}figure{margin:0;text-align:center;background:#ffffff22;border-radius:8px}figure>svg{width:100%;max-height:200px}.dark{background:#3a3350}</style>
+<main id="m"></main>
+<script type="module">
+import { FOES } from './src/foes.ts'; import { foePicture } from './src/art-monsters.ts';
+const q = new URLSearchParams(location.search), part = q.get('part') ?? 'foes'; m.style.setProperty('--n', q.get('n') ?? 6);
+const f = (a, t) => `<figure class="${q.get('dark') ? 'dark' : ''}">${a}<figcaption>${t}</figcaption></figure>`;
+if (part === 'foes') m.innerHTML = Object.values(FOES).slice(+(q.get('from') ?? 0), +(q.get('to') ?? 99)).map(e => f(foePicture(e.id, !!q.get('shut')), e.name)).join('');
+else { const w = await import('./src/art-world.ts'), d = await import('./src/data.ts'), h = await import('../paws-and-parapets/src/art-heroes.ts');
+  m.innerHTML = part === 'things' ? d.ITEMS.map(i => f(w.itemPicture(i.id), i.name)).join('') : part === 'cats' ? d.CAT_IDS.map(c => f(h.heroPicture(c), d.CATS[c].cat)).join('') : Array.from({ length: 12 }, (_, i) => f(w.roomPicture(i), i)).join(''); }
+</script>

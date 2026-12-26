@@ -1,12 +1,13 @@
-// The twenty stages, one new idea at a time, and the daily one made from the date.
+// The first twenty stages, one new idea at a time, and the daily one made from the date. Stages 21 to 44 are in more.ts.
 import { Layout, type Stage, type ThemeId } from './layout.ts';
 import { KINDS } from './kinds.ts';
 import { hash, random } from './random.ts';
+import { more } from './more.ts';
 
-type Plan = { theme: ThemeId; name: string; tip: string; w: number; d: number; time: number; need: Record<string, number>; build: (l: Layout) => void; fill?: [id: string, groups: number, each: number][] };
+export type Plan = { theme: ThemeId; name: string; tip: string; w: number; d: number; time: number; need: Record<string, number>; build: (l: Layout) => void; fill?: [id: string, groups: number, each: number][] } & Pick<Stage, 'search' | 'most' | 'dim' | 'zones'>;
 const PI = Math.PI;
 
-const plans: Plan[] = [
+const first: Plan[] = [
   // ---- Picnic
   { theme: 'picnic', name: 'First Crumbs', tip: 'Swallow what the cards show.', w: 14, d: 19, time: 60, need: { berry: 22, cookie: 14 }, fill: [['berry', 3, 5], ['cookie', 2, 5]], build: l => {
     l.row('berry', 0, 4.4, 0, -1.5, 6).ring('cookie', 0, -5, 2.2, 8).ring('berry', 0, -5, 0.9, 4);
@@ -140,20 +141,28 @@ const plans: Plan[] = [
   } },
 ];
 
+const plans = [...first, ...more];
+
 function make(id: string, p: Plan, seed: number): Stage {
   const l = new Layout(p.w, p.d, seed);
   p.build(l);
   for (const [id, groups, each] of p.fill ?? []) l.patches(id, groups, each);
-  const { puts, walls, gates, puddles, currents, startX, startZ } = l;
-  return { id, theme: p.theme, name: p.name, tip: p.tip, w: p.w, d: p.d, time: p.time, need: p.need, puts, walls, gates, puddles, currents, startX, startZ };
+  const { puts, walls, gates, puddles, currents, ice, floors, startX, startZ } = l;
+  return { id, theme: p.theme, name: p.name, tip: p.tip, w: p.w, d: p.d, time: p.time, need: p.need, puts, walls, gates, puddles, currents, startX, startZ, search: p.search, most: p.most, dim: p.dim, zones: p.zones, ice: ice.length ? ice : undefined, floors };
 }
 export const COUNT = plans.length;
 /** Names and themes, without building anything. */
-export const LIST = plans.map((p, i) => ({ n: i + 1, theme: p.theme, name: p.name, bombs: true, tip: p.tip }));
+export const LIST = plans.map((p, i) => ({ n: i + 1, theme: p.theme, name: p.name, tip: p.tip, search: !!p.search }));
+/** How the list of stages is divided. The last chapter goes back to old places, so it goes by number, not by place. */
+export const CHAPTERS: { from: number; to: number; theme: ThemeId; name?: string; line?: string }[] = [
+  { from: 1, to: 4, theme: 'picnic' }, { from: 5, to: 8, theme: 'toys' }, { from: 9, to: 12, theme: 'kitchen' }, { from: 13, to: 16, theme: 'harbour' }, { from: 17, to: 20, theme: 'market' },
+  { from: 21, to: 26, theme: 'garden' }, { from: 27, to: 32, theme: 'lost' }, { from: 33, to: 38, theme: 'snow' }, { from: 39, to: 44, theme: 'picnic', name: 'The Long Way Round', line: 'Old places, much bigger than you remember' },
+];
 export const stage = (n: number) => make(String(n), plans[n - 1], 700 + n);
 export const hasBombs = (s: Stage) => s.puts.some(p => p.id === 'bomb');
 
-const PANTRY: Record<ThemeId, string[][]> = {
+// Only the first five places: anything added here would change the stage of dates gone by.
+const PANTRY: Partial<Record<ThemeId, string[][]>> = {
   picnic: [['berry', 'cookie', 'cupcake'], ['apple', 'sandwich', 'juice'], ['pie', 'teapot'], ['cake', 'melon']],
   toys: [['marble', 'block', 'domino'], ['crayon', 'duck'], ['racer', 'beachball', 'robot'], ['drum']],
   kitchen: [['sugar', 'egg', 'muffin'], ['mug', 'tomato', 'spoon'], ['plate', 'jam'], ['toaster', 'pot']],
@@ -163,7 +172,7 @@ const PANTRY: Record<ThemeId, string[][]> = {
 /** The stage for a date such as "2026-12-24". The same date always gives the same stage. */
 export function daily(day: string): Stage {
   const seed = hash('pocket-void ' + day), rnd = random(seed), pick = <T>(a: T[]) => a[Math.floor(rnd() * a.length)];
-  const theme = pick(Object.keys(PANTRY) as ThemeId[]), [ones, twos, threes, fours] = PANTRY[theme];
+  const theme = pick(Object.keys(PANTRY) as ThemeId[]), [ones, twos, threes, fours] = PANTRY[theme]!;
   const a = pick(ones), a2 = pick(ones), b = pick(twos), c = pick(threes), big = pick(fours), last = rnd() < 0.5;
   const need: Record<string, number> = { [a]: 34 + Math.floor(rnd() * 12), [b]: 12 + Math.floor(rnd() * 5), [last ? big : c]: last ? 1 : 5 };
   const twist = Math.floor(rnd() * 4);

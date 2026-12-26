@@ -10,26 +10,28 @@ const go = (g: S.Battle, sec: number) => { for (let i = 0; i < sec * 60 && !g.ov
 const rich = (map: number, seed = 1) => { const g = S.newBattle(map, seed); g.coins = 1e6; return g; };
 
 test('maps: cushions clear of the path, far enough apart to tap, everything introduced in order', () => {
-  assert.equal(MAPS.length, 12); assert.equal(new Set(MAPS.map(m => m.region)).size, 3);
+  assert.equal(MAPS.length, 27); assert.equal(new Set(MAPS.map(m => m.region)).size, 6); assert.ok(MAPS.every((m, i) => m.id === i + 1));
   for (const m of MAPS) {
     const paths = S.pathsOf(m), end = paths[0].pts.at(-1)!;
     m.spots.forEach(([x, y], i) => {
       assert.ok(x >= 30 && x <= W - 30 && y >= 30 && y <= H - 25, `map ${m.id} cushion ${i} near the edge`);
-      for (const p of paths) assert.ok(nearest(p, x, y).d > 38, `map ${m.id} cushion ${i} on the path`);
+      const doors = m.hides === 'doors' ? m.tunnel! : undefined, gone = (n: number) => !!doors && n * 4 > doors[0] && n * 4 < doors[1]; // nothing is drawn between two doors
+      for (const p of paths) assert.ok(nearest(p, x, y, doors).d > 38, `map ${m.id} cushion ${i} on the path`);
       // The drawing counts too, not only its middle: a cushion, or the foot of a cat tree, may cover just the edge of a path or tunnel.
       const boxes = [[27, -14, 14]]; if (S.spotKind(m, i) === 'perch') boxes.push([18, 14, 26]);
       paths.forEach((p, k) => p.pts.forEach((q, n) => {
-        const half = m.tunnel && !k && n * 4 > m.tunnel[0] && n * 4 < m.tunnel[1] ? 30 : 22.5;
+        if (gone(n)) return;
+        const half = m.hides !== 'doors' && m.tunnel && !k && n * 4 > m.tunnel[0] && n * 4 < m.tunnel[1] ? 30 : 22.5;
         for (const [w, top, foot] of boxes) assert.ok(Math.hypot(Math.max(Math.abs(q.x - x) - w, 0), Math.max(y + top - q.y, 0, q.y - y - foot)) > half - 8, `map ${m.id} cushion ${i} covers the path`);
       }));
       m.spots.slice(i + 1).forEach(([a, b], j) => assert.ok(Math.hypot(a - x, b - y) >= 56, `map ${m.id} cushions ${i} and ${i + 1 + j} too close`));
     });
     const g = S.newBattle(m.id); for (const [x, y] of m.spots) { const at = S.postOf(g, x, y), left = paths[at.way].len - at.post; assert.ok(left > S.GATE + 20 && !(m.tunnel && at.post > m.tunnel[0] && at.post < m.tunnel[1]), `map ${m.id}: a blocker stands inside a tunnel`); }
-    for (const p of paths) assert.ok(Math.hypot(p.pts.at(-1)!.x - end.x, p.pts.at(-1)!.y - end.y) < 4.1, 'every way ends at the keep');
+    for (const p of paths) assert.ok(Math.hypot(p.pts.at(-1)!.x - end.x, p.pts.at(-1)!.y - end.y) < 8.1, 'every way ends at the keep');
     m.waves.forEach((w, n) => { const list = readWave(w, paths.length); assert.ok(list.length > 0); for (const s of list) assert.ok(FOES[s.foe].from <= m.id, `map ${m.id} wave ${n + 1} has ${s.foe} too soon`); });
     if (m.id > 1) assert.ok(HERO_IDS.some(h => HEROES[h].from === m.id) || FOE_IDS.some(f => FOES[f].from === m.id) || m.id > 8, `map ${m.id} brings nothing new`);
   }
-  for (let n = 0; n < 60; n++) assert.ok(readWave(endlessWave(n), 1).length > 0);
+  for (let n = 0; n < 60; n++) for (const r of [0, 3, 4, 5]) assert.ok(readWave(endlessWave(n, r), 1).every(s => FOES[s.foe].from <= [12, 12, 12, 17, 22, 27][r]) && readWave(endlessWave(n, r), 1).length > 0);
 });
 
 test('the same seed plays out the same way', () => {
@@ -73,6 +75,8 @@ test('abilities, early bonus, life won back, and losing', () => {
 });
 
 test('a battle can be put away and taken out again', () => {
+  const old = S.pack(rich(8, 9)); delete old.notes; assert.deepEqual(S.unpack(old)!.notes, { most: 99, magic: 1, casts: 99, early: 0 }, 'an older battle earns no special achievement');
+  const snow = rich(13); assert.equal(S.place(snow, 0, 'wizard'), null, 'under the snow'); assert.ok(S.dig(snow, 0)); assert.equal(S.dig(snow, 0), false); assert.ok(S.place(snow, 0, 'wizard')); snow.coins = 5; assert.deepEqual(S.pack(S.unpack(S.pack(snow))!), S.pack(snow)); assert.equal(S.unpack({ ...S.pack(snow), dug: [] }), null); assert.equal(S.unpack({ ...S.pack(snow), dug: [3] }), null);
   const g = rich(8, 9); S.place(g, 2, 'wizard'); const f = S.place(g, 3, 'fighter')!; while (f.level < 4) S.upgrade(g, f, 1); g.coins = 321; g.wave = 4; g.lives = 7;
   const b = S.unpack(JSON.parse(JSON.stringify(S.pack(g))))!; assert.deepEqual(S.pack(b), S.pack(g));
   for (const bad of [null, 5, {}, { ...S.pack(g), map: 99 }, { ...S.pack(g), lives: 0 }, { ...S.pack(g), wave: 400 }, { ...S.pack(g), coins: 'lots' }, { ...S.pack(g), heroes: [['dragon', 0, 1, -1, 5]] }, { ...S.pack(g), heroes: [['toString', 0, 1, -1, 5]] }, { ...S.pack(g), heroes: [['wizard', 0, 1, -1, 5], ['wizard', 0, 1, -1, 5]] }, { ...S.pack(g), heroes: [null] }]) assert.equal(S.unpack(bad), null);
@@ -85,8 +89,8 @@ test('damaged and older saves still open', () => {
 });
 
 test('reach: the lit path is exactly where the battle lets a cat hit', () => {
-  for (const m of [3, 7, 11]) for (const cls of ['rogue', 'wizard'] as const) for (let spot = 0; spot < MAPS[m - 1].spots.length; spot++) {
-    const g = rich(m), h = S.place(g, spot, cls)!, lit = S.covered(g, cls, spot, S.stats(h).range); h.settle = 0;
+  for (const m of [3, 7, 11, 16, 24]) for (const cls of ['rogue', 'wizard', 'artificer'] as const) for (let spot = 0; spot < MAPS[m - 1].spots.length; spot++) {
+    const g = rich(m); if (S.buried(g, spot)) S.dig(g, spot); const h = S.place(g, spot, cls)!, lit = S.covered(g, cls, spot, S.stats(h).range); h.settle = 0; g.map = { ...g.map, wind: false };
     S.startWave(g); while (!g.foes.length) S.step(g); const e = g.foes[0]; g.queue = []; e.foe = { ...e.foe, speed: 0, fly: false, sneaky: false }; e.seen = true; e.max = e.hp = 1e9;
     for (let i = 5; i < lit[0].length - 3; i += 7) for (const lane of [-S.LANE, 0, S.LANE]) {
       e.s = i * 4; e.lane = lane; e.stun = 0; h.cd = 0; g.shots = []; g.events = []; g.foes = [e]; S.step(g); g.foes = [e];

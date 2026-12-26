@@ -28,8 +28,9 @@ export function pointAt(p: Path, s: number, out: P = { x: 0, y: 0 }): P {
   const k = Math.max(0, Math.min(p.pts.length - 1.001, s / STEP)), i = Math.floor(k), f = k - i, a = p.pts[i], b = p.pts[i + 1];
   out.x = a.x + (b.x - a.x) * f; out.y = a.y + (b.y - a.y) * f; return out;
 }
-export function nearest(p: Path, x: number, y: number) {
+/** `skip`: a stretch that does not count. */
+export function nearest(p: Path, x: number, y: number, skip?: [number, number]) {
   let best = 1e9, s = 0;
-  p.pts.forEach((q, i) => { const d = Math.hypot(q.x - x, q.y - y); if (d < best) { best = d; s = i * STEP; } });
+  p.pts.forEach((q, i) => { if (skip && i * STEP > skip[0] - 14 && i * STEP < skip[1] + 14) return; const d = Math.hypot(q.x - x, q.y - y); if (d < best) { best = d; s = i * STEP; } });
   return { d: best, s };
 }

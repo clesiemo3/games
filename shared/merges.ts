@@ -34,6 +34,7 @@ const catnap: Merge = (base, mine, theirs) => {
   return {
     ...theirs, ...mine, best: each(mine.best, theirs.best, least), days: union(mine.days, theirs.days).sort(), pastDays: union(mine.pastDays, theirs.pastDays).sort(),
     solved: each(mine.solved, theirs.solved, (a, b, k) => Math.max(most(a, b), grown(base?.solved?.[k], a, b) - (twice[k] ?? 0))),
+    trail: union(mine.trail, theirs.trail).sort(), // finished trail quilts outlive the 200 games kept
     games: Object.fromEntries(Object.entries(games).sort((a, b) => b[1].at - a[1].at).slice(0, 200)),
   };
 };
@@ -49,12 +50,14 @@ const thrice: Merge = (base, mine, theirs) => {
   };
 };
 
-/** As Advertised. `cost(level)` is the price of going up from `level`. Coins already spent count too, so an upgrade bought on both sides is paid back. */
-export const advertised = (cost: (level: number) => number): Merge => (base, mine, theirs) => {
-  const spent = (up: Any = {}) => Object.values(up).reduce((sum: number, level) => sum + Array.from({ length: num(level) }, (_, i) => cost(i)).reduce((a, b) => a + b, 0), 0);
-  const worth = (s: Any | null) => (s ? num(s.coins) + spent(s.up) : 0), up = each(mine.up, theirs.up, most);
+/** As Advertised. `cost(level)` is the price of going up from `level`, `perk(id, level)` the same for a perk. Coins already spent count too, so anything bought on both sides is paid back. */
+export const advertised = (cost: (level: number) => number, perk: (id: string, level: number) => number = () => 0): Merge => (base, mine, theirs) => {
+  const paid = (levels: Any = {}, price: (id: string, level: number) => number) => Object.entries(levels).reduce((sum, [id, level]) => sum + Array.from({ length: num(level) }, (_, i) => price(id, i)).reduce((a, b) => a + b, 0), 0);
+  const spent = (s: Any) => paid(s.up, (_, i) => cost(i)) + paid(s.perks, perk);
+  const worth = (s: Any | null) => (s ? num(s.coins) + spent(s) : 0), up = each(mine.up, theirs.up, most);
+  const perks = mine.perks || theirs.perks ? { perks: each(mine.perks, theirs.perks, most) } : {}; // a copy from before perks has none
   return {
-    ...theirs, ...mine, up, coins: Math.max(0, grown(worth(base), worth(mine), worth(theirs)) - spent(up)),
+    ...theirs, ...mine, up, ...perks, coins: Math.max(0, grown(worth(base), worth(mine), worth(theirs)) - spent({ up, ...perks })),
     won: longer(mine.won, theirs.won), best: most(mine.best, theirs.best), taught: !!(mine.taught || theirs.taught),
   };
 };
@@ -71,3 +74,9 @@ const paws: Merge = (base, mine, theirs) => ({
 });
 
 export { catnap, thrice, hole, paws };
+
+/** Achievements from both sides, whatever else was chosen. Done for every game in sync.ts, so no rule above needs to. Sorted, or two devices would never agree. */
+export const withFeats = (save: Any, mine: Any, theirs: Any): Any => {
+  const all = union(Array.isArray(mine.feats) ? mine.feats : [], Array.isArray(theirs.feats) ? theirs.feats : []).sort();
+  return all.length ? { ...save, feats: all } : save;
+};

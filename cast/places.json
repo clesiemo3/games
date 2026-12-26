@@ -1,0 +1,544 @@
+{
+ "games": [
+  {
+   "id": "catnap-quilt",
+   "name": "Catnap Quilt"
+  },
+  {
+   "id": "paws-and-parapets",
+   "name": "Paws & Parapets"
+  },
+  {
+   "id": "thimble-and-tome",
+   "name": "Thimble & Tome"
+  },
+  {
+   "id": "thrice-nice",
+   "name": "Thrice Nice"
+  },
+  {
+   "id": "pocket-void",
+   "name": "Pocket Void"
+  },
+  {
+   "id": "as-advertised",
+   "name": "As Advertised"
+  },
+  {
+   "id": "catnaps-and-catacombs",
+   "name": "Catnaps & Catacombs"
+  },
+  {
+   "id": "good-fetch",
+   "name": "Good Fetch"
+  }
+ ],
+ "places": [
+  {
+   "id": "catnap-album",
+   "game": "catnap-quilt",
+   "name": "a new album cat",
+   "file": "catnap-quilt/src/album-data.ts",
+   "kinds": [
+    "cat"
+   ],
+   "traits": [
+    "sleepy",
+    "calm",
+    "cosy",
+    "fluffy"
+   ],
+   "effort": "small",
+   "work": "Add a coat at the END of COATS in src/art.ts (no name there) and a page at the end of ALBUM with the number of finished quilts that opens it.",
+   "limits": "The first six coats appear in every quilt and must not change or move. Shared codes depend on generation: do not touch src/puzzle.ts. Quilts use coats 1 to 10, so an eleventh shows in the album, not on quilts.",
+   "home": true,
+   "noRealPets": false
+  },
+  {
+   "id": "catnap-villain",
+   "game": "catnap-quilt",
+   "name": "a new villain in the album",
+   "file": "catnap-quilt/src/art.ts",
+   "kinds": [
+    "dog"
+   ],
+   "traits": [
+    "bossy",
+    "loud",
+    "hungry",
+    "playful"
+   ],
+   "effort": "medium",
+   "work": "Draw it in dog() and add it to DOGS and VILLAINS (src/album-data.ts); check the home switch and How to play, which list every dog.",
+   "limits": "Do not add it to the dog shuffle in src/puzzle.ts: that would change every shared dog quilt and past daily.",
+   "home": true,
+   "noRealPets": false
+  },
+  {
+   "id": "paws-hero",
+   "game": "paws-and-parapets",
+   "name": "a new hero",
+   "file": "paws-and-parapets/src/data.ts",
+   "kinds": [
+    "cat"
+   ],
+   "traits": [
+    "brave",
+    "clever",
+    "playful",
+    "loud",
+    "bossy",
+    "sneaky"
+   ],
+   "effort": "large",
+   "work": "A HEROES entry with a new class, a coat in COATS and BODY and its gear in kit() (src/art-heroes.ts), then npm run balance and npm run levels.",
+   "limits": "Twelve classes; past ten on offer the shop changes to six columns: check the layout. Good Fetch and Catnaps & Catacombs draw with these heroes: add, never rename. Saved battles and stars must still open.",
+   "home": true,
+   "noRealPets": false
+  },
+  {
+   "id": "paws-boss",
+   "game": "paws-and-parapets",
+   "name": "a new dog boss",
+   "file": "paws-and-parapets/src/data.ts",
+   "kinds": [
+    "dog"
+   ],
+   "traits": [
+    "bossy",
+    "loud",
+    "big",
+    "hungry"
+   ],
+   "effort": "large",
+   "work": "A FOES entry, a drawing in dog() in src/art-foes.ts, a wave letter in src/maps.ts, a tip in src/words.ts, then balance.",
+   "limits": "The 27 maps keep their waves and feel, so it belongs on a new map. It runs off or falls asleep.",
+   "home": true,
+   "noRealPets": false
+  },
+  {
+   "id": "paws-enemy",
+   "game": "paws-and-parapets",
+   "name": "a new troublemaker",
+   "file": "paws-and-parapets/src/art-foes.ts",
+   "kinds": [
+    "monster",
+    "thing",
+    "toy"
+   ],
+   "traits": [
+    "sneaky",
+    "playful",
+    "loud",
+    "tiny",
+    "big"
+   ],
+   "effort": "medium",
+   "work": "A FOES entry, a case in foeArt, a wave letter in src/maps.ts and a tip in src/words.ts.",
+   "limits": "Only on new maps or endless; household things, generic words only. Nobody is hurt.",
+   "home": false,
+   "noRealPets": false
+  },
+  {
+   "id": "paws-decor",
+   "game": "paws-and-parapets",
+   "name": "a map decoration",
+   "file": "paws-and-parapets/src/art-world.ts",
+   "kinds": [
+    "cat",
+    "dog",
+    "person",
+    "toy",
+    "monster",
+    "thing"
+   ],
+   "traits": [
+    "sleepy",
+    "cosy",
+    "calm",
+    "fluffy",
+    "tiny"
+   ],
+   "effort": "small",
+   "work": "Draw it in THINGS for a region and place it beside the path on a map.",
+   "limits": "Nothing on the path, on a cushion or in a doorway. Shadow under the feet.",
+   "home": true,
+   "noRealPets": false
+  },
+  {
+   "id": "thimble-visitor",
+   "game": "thimble-and-tome",
+   "name": "a new visitor",
+   "file": "thimble-and-tome/src/people.ts",
+   "kinds": [
+    "person"
+   ],
+   "traits": [
+    "calm",
+    "clever",
+    "cosy",
+    "playful",
+    "loud"
+   ],
+   "effort": "medium",
+   "work": "A face in LOOKS, a name and job in PEOPLE and a chapter in FROM, EVERYDAY lines (src/story.ts); story requests go in src/story2.ts.",
+   "limits": "Saves remember request numbers: new story requests only at the end of a chapter, and only before release.",
+   "home": false,
+   "noRealPets": false
+  },
+  {
+   "id": "thimble-sampler",
+   "game": "thimble-and-tome",
+   "name": "a picture on the endless sampler",
+   "file": "thimble-and-tome/src/motifs.ts",
+   "kinds": [
+    "cat",
+    "dog",
+    "person",
+    "toy",
+    "monster",
+    "thing"
+   ],
+   "traits": [
+    "sleepy",
+    "cosy",
+    "calm",
+    "tiny"
+   ],
+   "effort": "small",
+   "work": "Add one pixel chart, about 9 by 8, at the END of MOTIFS.",
+   "limits": "Twenty now. Pictures already stitched must not change: see pictureOf in src/rules.ts. It is tiny: keep one bold feature.",
+   "home": true,
+   "noRealPets": false
+  },
+  {
+   "id": "thimble-house",
+   "game": "thimble-and-tome",
+   "name": "a companion in the library",
+   "file": "thimble-and-tome/src/house.ts",
+   "kinds": [
+    "cat",
+    "dog"
+   ],
+   "traits": [
+    "sleepy",
+    "cosy",
+    "calm"
+   ],
+   "effort": "small",
+   "work": "Draw it beside cat() in src/people.ts and place it in one repaired room (src/house.ts or src/lamphouse.ts).",
+   "limits": "Lene is the library cat; a guest must not take that place. Keep it clear of the repair drawings.",
+   "home": true,
+   "noRealPets": false
+  },
+  {
+   "id": "thrice-visitor",
+   "game": "thrice-nice",
+   "name": "a background visitor in one look",
+   "file": "thrice-nice/src/themes",
+   "kinds": [
+    "cat",
+    "dog",
+    "person",
+    "toy",
+    "monster",
+    "thing"
+   ],
+   "traits": [
+    "calm",
+    "sleepy",
+    "playful",
+    "tiny",
+    "cosy"
+   ],
+   "effort": "small",
+   "work": "Draw it in the background or drift of one theme file.",
+   "limits": "Behind everything, and never mistakable for a piece.",
+   "home": true,
+   "noRealPets": false
+  },
+  {
+   "id": "thrice-theme",
+   "game": "thrice-nice",
+   "name": "the star of a fifth look",
+   "file": "thrice-nice/src/themes/index.ts",
+   "kinds": [
+    "cat",
+    "dog",
+    "person",
+    "toy",
+    "monster",
+    "thing"
+   ],
+   "traits": [
+    "playful",
+    "hungry",
+    "tiny",
+    "clever"
+   ],
+   "effort": "large",
+   "work": "Copy a theme file, draw six pieces, four specials and everything else it names (boxes, shelves, visitors, bells), write the words, list it in index.ts.",
+   "limits": "Six pieces must differ by shape as well as colour. Do not change rules.ts or daily boards.",
+   "home": false,
+   "noRealPets": false
+  },
+  {
+   "id": "void-scenery",
+   "game": "pocket-void",
+   "name": "someone watching beside the board",
+   "file": "pocket-void/src/themes.ts",
+   "kinds": [
+    "cat",
+    "dog",
+    "person",
+    "toy",
+    "monster",
+    "thing"
+   ],
+   "traits": [
+    "calm",
+    "sleepy",
+    "cosy",
+    "big",
+    "fluffy"
+   ],
+   "effort": "small",
+   "work": "Build it in props for one place with Build from src/models.ts.",
+   "limits": "Outside the walls, so it cannot be swallowed. Watch memory: peak is near the limit.",
+   "home": true,
+   "noRealPets": false
+  },
+  {
+   "id": "void-thing",
+   "game": "pocket-void",
+   "name": "a thing to swallow",
+   "file": "pocket-void/src/kinds.ts",
+   "kinds": [
+    "toy",
+    "thing",
+    "monster"
+   ],
+   "traits": [
+    "tiny",
+    "big",
+    "cosy",
+    "playful"
+   ],
+   "effort": "medium",
+   "work": "A line at the END of kinds.ts, a model of the same name in models.ts, then place it in a new stage.",
+   "limits": "Stages 1 to 20 and every date's stage must never change (a test compares them): add kinds after the others only.",
+   "home": false,
+   "noRealPets": true
+  },
+  {
+   "id": "void-hole",
+   "game": "pocket-void",
+   "name": "a hole look",
+   "file": "pocket-void/src/holelook.ts",
+   "kinds": [
+    "cat",
+    "dog",
+    "monster",
+    "thing"
+   ],
+   "traits": [
+    "hungry",
+    "playful",
+    "sneaky",
+    "fluffy"
+   ],
+   "effort": "medium",
+   "work": "An entry in HOLES (src/holes.ts) with how it is earned and a small twist, and a look in LOOKS.",
+   "limits": "Holes are earned, never bought. Update the count in texts and tests; saves must still open.",
+   "home": true,
+   "noRealPets": false
+  },
+  {
+   "id": "ads-boss",
+   "game": "as-advertised",
+   "name": "a new boss",
+   "file": "as-advertised/src/models.ts",
+   "kinds": [
+    "toy",
+    "monster",
+    "thing"
+   ],
+   "traits": [
+    "big",
+    "bossy",
+    "loud"
+   ],
+   "effort": "large",
+   "work": "BOSSES in src/data.ts, shapes in bossShapes and slamShapes, stages, then npm run balance.",
+   "limits": "Toys only: no blood, realistic people or real armies. Existing stages keep their feel.",
+   "home": false,
+   "noRealPets": false
+  },
+  {
+   "id": "ads-scenery",
+   "game": "as-advertised",
+   "name": "a big toy beside the road",
+   "file": "as-advertised/src/models.ts",
+   "kinds": [
+    "cat",
+    "dog",
+    "person",
+    "toy",
+    "monster",
+    "thing"
+   ],
+   "traits": [
+    "big",
+    "calm",
+    "cosy",
+    "playful"
+   ],
+   "effort": "small",
+   "work": "Add a shape to scenery for one place.",
+   "limits": "Beside the road only, drawn as a toy.",
+   "home": true,
+   "noRealPets": false
+  },
+  {
+   "id": "catacombs-item",
+   "game": "catnaps-and-catacombs",
+   "name": "a thing to wear, named after them",
+   "file": "catnaps-and-catacombs/src/data.ts",
+   "kinds": [
+    "cat",
+    "dog",
+    "person",
+    "toy",
+    "monster",
+    "thing"
+   ],
+   "traits": [
+    "cosy",
+    "clever",
+    "sleepy",
+    "hungry",
+    "loud"
+   ],
+   "effort": "small",
+   "work": "One entry at the end of ITEMS with a good side and a silly side, and its drawing.",
+   "limits": "Item ids are saved: never rename or reuse one. Run the balance check.",
+   "home": true,
+   "noRealPets": false
+  },
+  {
+   "id": "catacombs-monster",
+   "game": "catnaps-and-catacombs",
+   "name": "a new monster and campfire friend",
+   "file": "catnaps-and-catacombs/src/foes.ts",
+   "kinds": [
+    "monster",
+    "thing"
+   ],
+   "traits": [
+    "sneaky",
+    "big",
+    "tiny",
+    "loud",
+    "hungry"
+   ],
+   "effort": "medium",
+   "work": "An F() entry in foes.ts, a case in art-monsters.ts, and a home in areas.ts.",
+   "limits": "Folklore or plain fantasy only. Nobody is hurt. Saved bedtime counts go by id.",
+   "home": false,
+   "noRealPets": false
+  },
+  {
+   "id": "fetch-picture",
+   "game": "good-fetch",
+   "name": "a picture to light up",
+   "file": "good-fetch/src/pictures.ts",
+   "kinds": [
+    "cat",
+    "dog",
+    "person",
+    "toy",
+    "monster",
+    "thing"
+   ],
+   "traits": [
+    "sleepy",
+    "playful",
+    "tiny",
+    "cosy",
+    "calm"
+   ],
+   "effort": "small",
+   "work": "A letter chart in PICTURES, added for a new level.",
+   "limits": "Existing levels keep their pictures and order. Check the new level is winnable.",
+   "home": true,
+   "noRealPets": false
+  },
+  {
+   "id": "fetch-scene",
+   "game": "good-fetch",
+   "name": "somebody at a window in the night",
+   "file": "good-fetch/src/scenes.ts",
+   "kinds": [
+    "cat",
+    "dog",
+    "person",
+    "toy",
+    "monster",
+    "thing"
+   ],
+   "traits": [
+    "calm",
+    "sleepy",
+    "cosy",
+    "clever"
+   ],
+   "effort": "small",
+   "work": "Draw them into one of SCENES.",
+   "limits": "Behind the bulbs and never mistakable for one; the middle stays clear.",
+   "home": true,
+   "noRealPets": false
+  },
+  {
+   "id": "fetch-thrower",
+   "game": "good-fetch",
+   "name": "a new cat with a trick",
+   "file": "good-fetch/src/cats.ts",
+   "kinds": [
+    "cat"
+   ],
+   "traits": [
+    "clever",
+    "playful",
+    "brave",
+    "sneaky",
+    "bossy"
+   ],
+   "effort": "large",
+   "work": "A CATS entry, the trick in sim.ts, a coat in the Paws hero art.",
+   "limits": "Tricks change how levels play: run the balance check on every level.",
+   "home": true,
+   "noRealPets": false
+  },
+  {
+   "id": "fetch-dog",
+   "game": "good-fetch",
+   "name": "a new dog with a basket",
+   "file": "good-fetch/src/sim.ts",
+   "kinds": [
+    "dog"
+   ],
+   "traits": [
+    "playful",
+    "brave",
+    "big",
+    "hungry",
+    "loud"
+   ],
+   "effort": "large",
+   "work": "A DOGS entry, a way of catching in sim.ts, and drawings in art.ts.",
+   "limits": "Existing levels keep their dog.",
+   "home": true,
+   "noRealPets": false
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 // Numbers and short words standing in the 3D scene. All drawn from one small picture in a single call.
 import * as T from 'three';
-const CHARS = '0123456789+−×÷%', WORDS = ['SOLDIERS', 'FIRE RATE', 'DAMAGE', 'SPREAD', 'SHOOT IT!', 'MAXED!', 'COINS', 'BOOM', 'SINKING!', 'DOUBLE FIRE', 'SHIELD', 'FREEZE', 'COIN RUSH'] as const;
+const CHARS = '0123456789+−×÷%?★', WORDS = ['SOLDIERS', 'FIRE RATE', 'DAMAGE', 'SPREAD', 'SHOOT IT!', 'MAXED!', 'COINS', 'BOOM', 'SINKING!', 'DOUBLE FIRE', 'SHIELD', 'FREEZE', 'COIN RUSH', 'POPPER', 'SKIP IN', 'MYSTERY'] as const;
 export type Word = (typeof WORDS)[number];
 type Cell = { u: number; v: number; w: number; h: number; wide: number };
 const FONT = "ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', Nunito, Roboto, 'Helvetica Neue', sans-serif";

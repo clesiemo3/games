@@ -5,10 +5,11 @@ import { REWARDS } from './rewards.ts';
 import type { Slot } from './rewards.ts';
 import { pack, unpack } from './sim.ts';
 import type { Saved } from './sim.ts';
+import { cleanFeats } from '../../shared/feats.ts';
 /** Stars and endless bests are kept under the map number plus the level's letter: '4' is House Cat (as in older saves), '4t' Tiny Tiger. */
-export type Save = { level: number; wear: Record<Slot, number>; stars: Record<string, number>; endless: Record<string, number>; battle: Saved | null; sound: boolean; speed: number; taught: number; met: string[] };
+export type Save = { level: number; wear: Record<Slot, number>; stars: Record<string, number>; endless: Record<string, number>; battle: Saved | null; sound: boolean; speed: number; taught: number; met: string[]; feats: string[] };
 export const KEY = 'nine-lives-keep-1';
-export const blank = (): Save => ({ level: 1, wear: { cushion: 0, flag: 0, neck: 0 }, stars: {}, endless: {}, battle: null, sound: true, speed: 1, taught: 0, met: [] });
+export const blank = (): Save => ({ level: 1, wear: { cushion: 0, flag: 0, neck: 0, keep: 0 }, stars: {}, endless: {}, battle: null, sound: true, speed: 1, taught: 0, met: [], feats: [] });
 const word = (v: unknown): v is string => typeof v === 'string' && /^[\w-]{1,30}$/.test(v); // a save can come from somebody else's report
 /** Reads a save, dropping anything damaged and keeping the rest. */
 export function read(text: string | null): Save {
@@ -25,6 +26,7 @@ export function read(text: string | null): Save {
     if ([1, 2, 3].includes(raw.speed)) s.speed = raw.speed;
     if (Number.isInteger(raw.taught)) s.taught = Math.max(0, Math.min(9, raw.taught));
     if (Array.isArray(raw.met)) s.met = raw.met.filter(word).slice(0, 60);
+    s.feats = cleanFeats(raw.feats);
     const battle = raw.battle && unpack(raw.battle); if (battle) s.battle = pack(battle);
   } catch { /* damaged: start afresh */ }
   return s;
@@ -46,4 +48,7 @@ export const levelOpen = (map: number, level: number, s = save) => level < 2 || 
 const won = (map: number, s: Save) => LEVELS.some((_, k) => starsAt(map, k, s) > 0);
 /** The furthest map that can be played: a win on any level opens the next. */
 export const opened = (s = save) => { let n = 1; while (n < MAPS.length && won(n, s)) n++; return n; };
-export const finished = (s = save) => won(MAPS.length, s);
+/** Endless mode opens with the Treat Heist, map 12, where the game first ended. */
+export const HEIST = 12;
+export const finished = (s = save) => won(HEIST, s);
+export const allDone = (s = save) => won(MAPS.length, s);

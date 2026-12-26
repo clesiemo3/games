@@ -2,22 +2,25 @@
 import { Steer, thumb, trail } from './steer.ts';
 import { Bot } from './bot.ts';
 import { Run, STARS, type Happening } from './game.ts';
-import { HOLES, earned, holeOf } from './holes.ts';
-import { KINDS } from './kinds.ts';
+import { FEATS } from './feats.ts';
+import { HOLES, deeds, earned, holeOf } from './holes.ts';
+import { KINDS, STEPS } from './kinds.ts';
 import type { Stage } from './layout.ts';
-import { DT } from './physics.ts';
+import { DT, type Body } from './physics.ts';
 import { hush, play, wakeSound } from './sound.ts';
-import { COUNT, LIST, daily, hasBombs, stage } from './stages.ts';
-import { STICKS, after, deeds, keep, read, save, today, unlocked, wonStage } from './store.ts';
+import { drawMap } from './smallmap.ts';
+import { CHAPTERS, COUNT, LIST, daily, hasBombs, stage } from './stages.ts';
+import { STICKS, after, keep, read, save, today, unlocked, wonStage } from './store.ts';
 import { THEMES } from './themes.ts';
 import { View } from './view.ts';
+import { startFeats } from '../../shared/feats.ts';
 import { startReports } from '../../shared/reports.ts';
 import { startUpdates } from '../../shared/updates.ts';
 import { startSaves } from '../../shared/saves.ts';
 import { hole as joinHole } from '../../shared/merges.ts';
 
 const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
-const app = $('#app'), sheet = $<HTMLDialogElement>('#sheet'), pad = $('#pad'), stick = $('#stick'), joy = $('#joy'), tag = $('#tag'), flash = $('#flash');
+const app = $('#app'), sheet = $<HTMLDialogElement>('#sheet'), pad = $('#pad'), stick = $('#stick'), joy = $('#joy'), tag = $('#tag'), flash = $('#flash'), dusk = $('#dusk');
 
 // ---- Little drawings
 const svg = (inner: string, box = 24) => `<svg viewBox="0 0 ${box} ${box}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
@@ -28,6 +31,7 @@ const ICON = {
   on: svg('<path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path d="M15.500 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/>'), off: svg('<path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>'),
   cloud: svg('<path d="M7 18.500h10.200a4.200 4.200 0 0 0 .6-8.350A6 6 0 0 0 6.300 9.700 4.450 4.450 0 0 0 7 18.500z" fill="currentColor"/>'),
   shut: svg('<path d="M6 6l12 12M18 6L6 18" stroke-width="3.4"/>'), lock: svg('<rect x="5" y="11" width="14" height="9.500" rx="2.500" fill="currentColor"/><path d="M8 11V8a4 4 0 018 0v3"/>'), tick: svg('<path d="M5 12.500l4.500 4.500L19 7.500" stroke="#3f8a4c" stroke-width="4"/>'),
+  look: svg('<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/>'),
   cup: svg('<path d="M5 9h11v5a5 5 0 01-5 5h-1a5 5 0 01-5-5zM16 10h1.500a2.500 2.500 0 010 5H16M8 3v2.500M12.500 3v2.500"/>'), clock: svg('<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 2M9.500 2.500h5"/>'),
 };
 const time = (s: number) => { s = Math.ceil(s); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -41,11 +45,11 @@ const keys = new Set<string>();
 
 function dots() { stopDrag(); keys.clear(); }
 /** Adds a step for the phone's Back button when leaving the title. */
-function go(to: Screen) { if (screen === 'home' && to !== 'home') history.pushState({ pv: 1 }, ''); screen = to; dots(); }
+function go(to: Screen) { if (screen === 'play') handOver(); if (screen === 'home' && to !== 'home') history.pushState({ pv: 1 }, ''); screen = to; dots(); }
 
 // ---- Title, with a quiet game playing itself behind
 function demo() {
-  const open = LIST.filter(l => unlocked(save, l.n)).length, n = [2, 5, 9, 14, 17].filter(k => k <= Math.max(2, open)).at(-1)!;
+  const open = LIST.filter(l => unlocked(save, l.n)).length, n = [2, 5, 9, 14, 17, 22, 28, 33].filter(k => k <= Math.max(2, open)).at(-1)!;
   run = new Run(stage(n), {}, true); bot = new Bot(run, 0.55); view.zoom = 1.12; view.lift = 0.9; view.load(run, holeNow().id);
 }
 const holeNow = () => { const h = holeOf(save.hole); return h.goal === 0 || earned(h, deeds(save)) ? h : HOLES[0]; };
@@ -61,7 +65,7 @@ function home(fresh = true) {
     <div class="small"><a class="round all" href="https://clesiemo3.com/games/"><span aria-hidden="true">‹</span> All games</a><button class="round" data-do="progress" aria-label="Your progress and sign-in">${ICON.cloud}</button>${soundButton()}</div></div></section>`;
   saves.changed();
 }
-function progress() { open(`<h2>Your progress</h2><div id="saves"><p>Your progress is saved on this device only.</p></div><div id="report"></div><div id="version"></div><div class="menu"><button class="big go" data-do="close">Done</button></div>`); saves.panel($('#saves')); trouble(); }
+function progress() { open(`<h2>Your progress</h2><div id="saves"><p>Your progress is saved on this device only.</p></div><div id="feats"></div><div id="report"></div><div id="version"></div><div class="menu"><button class="big go" data-do="close">Done</button></div>`); saves.panel($('#saves')); feats.panel($('#feats')); trouble(); }
 /** "Report a problem" and the version, in the window that is open. */
 function trouble(back?: () => void) { reports.panel($('#report'), closeSheet, back); updates.panel($('#version')); }
 const soundButton = () => `<button class="round" data-do="sound" aria-label="Sound ${save.sound ? 'on' : 'off'}">${save.sound ? ICON.on : ICON.off}</button>`;
@@ -72,9 +76,9 @@ function stages() {
   go('stages'); closeSheet(); hud = null;
   const d = deeds(save), next = nextUp();
   app.innerHTML = `<section class="page"><div class="head"><button class="round" data-do="home" aria-label="Back">${ICON.back}</button><h1>Stages</h1><span class="sum" aria-label="${d.stars} of ${COUNT * 3} stars">${star(true)}${d.stars}/${COUNT * 3}</span></div>${modeSwitch()}
-    ${Object.entries(THEMES).map(([id, t]) => `<div class="theme" style="background:${t.sky};color:${id === 'market' ? '#fff3e0' : '#2a2440'}"><h2>${t.name}</h2><p>${t.line}</p><div class="tiles">${LIST.filter(l => l.theme === id).map(l => {
+    ${CHAPTERS.map(c => ({ ...THEMES[c.theme], ...c })).map(t => `<div class="theme" style="background:${t.name === 'The Long Way Round' ? '#f0c2a4' : t.sky};color:${t.theme === 'market' ? '#fff3e0' : '#2a2440'}"><h2>${t.name}</h2><p>${t.line}</p><div class="tiles">${LIST.slice(t.from - 1, t.to).map(l => {
       const open = unlocked(save, l.n), n = save.stars[l.n] ?? 0;
-      return `<button class="tile${l.n === next ? ' next' : ''}" data-stage="${l.n}" ${open ? '' : 'disabled'} aria-label="Stage ${l.n}, ${l.name}${open ? n ? `, ${n} stars` : wonStage(save, l.n) ? ', won relaxed' : '' : ', locked'}">${open ? `${l.n}<span class="stars">${n || !save.calm.includes(String(l.n)) ? [1, 2, 3].map(i => star(i <= n)).join('') : ICON.cup.replace('<svg', '<svg style="color:#2f9c92"')}</span>` : ICON.lock}</button>`;
+      return `<button class="tile${l.n === next ? ' next' : ''}" data-stage="${l.n}" ${open ? '' : 'disabled'} aria-label="Stage ${l.n}, ${l.name}${l.search ? ', a big map' : ''}${open ? n ? `, ${n} stars` : wonStage(save, l.n) ? ', won relaxed' : '' : ', locked'}">${open ? `${l.n}<span class="stars">${n || !save.calm.includes(String(l.n)) ? [1, 2, 3].map(i => star(i <= n)).join('') : ICON.cup.replace('<svg', '<svg style="color:#2f9c92"')}</span>` : ICON.lock}${l.search ? `<i class="look">${ICON.look}</i>` : ''}</button>`;
     }).join('')}</div></div>`).join('')}</section>`;
   app.querySelector('.next')?.scrollIntoView({ block: 'center' });
 }
@@ -89,18 +93,37 @@ function holes() {
 
 // ---- Playing
 const card = (id: string, n: number, done = false) => `<div class="need${done ? ' done' : ''}" data-id="${id}" aria-label="${done ? KINDS[id].many + ' done' : count(n, id)}"><img src="${view.picture(id)}" alt=""><b>${done ? ICON.tick : n}</b></div>`;
+// One canvas for the small map and one for the pause window, for good: Safari is slow to free them, and refuses new ones when too many wait.
+const chart = document.createElement('canvas'), bigChart = document.createElement('canvas'); chart.setAttribute('aria-label', 'Small map'); bigChart.id = 'chart'; bigChart.setAttribute('aria-label', 'Map of what you have seen');
 function begin(s: Stage, n: number, date = '') {
   go('play'); closeSheet(); number = n; day = date; bot = null; paused = false; moving = false; eatenHere = 0; ending = 0; shown = ''; tag.hidden = true;
   reports.note(`${n ? `stage ${n}` : `day ${date}`}, hole ${holeNow().id}${save.relaxed ? ', relaxed' : ''}, ${touch ? `joystick ${save.stick}` : 'mouse'}`);
   run = new Run(s, holeNow().perk, save.relaxed); view.zoom = 1; view.lift = 0; view.load(run, holeNow().id);
   app.innerHTML = `<div id="hud"><div class="bar"><button class="round" data-do="pause" aria-label="Pause">${ICON.pause}</button><div id="clock" role="timer"></div>
     <div id="size"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="25" fill="#2a2440" stroke="#5b5478" stroke-width="6"/><circle class="fill" cx="28" cy="28" r="25" fill="none" stroke="#f2b63c" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/></svg><b></b></div></div>
-    <div class="cards">${Object.entries(s.need).map(([id, k]) => card(id, k)).join('')}</div>${mine().length > 1 ? `<button id="wear" data-do="pick" aria-label="${holeNow().name}. Change hole"><img src="${view.picture(holeNow().id, true, 200)}" alt=""><span>${holeNow().name}<small>Change hole</small></span></button>` : ''}</div>
+    <div class="cards${Object.keys(s.need).length > 4 ? ' many' : ''}">${Object.entries(s.need).map(([id, k]) => card(id, k)).join('')}</div>${mine().length > 1 ? `<button id="wear" data-do="pick" aria-label="${holeNow().name}. Change hole"><img src="${view.picture(holeNow().id, true, 200)}" alt=""><span>${holeNow().name}<small>Change hole</small></span></button>` : ''}</div>${s.search ? '<div id="map"><p></p></div>' : ''}
     <div id="hint"><h2>${n ? `${n}. ` : ''}${s.name}</h2><p>${n !== 1 ? '' : touch ? (save.stick === 'free' ? 'Put your thumb anywhere and slide to steer. ' : 'Slide your thumb in the circle to steer. ') : 'Click where to go, or hold to keep moving. '}${s.tip}</p></div>${n === 1 && !save.taught && !touch ? '<div id="teach"><i></i></div>' : ''}`;
   app.classList.toggle('fingers', touch); joy.classList.toggle('teach', n === 1 && !save.taught);
   hud = { clock: $('#clock'), size: $('#size'), ring: document.querySelector('#size .fill')!, cards: new Map([...app.querySelectorAll<HTMLElement>('.need')].map(e => [e.dataset.id!, e])) };
+  noted.clear(); bitesAt.length = 0; pullBites = -1; zone = ''; mapT = 0; if (s.search) { const e = chart, k = Math.min(84 / s.w, 112 / s.d); e.style.width = `${s.w * k}px`; e.style.height = `${s.d * k}px`; const w = Math.round(s.w * k * 2), h = Math.round(s.d * k * 2); if (e.width !== w || e.height !== h) { e.width = w; e.height = h; } $('#map').prepend(e); }
   drawHud();
 }
+// Big maps
+const noted = new Set<Body>(); let zone = '', zoneT = 0, mapT = 0;
+function chartHud(dt: number) {
+  const s = run.stage, e = document.querySelector<HTMLCanvasElement>('#map canvas');
+  dusk.hidden = !s.dim || screen !== 'play';
+  if (!dusk.hidden) { const h = run.hole, at = view.onScreen(h.x, 0, h.z), side = Math.round(view.onScreen(h.x + run.sight[0], 0, h.z).x - at.x); dusk.style.setProperty('--r', `${side}px`); dusk.style.setProperty('--y', `${Math.round(at.y)}px`); }
+  if (!e || !hud) return;
+  if ((zoneT -= dt) < 0) document.querySelector('#map p')?.classList.remove('on');
+  if ((mapT -= dt) > 0) return; mapT = 0.2;
+  const th = THEMES[s.theme]; drawMap(e, run, th.sky, th.wallLook === 'snow' ? '#7f9cc0' : th.wall[1], noted);
+  const here = s.zones?.find(z => Math.abs(run.hole.x - z.x) < z.w / 2 && Math.abs(run.hole.z - z.z) < z.d / 2)?.name ?? '';
+  if (here !== zone) { zone = here; zoneT = 3; const p = document.querySelector('#map p')!; p.textContent = here; p.classList.add('on'); }
+}
+// Special achievements met during play are handed over at the end of the run, so the message never covers the clock.
+const met = new Set<string>(), bitesAt: number[] = []; let pullBites = -1;
+function handOver() { for (const id of met) feats.earn(id); met.clear(); }
 const mine = () => { const d = deeds(save); return HOLES.filter(h => earned(h, d)); };
 /** Changing holes before the first move. Choosing one sets the same stage up again, as its twist counts from the start. */
 function pick() {
@@ -117,7 +140,7 @@ function drawHud() {
   if (now === shown) return; shown = now;
   hud.clock.textContent = clock; hud.clock.style.fontSize = run.relaxed ? '20px' : '';
   hud.clock.classList.toggle('low', !run.relaxed && run.time <= 10 && moving && !run.over);
-  hud.size.querySelector('b')!.innerHTML = `<small>size</small>${h.size}`;
+  hud.size.querySelector('b')!.innerHTML = `<small>${h.size >= run.most ? 'max' : 'size'}</small>${h.size}`;
   hud.ring.style.strokeDasharray = `${run.progress > 0.01 ? run.progress * 100 : 0} 100`; hud.ring.style.opacity = run.progress > 0.01 ? '1' : '0';
 }
 const bump = (e: HTMLElement | undefined, cls: string, ms: number) => { if (!e) return; e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); setTimeout(() => e.classList.remove(cls), ms); };
@@ -131,22 +154,35 @@ function happened(h: Happening) {
   if (h.t !== 'eat' && h.t !== 'land') reports.note(`${h.t}${'id' in h ? ' ' + h.id : ''}, size ${hole.size}, at ${hole.x.toFixed(1)} ${hole.z.toFixed(1)}, ${run.left} to go, ${Math.round(run.time)} s`);
   if (h.t === 'eat') {
     eatenHere++; play(h.target ? 'target' : 'eat', KINDS[h.id].size);
+    if (run.perk.surge && run.bites >= run.perk.surge - 3) play('ready', run.bites - run.perk.surge + 4);
+    bitesAt.push(run.clock); while (run.clock - bitesAt[0] > 1) bitesAt.shift(); if (bitesAt.length >= 15) met.add('avalanche');
+    if (run.magnet <= 0) pullBites = -1; else if (pullBites >= 0 && ++pullBites >= 12) met.add('big-pull');
     const c = hud.cards.get(h.id);
     if (h.target && c) { const n = run.need[h.id]; c.querySelector('b')!.innerHTML = n ? String(n) : ICON.tick; if (!n) c.classList.add('done'); c.setAttribute('aria-label', n ? count(n, h.id) : `${KINDS[h.id].many} done`); bump(c, 'pop', 250); }
   }
   if (h.t === 'land') play('land', h.hard);
   if (h.t === 'bomb') { play(h.forgiven ? 'saved' : 'bomb'); buzz([60, 40, 60]); if (!h.forgiven) bump(flash, 'on', 600); label(h.forgiven ? 'Bounced off!' : h.cost ? `Bomb! −${h.cost} seconds` : 'Bomb!', hole.x, 1, hole.z, 1.6); if (h.cost) bump(hud.clock, 'loss', 700); }
   if (h.t === 'grow') { play('grow'); buzz(20); bump(hud.size, 'pop', 450); label(`Size ${h.size}!`, hole.x, 1, hole.z, 1.1); }
-  if (h.t === 'blocked') { play('blocked'); label(`Needs size ${KINDS[h.id].size}`, h.body.x, KINDS[h.id].h, h.body.z); }
+  if (h.t === 'blocked') { play('blocked'); if (run.stage.search && run.wanted(h.body)) noted.add(h.body); label(KINDS[h.id].size > run.most ? 'Too big for this place' : `Needs size ${KINDS[h.id].size}`, h.body.x, KINDS[h.id].h, h.body.z); }
   if (h.t === 'gate') { play('gate'); }
   if (h.t === 'clock') { play('clock'); label('+8 seconds', hole.x, 1, hole.z, 1.4); if (!run.relaxed) bump(hud.clock, 'gain', 700); }
-  if (h.t === 'magnet') { play('magnet'); label('Magnet!', hole.x, 1, hole.z, 1.4); }
+  if (h.t === 'surge') { pullBites = 0; play('magnet'); buzz(25); label('Pull!', hole.x, 1, hole.z, 1.1); }
+  if (h.t === 'found') { play('found'); label(`${KINDS[h.id].name[0].toUpperCase()}${KINDS[h.id].name.slice(1)}!`, hole.x, 1, hole.z, 1.5); }
+  if (h.t === 'aid') label('Try this way', hole.x, 1, hole.z, 2.2);
+  if (h.t === 'magnet') { pullBites = -1; play('magnet'); label('Magnet!', hole.x, 1, hole.z, 1.4); }
   if (h.t === 'done') { dots(); play(h.won ? 'win' : 'lose'); ending = h.won ? 1.15 : 0.7; finish(h.won); }
 }
 let result: { stars: number; fresh: string[]; best: boolean } = { stars: 0, fresh: [], best: false };
 function finish(won: boolean) {
   save.eaten += eatenHere; eatenHere = 0;
   result = { stars: run.stars, fresh: [], best: false };
+  if (won) {
+    if (run.stage.search && number >= 23 && !run.aided) met.add('nose');
+    if (run.stage.search && run.explored > 0.999) met.add('every-corner');
+    if (!run.relaxed && number === 20 && run.stars === 3 && run.plain) met.add('plain');
+    if (!run.relaxed && number === 12 && !run.clocks) met.add('no-clocks');
+    if (!run.relaxed && run.time < 1) met.add('late');
+  } else if (!run.eaten && !run.bombs) met.add('diet');
   if (won) {
     if (day) { if (!save.daily.includes(day)) save.daily.push(day); }
     else {
@@ -158,9 +194,9 @@ function finish(won: boolean) {
     }
   }
   const d = deeds(save); result.fresh = HOLES.filter(h => earned(h, d) && !save.seen.includes(h.id)).map(h => h.id); save.seen.push(...result.fresh);
-  keep();
+  keep(); handOver();
 }
-function open(html: string) { sheet.innerHTML = html; if (!sheet.open) sheet.showModal(); sheet.querySelector<HTMLElement>('.go')?.focus({ preventScroll: true }); }
+function open(html: string) { sheet.innerHTML = html; if (!sheet.open) sheet.showModal(); sheet.querySelector<HTMLElement>('.go')?.focus({ preventScroll: true }); sheet.scrollTop = 0; }
 function closeSheet() { if (sheet.open) sheet.close(); }
 function ended() {
   const gifts = result.fresh.map(id => { const h = holeOf(id); return `<div class="gift"><img src="${view.picture(id, true, 200)}" alt=""><span><b>New hole: ${h.name}</b><br>${h.twist}</span><button class="big" data-gift="${id}" aria-pressed="false" aria-label="Use ${h.name}">Use it</button></div>`; }).join('');
@@ -183,8 +219,9 @@ const sideSwitch = () => `<div id="side"><p>${sideNote()}</p><div class="switch 
 function pause() {
   if (screen !== 'play' || run.over || sheet.open || reports.open) return;
   paused = true; dots();
-  open(`<h2>Paused</h2><p>${number ? `${number}. ` : ''}${run.stage.name}</p><div class="menu"><button class="big go" data-do="resume">Carry on</button><div class="pair"><button class="big" data-do="again">Restart</button><button class="big" data-do="stages">Stages</button></div>${touch ? sideSwitch() : ''}<div class="small">${soundButton()}</div></div><div id="report"></div><div id="version"></div>`);
-  trouble(pause);
+  open(`<h2>Paused</h2><p>${number ? `${number}. ` : ''}${run.stage.name}</p>${run.stage.search ? '<i id="spot"></i>' : ''}<div class="menu"><button class="big go" data-do="resume">Carry on</button><div class="pair"><button class="big" data-do="again">Restart</button><button class="big" data-do="stages">Stages</button></div>${touch ? sideSwitch() : ''}<div class="small">${soundButton()}</div></div><div id="report"></div><div id="version"></div>`);
+  trouble(pause); handOver();
+  const e = bigChart, s = run.stage, th = THEMES[s.theme], high = Math.round(600 * s.d / s.w); if (s.search) { document.querySelector('#spot')!.replaceWith(e); if (e.width !== 600 || e.height !== high) { e.width = 600; e.height = high; } e.style.aspectRatio = `${s.w} / ${s.d}`; drawMap(e, run, th.sky, th.wallLook === 'snow' ? '#7f9cc0' : th.wall[1], noted, true); }
 }
 const resume = () => { paused = false; closeSheet(); };
 
@@ -271,6 +308,7 @@ addEventListener('resize', () => view.resize());
 let last = 0, owed = 0, ticked = 0, auto: Bot | null = null; const times: number[] = [], works: number[] = [];
 function loop(now: number) {
   requestAnimationFrame(loop);
+  if (screen !== 'play') dusk.hidden = true;
   const raw = last ? (now - last) / 1000 : 0, begun = performance.now(); last = now;
   if (screen === 'stages' || screen === 'holes') return; // nothing of the game is in sight
   const dt = Math.min(raw, 0.066);
@@ -291,7 +329,7 @@ function loop(now: number) {
     if (hud && !run.relaxed && !run.over && run.time <= 5 && Math.ceil(run.time) !== ticked) { ticked = Math.ceil(run.time); play('tick'); }
   }
   view.frame(raw, Math.max(0, Math.min(1, owed / DT)));
-  drawHud(); ring();
+  drawHud(); ring(); chartHud(raw);
   if (tagT > 0 && tagAt) { tagT -= dt; const p = view.onScreen(tagAt.x, tagAt.y, tagAt.z), half = tag.offsetWidth / 2 + 8; tag.style.transform = `translate(${Math.max(half, Math.min(innerWidth - half, p.x))}px, ${Math.max(190, p.y - 46)}px) translateX(-50%)`; tag.hidden = tagT <= 0; }
   if (import.meta.env.DEV) { times.push(raw * 1000); works.push(performance.now() - begun); if (times.length > 600) { times.shift(); works.shift(); } }
 }
@@ -310,7 +348,8 @@ const saves = startSaves({
     if (screen === 'home') { home(); if (here) progress(); } else if (screen === 'stages') stages(); else holes();
   },
 });
-after.keep = saves.changed;
+const feats = startFeats(FEATS, () => save, keep);
+after.keep = () => { feats.check(); saves.changed(); };
 
 function start() {
   try { view = new View($<HTMLCanvasElement>('#view')); }
@@ -318,7 +357,7 @@ function start() {
   view.onLost = () => { reports.note('graphics memory lost'); if (screen === 'play') pause(); };
   view.onBack = () => { last = 0; };
   history.replaceState({ pv: 0 }, '');
-  home(); requestAnimationFrame(loop);
+  home(); feats.check(); requestAnimationFrame(loop);
 }
 start();
 
@@ -330,6 +369,7 @@ if (import.meta.env.DEV) {
     skip: (secs: number) => { const b = new Bot(run); for (let i = 0; i < secs * 120 && !run.over; i++) { b.step(); for (const h of run.happenings.splice(0)) happened(h); } },
     win: () => run.end(true), lose: () => run.end(false), run: () => run, view: () => view, save: () => save, wear: (id: string) => { save.hole = id; view.wear(id); },
     all: () => { for (let n = 1; n <= COUNT; n++) save.stars[n] = 1 + n % 3; save.eaten = 900; save.clean = ['4', '5', '6', '7', '8']; },
+    at: (x: number, z: number, size = 0) => { const h = run.hole; h.x = run.ox = x; h.z = run.oz = z; if (size) { h.size = size; run.xp = STEPS[size - 1]; for (let i = 0; i < 90; i++) run.step(0, 0); run.happenings.length = 0; } }, see: () => { run.seen.fill(1); },
     poster: async (icon = false) => (await import('./poster.ts')).poster(view, icon),
     state: () => ({ screen, number, time: run.time, size: run.hole.size, need: run.need, over: run.over, awake: run.world.bodies.filter(b => b.awake).length, x: run.hole.x, z: run.hole.z }),
     speed: () => ({ frame: mid(times, 0.5).toFixed(1), frame95: mid(times, 0.95).toFixed(1), work: mid(works, 0.5).toFixed(2), work95: mid(works, 0.95).toFixed(2), worst: Math.max(...works).toFixed(1), quality: view.quality, draws: view.gl.info.render.calls, triangles: view.gl.info.render.triangles }),

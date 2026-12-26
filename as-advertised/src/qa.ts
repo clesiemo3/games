@@ -1,5 +1,6 @@
 // Shortcuts for testing, in dev builds only: window.qa.
-import type { Sim } from './sim.ts';
+import { PERKS, PERK_IDS } from './data.ts';
+import type { Item, Sim } from './sim.ts';
 import type { Save } from './store.ts';
 import type { View } from './view.ts';
 import type { Steer } from './steer.ts';
@@ -21,8 +22,25 @@ export function expose(g: Game) {
     win: () => { g.sim.state = 'won'; g.finish(); }, lose: () => { g.sim.state = 'lost'; g.finish(); },
     poster: async (what: 'preview' | 'icon') => { g.start(0); g.mode = 'still'; (await import('./poster.ts')).poster(g.view, g.sim, what); },
     /** Everything open, plenty of coins. */
-    rich: () => { g.save.coins = 900; g.save.won = Array.from({ length: 16 }, (_, i) => 20 + i * 5); g.save.taught = true; g.title(); },
-    /** Starts a stage (0 to 15, or -1 for endless) and plays the first `seconds` in an instant. */
+    rich: () => { g.save.coins = 9000; g.save.won = Array.from({ length: 40 }, (_, i) => 20 + i * 5); g.save.taught = true; g.title(); },
+    /** Every perk at its highest. */
+    perks: () => { qa.rich(); for (const id of PERK_IDS) g.save.perks[id] = PERKS[id].costs.length; g.title(); },
+    /** One new road idea after another, close together, to look at. */
+    look: (stage: number, items: Item[], seconds: number, squad = 30, x = 0) => { qa.jump(stage); const s = g.sim; s.course.items = items; s.course.length = 1e4; s.squad = squad; for (let i = 0; i < seconds * 60; i++) { g.steer.set(x); s.target = x; s.step(); s.squad = Math.max(s.squad, squad); s.news.length = 0; } g.mode = 'still2'; return qa.state(); },
+    /** One model large and on its own, `turn` in radians: qa.model('advert'), qa.model('tree.walker'). */
+    model: async (names: string[], turn = 0) => {
+      const M = await import('./models.ts'), T = await import('three'), v = g.view as unknown as { paintJob: import('three').Material };
+      g.start(0); g.mode = 'still'; document.querySelector('#app')!.innerHTML = '';
+      const scene = new T.Scene(); scene.background = new T.Color(0xdfe6ee); const sun = new T.DirectionalLight(0xfff1d6, 2.1); sun.position.set(-6, 14, 8); scene.add(sun, new T.HemisphereLight(0xffffff, 0xb0a090, 1.9));
+      const across = Math.ceil(Math.sqrt(names.length)), cell = 6;
+      names.forEach((n, i) => {
+        const [a, b] = n.split('.'), shape = b ? (b.startsWith('p') && !Number.isNaN(+b[1]!) ? M.scenery[a as 'room']()[+b[1]!]! : M.enemyShapes(a as 'room')[b as 'walker']) : a === 'goose' ? M.gooseShape() : a!.startsWith('~') ? M.slamShapes[a!.slice(1) as 'tock']() : M.bossShapes[a as 'tock']();
+        const m = new T.Mesh(shape, v.paintJob); shape.computeBoundingBox(); const h = shape.boundingBox!.max.y - shape.boundingBox!.min.y, k = 4.6 / Math.max(h, 2.2, shape.boundingBox!.max.x * 1.8); m.scale.setScalar(k); m.rotation.y = turn; m.position.set((i % across) * cell, -Math.floor(i / across) * cell - shape.boundingBox!.min.y * k, 0); scene.add(m);
+      });
+      const half = across * cell / 2, cam = new T.PerspectiveCamera(20, innerWidth / innerHeight, 1, 400), far = half / Math.tan(Math.PI / 18) / Math.min(1, innerWidth / innerHeight) + 3; cam.position.set(half - cell / 2, -half + cell + far * 0.22, far); cam.lookAt(half - cell / 2, -half + cell - 0.7, 0);
+      g.view.renderer.render(scene, cam);
+    },
+    /** Starts a stage (0 to 39, or -1 for endless) and plays the first `seconds` in an instant. */
     jump: (stage: number, seconds = 0, squad = 0) => {
       g.save.taught = true; g.start(stage); const s = g.sim; if (squad) s.squad = squad;
       for (let i = 0; i < seconds * 60 && s.state === 'run'; i++) { g.steer.set(s.target + clamp(steer() - s.target, -0.25, 0.25)); s.target = g.steer.target; if (squad) s.squad = Math.max(s.squad, squad); s.step(); if (i < seconds * 60 - 30) s.news = s.news.filter(n => n.e === 'weapon' || n.e === 'boss'); }

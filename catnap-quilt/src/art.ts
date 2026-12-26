@@ -19,7 +19,9 @@ export function weaves() {
     `<circle cx="25" cy="25" r="12" stroke="#b98268" stroke-opacity=".45" stroke-width="3.5" fill="none"/>`,
     `<path d="M0 0L50 50M50 0L0 50" stroke-width="3.5" ${w}/>`,
   ];
-  return marks.map((m, i) => `<pattern id="w${i}" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="${FABRIC[i]}"/>${m}</pattern>`).join('');
+  // The last one is the trail's blanket: thick grey wool, unlike any patch.
+  marks.push('<path d="M0 12Q12 2 25 12T50 12M0 37Q12 27 25 37T50 37" stroke="#fff" stroke-opacity=".22" stroke-width="7" fill="none"/>');
+  return marks.map((m, i) => `<pattern id="w${i}" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="${FABRIC[i] ?? '#5d5670'}"/>${m}</pattern>`).join('');
 }
 
 type Coat = { name?: string; fur: string; tip: string; face?: string; ink?: string; eye?: string; back?: string; mask?: string; fluffy?: boolean; licky?: boolean };

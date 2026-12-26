@@ -3,21 +3,25 @@ import { KINDS } from './kinds.ts';
 import type { Point, Rect } from './physics.ts';
 import { len, random } from './random.ts';
 
-export type Put = { id: string; x: number; z: number; y: number; yaw: number; path?: Point[]; speed?: number };
+export type Put = { id: string; x: number; z: number; y: number; yaw: number; path?: Point[]; speed?: number; holds?: string }; // holds: what comes out when it is swallowed
 export type Gate = Rect & { size: number };
 export type Current = Rect & { fx: number; fz: number };
 export type Puddle = { x: number; z: number; r: number };
-export type ThemeId = 'picnic' | 'toys' | 'kitchen' | 'harbour' | 'market';
+export type ThemeId = 'picnic' | 'toys' | 'kitchen' | 'harbour' | 'market' | 'garden' | 'lost' | 'snow';
+export type Floor = { look: 'water' | 'soil' | 'sand' | 'stone' | 'rug' | 'snow' | 'grass'; x: number; z: number; w: number; d: number; round: boolean };
+export type Zone = { name: string; x: number; z: number; w: number; d: number };
 export type Stage = {
   id: string; theme: ThemeId; name: string; tip: string; w: number; d: number; time: number;
   need: Record<string, number>; puts: Put[]; walls: Rect[]; gates: Gate[]; puddles: Puddle[]; currents: Current[]; startX: number; startZ: number;
+  /** Only in later stages. search: a big map to look round. most: the hole grows no further. dim: how far one can see, from the rim. */
+  search?: boolean; most?: number; dim?: number; ice?: Puddle[]; floors?: Floor[]; zones?: Zone[];
 };
 
 const FEET: Record<string, number> = Object.fromEntries(Object.values(KINDS).map(k => [k.id, k.shape === 'box' ? len(k.w, k.d) / 2 : k.w / 2]));
 const foot = (id: string) => FEET[id];
 
 export class Layout {
-  puts: Put[] = []; walls: Rect[] = []; gates: Gate[] = []; puddles: Puddle[] = []; currents: Current[] = [];
+  puts: Put[] = []; walls: Rect[] = []; gates: Gate[] = []; puddles: Puddle[] = []; currents: Current[] = []; ice: Puddle[] = []; floors: Floor[] = [];
   rnd: () => number; w: number; d: number; startX = 0; startZ: number;
   constructor(w: number, d: number, seed: number) { this.w = w; this.d = d; this.rnd = random(seed); this.startZ = d / 2 - 2.2; }
   at(id: string, x: number, z: number, y = 0, yaw = 0) { this.puts.push({ id, x, z, y, yaw }); return this; }
@@ -51,6 +55,10 @@ export class Layout {
   wall(x0: number, z0: number, x1: number, z1: number) { this.walls.push({ x0, z0, x1, z1 }); return this; }
   gate(size: number, x0: number, z0: number, x1: number, z1: number) { this.gates.push({ x0, z0, x1, z1, size }); return this; }
   puddle(x: number, z: number, r: number) { this.puddles.push({ x, z, r }); return this; }
+  slippery(x: number, z: number, r: number) { this.ice.push({ x, z, r }); return this; }
+  floor(look: Floor['look'], x: number, z: number, w: number, d: number, round = false) { this.floors.push({ look, x, z, w, d, round }); return this; }
+  /** Something with something else hidden inside. */
+  cover(id: string, holds: string, x: number, z: number, yaw = 0) { this.puts.push({ id, x, z, y: 0, yaw, holds }); return this; }
   current(x0: number, z0: number, x1: number, z1: number, fx: number, fz: number) { this.currents.push({ x0, z0, x1, z1, fx, fz }); return this; }
   /** Something that walks round and round a loop. Several share the loop, evenly spaced. */
   walk(id: string, path: Point[], speed: number, n = 1) {

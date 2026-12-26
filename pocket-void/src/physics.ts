@@ -10,19 +10,21 @@ export type Point = [number, number];
 export type Rect = { x0: number; z0: number; x1: number; z1: number };
 export type Hole = { x: number; z: number; vx: number; vz: number; r: number; size: number; pull: number };
 
+const POINTS = new Map<string, number[]>();
 export class Body {
   kind: Kind;
   hx: number; hy: number; hz: number;
   /** Radius of the circle around its footprint, and of the ball around all of it. */
   foot: number; round: number; low: number; long: boolean;
+  holds: Body | null = null; // hidden inside until this is swallowed
   x = 0; y = 0; z = 0; ox = 0; oy = 0; oz = 0; // o = where it was one step ago, for smooth drawing
   qx = 0; qy = 0; qz = 0; qw = 1;
   vx = 0; vy = 0; vz = 0; wx = 0; wy = 0; wz = 0;
-  m = new Float64Array([1, 0, 0, 0, 1, 0, 0, 0, 1]); // rotation, by rows
+  m = [1, 0, 0, 0, 1, 0, 0, 0, 1]; // rotation, by rows
   im: number; ix: number; iy: number; iz: number;
   awake = false; still = 0; over = 0; falling = false; gone = false;
   path: Point[] | null = null; leg = 0; speed = 0;
-  pts: Float64Array;
+  pts: number[]; // the same list for every thing of a kind: thousands of small arrays piled up in Safari
   constructor(kind: Kind) {
     this.kind = kind;
     this.hx = kind.w / 2; this.hy = kind.h / 2; this.hz = kind.d / 2;
@@ -36,10 +38,12 @@ export class Body {
     if (kind.shape === 'ball') this.ix = this.iy = this.iz = 1 / (0.4 * mass * hx * hx);
     else if (box) { this.ix = 3 / (mass * (hy * hy + hz * hz)); this.iy = 3 / (mass * (hx * hx + hz * hz)); this.iz = 3 / (mass * (hx * hx + hy * hy)); }
     else { this.ix = this.iz = 1 / (mass * (hx * hx / 4 + hy * hy / 3)); this.iy = 2 / (mass * hx * hx); }
-    const p: number[] = [];
+    const known = POINTS.get(kind.id), p: number[] = known ?? [];
+    if (!known) {
     if (box) for (const a of [-0.95, 0.95]) for (const b of [-1, 1]) for (const c of [-0.95, 0.95]) p.push(a * hx, b * hy, c * hz);
     else if (kind.shape === 'can') for (const b of [-1, 1]) for (let i = 0; i < 8; i++) { const t = (i + 0.5) * Math.PI / 4; p.push(Math.cos(t) * hx * 0.95, b * hy, Math.sin(t) * hx * 0.95); }
-    this.pts = new Float64Array(p);
+    POINTS.set(kind.id, p); }
+    this.pts = p;
   }
   get bomb() { return this.kind.id === 'bomb'; }
   turn(yaw: number) { this.qy = Math.sin(yaw / 2); this.qw = Math.cos(yaw / 2); this.spin(); }
@@ -72,6 +76,8 @@ export class World {
   private pool: Contact[] = []; private n = 0;
   /** Hardest landing since last asked, for sound. */
   thud = 0;
+  /** On a big map only what is near the hole, or moving, is looked at. */
+  big = false; private live: Body[] = []; private look = 0;
   constructor(width: number, depth: number) { this.hw = width / 2; this.hd = depth / 2; }
 
   add(id: string, x: number, z: number, base = 0, yaw = 0) {
@@ -87,15 +93,33 @@ export class World {
     if (b.awake || b.gone) return;
     b.awake = true; b.still = 0;
     const up = b.up;
-    for (const o of this.bodies) if (!o.awake && !o.gone && !o.path && o.y > b.y) {
+    for (const o of this.around) if (!o.awake && !o.gone && !o.path && o.y > b.y) {
       const dx = o.x - b.x, dz = o.z - b.z, reach = o.foot + b.foot;
       if (o.y - b.y < up + o.up + 0.12 && dx * dx + dz * dz < reach * reach) this.wake(o);
     }
   }
 
+  private get around() { return this.big && this.live.length ? this.live : this.bodies; }
+  private gather(hole: Hole) {
+    if (this.look-- > 0) return;
+    this.look = 11; const far = (hole.r + 11) ** 2; this.live = this.bodies.filter(b => !b.gone && (b.awake || b.falling || b.path || (b.x - hole.x) ** 2 + (b.z - hole.z) ** 2 < far));
+  }
+  /** Sets something hidden down beside the hole, wherever there is room. It drops from a little way up, so it is seen. */
+  reveal(b: Body, hole: Hole) {
+    const r = hole.r + b.foot + 0.4, turn = Math.atan2(-hole.z, -hole.x); let x = hole.x, z = hole.z;
+    for (let i = 0; i < 16; i++) {
+      const t = turn + Math.ceil(i / 2) * (i % 2 ? 1 : -1) * 0.39, a = hole.x + Math.cos(t) * r, c = hole.z + Math.sin(t) * r;
+      if (Math.abs(a) > this.hw - b.foot - 0.2 || Math.abs(c) > this.hd - b.foot - 0.2) continue;
+      if (this.walls.some(w => a > w.x0 - b.foot && a < w.x1 + b.foot && c > w.z0 - b.foot && c < w.z1 + b.foot)) continue;
+      if (this.bodies.some(o => !o.gone && o !== b && (o.x - a) ** 2 + (o.z - c) ** 2 < (o.foot + b.foot) ** 2)) continue;
+      x = a; z = c; break;
+    }
+    b.x = b.ox = x; b.z = b.oz = z; b.y = b.oy = b.hy + 1.1; b.gone = false; b.awake = true; b.still = 0; this.look = 0;
+  }
   step(hole: Hole, swallowed: (b: Body) => void) {
     this.n = 0;
-    const R = hole.r, bodies = this.bodies;
+    if (this.big) this.gather(hole);
+    const R = hole.r, bodies = this.around;
     for (const b of bodies) {
       if (b.gone) continue;
       b.ox = b.x; b.oy = b.y; b.oz = b.z;

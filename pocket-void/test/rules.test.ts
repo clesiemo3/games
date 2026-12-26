@@ -1,17 +1,19 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { BOMB_COST, CLOCK_GIFT, faults, Run } from '../src/game.ts';
-import { HOLES, earned } from '../src/holes.ts';
+import { AID, BOMB_COST, CLOCK_GIFT, faults, Run } from '../src/game.ts';
+import { Gauge } from '../src/gauge.ts';
+import { HOLES, MAPS, deeds, earned } from '../src/holes.ts';
 import { KINDS, RADII, STEPS, isLong } from '../src/kinds.ts';
 import { Layout, type Stage } from '../src/layout.ts';
 import { DT, World, type Hole } from '../src/physics.ts';
 import { COUNT, daily, stage } from '../src/stages.ts';
-import { blank, deeds, read, unlocked } from '../src/store.ts';
+import { blank, read, unlocked } from '../src/store.ts';
 
 const hole = (size: number, x: number, z: number, vz = 0): Hole => ({ x, z, vx: 0, vz, r: RADII[size - 1], size, pull: 0 });
 /** Slides a hole along z under whatever is in the world. */
 function slide(w: World, h: Hole, until: number, secs: number) { const eaten: string[] = []; for (let t = 0; t < secs; t += DT) { if (h.z < until) h.vz = 0; h.z += h.vz * DT; w.step(h, b => eaten.push(b.kind.id)); } return eaten; }
-const plain = (build: (l: Layout) => void, need: Record<string, number>, time = 60): Stage => { const l = new Layout(20, 20, 1); build(l); return { id: 't', theme: 'picnic', name: '', tip: '', w: 20, d: 20, time, need, puts: l.puts, walls: l.walls, gates: l.gates, puddles: l.puddles, currents: l.currents, startX: 0, startZ: 7.8 }; };
+const plain = (build: (l: Layout) => void, need: Record<string, number>, time = 60): Stage => { const l = new Layout(20, 20, 1); build(l); return { id: 't', theme: 'picnic', name: '', tip: '', w: 20, d: 20, time, need, puts: l.puts, walls: l.walls, gates: l.gates, puddles: l.puddles, currents: l.currents, ice: l.ice, startX: 0, startZ: 7.8 }; };
 const drive = (r: Run, x: number, z: number, secs: number) => { for (let t = 0; t < secs; t += DT) r.step(x, z); return r; };
 
 test('everything falls into a hole of its size, slow or fast, and never into a smaller one', () => {
@@ -35,7 +37,7 @@ test('a tower stands by itself, and comes down when its foot goes', () => {
   }
 });
 test('a long thing bridges the hole and goes in from its end', () => {
-  assert.deepEqual(Object.values(KINDS).filter(isLong).map(k => k.id).sort(), ['crayon', 'skewer', 'spoon']);
+  assert.deepEqual(Object.values(KINDS).filter(isLong).map(k => k.id).sort(), ['crayon', 'skewer', 'spoon', 'umbrella']);
   const w = new World(40, 40); w.add('crayon', 0, 0); const h = hole(2, 0, 0); assert.equal(slide(w, h, 0, 1).length, 0, 'rests across the middle');
   const v = new World(40, 40); v.add('crayon', 0, 0); assert.equal(slide(v, hole(2, 0.6, 5, -3), 0, 3).length, 1, 'tips in from the end');
 });
@@ -76,9 +78,47 @@ test('damaged, empty and older saves still open', () => {
   assert.deepEqual(s.stars, { 1: 3, 3: 2 }); assert.deepEqual(s.best, { 1: 40 }); assert.equal(s.eaten, 12); assert.deepEqual(s.daily, ['2026-12-24']); assert.equal(s.sound, true);
   assert.ok(unlocked(s, 1) && unlocked(s, 2) && !unlocked(s, 6));
 });
-test('holes: ten, all can be earned, and only the first is free', () => {
-  assert.equal(HOLES.length, 10);
+test('holes: twelve, all can be earned, and only the first is free', () => {
+  assert.equal(HOLES.length, 12);
   const none = deeds(blank()), all = blank(); assert.deepEqual(HOLES.filter(h => earned(h, none)).map(h => h.id), ['pocket']);
   for (let n = 1; n <= COUNT; n++) { all.stars[n] = 3; all.clean.push(String(n)); } all.eaten = 5000; all.daily = ['2026-12-24', '2026-12-25', '2026-12-26'];
   assert.ok(HOLES.every(h => earned(h, deeds(all))));
+});
+test('the ring around the Lucky Horseshoe shows exactly how many bites it has, and the pull comes with the fifteenth', () => {
+  const s = plain(l => l.row('berry', 0, 7, 0, -9, 34).at('apple', 9, -9), { apple: 1 }), r = new Run(s, HOLES.find(h => h.id === 'horseshoe')!.perk), ring = new Gauge(15);
+  const lit = () => { ring.show(0, 0, r.hole.r, 0, r.bites, '#ffd45e'); const c = ring.mesh.geometry.attributes.color; let n = 0; for (let t = 0; t < 15; t++) if (c.getW(194 + t * 12) === 1) n++; return n; };
+  let eaten = 0, pulls = 0; assert.equal(lit(), 0);
+  for (let t = 0; t < 12; t += DT) {
+    r.step(0, -1);
+    for (const h of r.happenings.splice(0)) { if (h.t === 'surge') { pulls++; assert.equal(eaten, pulls * 15 - 1, 'the pull comes with this very bite'); assert.ok(r.magnet > 0); } if (h.t === 'eat') eaten++; }
+    assert.equal(lit(), eaten % 15);
+  }
+  assert.ok(pulls >= 2 && eaten >= 30, `${eaten} bites, ${pulls} pulls`); assert.equal(new Run(s).bites, 0);
+});
+test('what hides under a cover appears when the cover is swallowed, and only then counts', () => {
+  const s = plain(l => l.cover('leaves', 'gnome', 0, 3), { gnome: 1 }), r = new Run(s), g = r.world.bodies.find(b => b.kind.id === 'gnome')!;
+  assert.ok(g.gone); r.hole.size = 3; let found = false;
+  for (let i = 0; i < 900 && !r.over; i++) { r.step(0, r.hole.z > 3 ? -1 : 0); if (r.happenings.splice(0).some(h => h.t === 'found')) { found = true; assert.ok(!g.gone); assert.equal(r.need.gnome, 1); } }
+  assert.ok(found, 'found'); for (let i = 0; i < 1200 && !r.over; i++) r.step(Math.sign(g.x - r.hole.x) * 0.5, Math.sign(g.z - r.hole.z) * 0.5); assert.equal(r.over, 'won');
+});
+test('ice keeps the hole sliding, a big map can cap its size, and mice run but can be caught', () => {
+  const icy = plain(l => l.slippery(0, 4, 9).at('berry', 9, -9), { berry: 1 }), dry = plain(l => l.at('berry', 9, -9), { berry: 1 }), stop = (s: Stage) => { const r = drive(drive(new Run(s), 0, -1, 1), 0, 0, 0.3); return Math.hypot(r.hole.vx, r.hole.vz); };
+  assert.ok(stop(icy) > 1 && stop(dry) < 0.2);
+  const cap = { ...plain(l => l.row('berry', 0, 6, 0, -8, 30).at('apple', 9, -9), { apple: 1 }), most: 1 }; const c = drive(new Run(cap), 0, -1, 8); assert.ok(c.xp >= STEPS[1]); assert.equal(c.hole.size, 1);
+  const r = new Run(plain(l => l.at('mouse', 0, 0), { mouse: 1 })), m = r.world.bodies[0]; let far = 0; r.hole.size = 3;
+  for (let i = 0; i < 40 / DT && !r.over; i++) { r.step(m.x - r.hole.x, m.z - r.hole.z); far = Math.max(far, Math.hypot(m.x, m.z)); } assert.equal(r.over, 'won'); assert.ok(far > 1, 'it ran');
+});
+test('on a big map the arrow helps after a long while without a find, sooner with the Looking Glass, and never on small stages', () => {
+  const wait = (perk = {}) => { const r = new Run(stage(27), perk); let t = 0; while (!r.aid && t < 60) { r.step(0, 0); t += DT; } return t; };
+  assert.ok(Math.abs(wait() - AID) < 6, `${wait()}`); assert.ok(wait({ keen: true }) < wait() - 8);
+  const r = new Run(stage(27)), first = r.explored; assert.ok(first > 0 && first < 0.3); drive(r, 0, -1, 5); assert.ok(r.explored > first);
+  assert.equal(drive(new Run(plain(l => l.at('berry', 9, -9), { berry: 1 })), 0, 0, 40).aid, null);
+});
+test('the big maps are the ones the holes and achievements count, and each is several screens wide', () => {
+  const maps = Array.from({ length: COUNT }, (_, i) => i + 1).filter(n => stage(n).search); assert.deepEqual(maps, MAPS); assert.ok(maps.length >= 10);
+  for (const n of maps) { const s = stage(n); assert.ok(s.w * s.d >= 900, `stage ${n}: ${s.w} by ${s.d}`); assert.ok(s.zones!.length >= 4); }
+});
+test('stages 1 to 20 and the stages of past dates stay exactly as they were', () => {
+  const mark = (x: unknown) => createHash('sha1').update(JSON.stringify(x)).digest('hex').slice(0, 10), of = (s: Stage) => mark([s.theme, s.w, s.d, s.time, s.need, s.puts, s.walls, s.gates, s.puddles, s.currents, s.startX, s.startZ]);
+  assert.equal(mark(Array.from({ length: 20 }, (_, i) => of(stage(i + 1)))), '7183a76414'); assert.equal(mark(Array.from({ length: 200 }, (_, i) => of(daily(new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10))))), 'f2579df534');
 });

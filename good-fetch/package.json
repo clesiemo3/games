@@ -1,0 +1,18 @@
+{
+  "name": "good-fetch",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5197 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test test/*.test.ts ../shared/*.test.ts",
+    "balance": "node scripts/balance.ts",
+    "tune": "node scripts/tune.ts",
+    "pictures": "node scripts/pictures.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

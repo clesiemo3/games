@@ -74,6 +74,15 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 #flash.on { animation: flash .6s; }
 @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
 
+/* Big maps */
+#map { position: fixed; top: calc(var(--top) + 172px); left: calc(var(--left) + 10px); pointer-events: none; }
+#map canvas { display: block; border-radius: 10px; background: rgba(42, 36, 64, .55); border: 2.5px solid rgba(255, 250, 240, .9); box-shadow: 0 2px 0 rgba(42, 36, 64, .3); }
+#map p { width: max-content; max-width: 122px; line-height: 1.2; margin-top: 5px; padding: 2px 10px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 800; opacity: 0; transition: opacity .4s; } #map p.on { opacity: 1; }
+#chart { display: block; width: min(100%, 230px); margin: 12px auto 0; border-radius: 12px; background: #5b5478; border: 3px solid var(--ink); }
+#dusk { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% var(--y), transparent calc(var(--r) * .82), rgba(18, 13, 44, .93) calc(var(--r) * 1.12)); }
+.cards.many { gap: 6px; } .cards.many .need { width: 58px; } .cards.many .need img { width: 44px; height: 44px; }
+.tile { position: relative; } .look { position: absolute; top: 5px; right: 5px; color: var(--deep); opacity: .75; } .look svg { width: 15px; height: 15px; }
+
 /* Title */
 #home { position: fixed; inset: 0; padding: calc(var(--top) + 4.5vh) calc(var(--right) + 22px) calc(var(--bottom) + 20px) calc(var(--left) + 22px); display: flex; flex-direction: column; justify-content: space-between; align-items: center; pointer-events: none; }
 #home button { pointer-events: auto; }

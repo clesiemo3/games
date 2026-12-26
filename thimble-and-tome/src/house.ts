@@ -1,16 +1,20 @@
 // The library, cut open like a doll's house. Every repair has a "before" and an "after" drawing.
 import { C, INK, L, book, box, g, line, machine, oval, p, ring, spool, stitched } from './art.ts';
 import { cat } from './people.ts';
-import { CHAPTERS } from './story.ts';
+import { CHAPTERS, LAMP } from './story.ts';
+import { THINGS2, WALLS2, ORDER2, back2, outside } from './lamphouse.ts';
 const slim = `stroke="${INK}" stroke-width="1.500" stroke-linejoin="round"`;
 const web = (x: number, y: number, s = 1, flip = 1) => `<g transform="translate(${x} ${y}) scale(${s * flip} ${s})"><path d="M0 0H30M0 0V30M0 0L22 22M0 12Q8 10 12 0M0 22Q16 20 22 0" fill="none" stroke="#fff" stroke-width="1.200" opacity=".45"/></g>`;
+/** The ninety flags: one has a crab on it, as Juno says. */
+const crab = (x: number, y: number) => `<path d="M${x - 3.500} ${y}Q${x} ${y - 3.500} ${x + 3.500} ${y}Q${x} ${y + 4} ${x - 3.500} ${y}ZM${x - 4} ${y - 1}l-1.500 -2M${x + 4} ${y - 1}l1.500 -2" fill="#fff6e4" stroke="#fff6e4" stroke-width="1" stroke-linecap="round"/>`;
 const sheet = (d: string) => p(d, '#ddd2c4');
 /** Where each room sits in the whole picture: its left edge and top. All are 340 by 205. */
-export const ROOMS: [number, number][] = [[15, 475], [365, 475], [15, 260], [365, 260], [190, 45]];
+export const ROOMS: [number, number][] = [[15, 475], [365, 475], [15, 260], [365, 260], [190, 45], [15, 690], [365, 690], [15, 475], [190, 260], [365, 475], [190, 45]];
 export const SIZE = [720, 700];
 
-type Pair = [before: () => string, after: () => string];
+export type Pair = [before: () => string, after: () => string];
 const THINGS: Record<string, Pair> = {
+  ...THINGS2,
   // The Front Desk
   window: [
     () => box(34, 26, 92, 84, 4, '#6f7f86') + line('M80 28V108M36 66H124', INK, 3) + p('M26 44L132 34V48L26 58Z', C.dark) + p('M28 76L134 86V99L26 90Z', C.dark) + web(36, 28),
@@ -82,7 +86,7 @@ const THINGS: Record<string, Pair> = {
   // Opening Day
   bunting: [
     () => line('M30 88Q50 132 104 126', '#8a7a78', 2) + line('M170 -4Q177 22 168 44', '#8a7a78', 2) + p('M66 116L78 121L69 131Z', '#9a8d88', slim),
-    () => { const one = (x0: number, y0: number, x1: number, y1: number) => line(`M${x0} ${y0}Q${(x0 + x1) / 2 + 8} ${(y0 + y1) / 2 + 14} ${x1} ${y1}`, INK, 1.8) + Array.from({ length: 8 }, (_, i) => { const t = (i + 0.7) / 8.400, q = 1 - t, mx = (x0 + x1) / 2 + 8, my = (y0 + y1) / 2 + 14, x = q * q * x0 + 2 * q * t * mx + t * t * x1, y = q * q * y0 + 2 * q * t * my + t * t * y1; return p(`M${x - 7} ${y - 1}H${x + 7}L${x} ${y + 14}Z`, [C.rust, C.gold, C.teal, C.rose, C.sage, C.navy][i % 6], slim); }).join(''); return one(30, 88, 166, -3) + one(310, 88, 174, -3); },
+    () => { const one = (x0: number, y0: number, x1: number, y1: number) => line(`M${x0} ${y0}Q${(x0 + x1) / 2 + 8} ${(y0 + y1) / 2 + 14} ${x1} ${y1}`, INK, 1.8) + Array.from({ length: 8 }, (_, i) => { const t = (i + 0.7) / 8.400, q = 1 - t, mx = (x0 + x1) / 2 + 8, my = (y0 + y1) / 2 + 14, x = q * q * x0 + 2 * q * t * mx + t * t * x1, y = q * q * y0 + 2 * q * t * my + t * t * y1; return p(`M${x - 7} ${y - 1}H${x + 7}L${x} ${y + 14}Z`, [C.rust, C.gold, C.teal, C.rose, C.sage, C.navy][i % 6], slim) + (x1 > 150 && x0 > 200 && i === 3 ? `<g data-secret="crab">${crab(x, y + 4)}<circle cx="${x}" cy="${y + 5}" r="17" fill="#fff" opacity="0"/></g>` : ''); }).join(''); return one(30, 88, 166, -3) + one(310, 88, 174, -3); },
   ],
   tea: [
     () => sheet('M22 186Q24 152 34 148Q66 138 98 148Q108 154 110 186Q98 178 88 186Q76 178 66 186Q52 178 44 186Q32 178 22 186Z'),
@@ -97,7 +101,7 @@ const THINGS: Record<string, Pair> = {
     () => `<circle cx="170" cy="108" r="74" fill="#fff0b3" opacity=".35" class="glow"/>` + box(118, 56, 104, 104, 4, C.gold) + box(126, 64, 88, 88, 0, C.cream, slim) + `<rect x="130" y="68" width="80" height="80" fill="none" stroke="${C.teal}" stroke-width="2.500" stroke-dasharray="3 2.500"/>` + [C.rose, C.sky, C.sage, C.gold, C.cream, C.plum, C.teal, C.rose, C.sky].map((c, i) => { const x = 136 + (i % 3) * 23, y = 74 + Math.floor(i / 3) * 23; return `<rect x="${x}" y="${y}" width="22" height="22" fill="${c}" ${slim}/>` + stitched(i === 4 ? ['r.r', 'rrr', '.r.'] : i % 2 ? ['.r.', 'rrr', '.r.'] : ['r.r', '.r.', 'r.r'], { r: i === 4 ? C.rust : i % 2 ? C.cream : C.navy }, x + 11.500, y + 11.500, i === 4 ? 5.500 : 4); }).join(''),
   ],
 };
-const WALLS = [['#a9c3b2', '#c39a6d'], ['#e8c0ba', '#bd8f66'], ['#d8b98a', '#a97b55'], ['#9db3c4', '#b58a62'], ['#e9d3a2', '#c39a6d']];
+const WALLS = [['#a9c3b2', '#c39a6d'], ['#e8c0ba', '#bd8f66'], ['#d8b98a', '#a97b55'], ['#9db3c4', '#b58a62'], ['#e9d3a2', '#c39a6d'], ...WALLS2];
 function pattern(ch: number) {
   let out = '';
   for (let y = 14; y < 160; y += 26) for (let x = ch === 3 ? 170 : 12; x < 336; x += 26) out += ch === 0 ? `<path d="M${x} ${y}v14" stroke="#fff" stroke-width="3" opacity=".22"/>` : ch === 1 ? `<path d="M${x} ${y}l5 5m0 -5l-5 5" stroke="#c8747f" stroke-width="1.600" opacity=".5"/>` : ch === 2 ? `<circle cx="${x}" cy="${y}" r="2.400" fill="#fff" opacity=".35"/>` : ch === 3 ? `<path d="M${x - 5} ${y}h10v13h-10z" fill="none" stroke="#fff" stroke-width="1.400" opacity=".3"/>` : '';
@@ -106,16 +110,17 @@ function pattern(ch: number) {
 /** One room, in its own 340 by 205 space. */
 export function room(ch: number, done: string[], fresh = '') {
   const [wall, floor] = WALLS[ch], tasks = CHAPTERS[ch].tasks, left = tasks.filter(t => !done.includes(t.id)).length;
-  const order = ch === 0 ? ['window', 'rug', 'lamp', 'desk'] : ch === 2 ? ['curtain', 'fire', 'chair', 'catbed'] : ch === 4 ? ['sampler', 'bunting', 'tea', 'sign'] : tasks.map(t => t.id);
+  const order = ch === 0 ? ['window', 'rug', 'lamp', 'desk'] : ch === 2 ? ['curtain', 'fire', 'chair', 'catbed'] : ch === 4 ? ['sampler', 'bunting', 'tea', 'sign'] : ORDER2[ch] ?? tasks.map(t => t.id);
   const things = order.map(id => { const on = done.includes(id); return `<g class="thing${id === fresh ? ' fresh' : ''}" data-id="${id}">${THINGS[id][on ? 1 : 0]()}</g>`; }).join('');
-  const back = ch === 4 ? '' : `<rect width="340" height="205" fill="${wall}"/>${pattern(ch)}`;
+  const back = ch === 4 ? '' : ch >= LAMP ? back2(ch, wall) : `<rect width="340" height="205" fill="${wall}"/>${pattern(ch)}`;
   const boards = `<rect x="${ch === 4 ? -175 : 0}" y="172" width="${ch === 4 ? 690 : 340}" height="33" fill="${floor}"/><path d="M${ch === 4 ? -175 : 0} 172H${ch === 4 ? 515 : 340}" stroke="${INK}" stroke-width="3"/><path d="M0 183H120M150 183H340M40 194H230M260 194H340" stroke="${INK}" stroke-width="1" opacity=".25"/>`;
   const sleepy = ch === 0 && done.length > 0 && !done.includes('catbed') ? g(318, 176, 0.72, cat()) : '';
   return back + boards + things + sleepy + (left ? `<rect x="${ch === 4 ? -175 : 0}" width="${ch === 4 ? 690 : 340}" height="205" fill="#3b2b40" opacity="${(left * 0.055).toFixed(3)}"/>` : '');
 }
-/** The whole building. `now` is the chapter being worked on; later rooms stay in the dark. */
-export function house(done: string[], now: number, fresh = '') {
-  const rooms = ROOMS.map(([x, y], ch) => {
+/** One of the two buildings: 0 is the library, 1 the Lamp House. `now` is the chapter being worked on; later rooms stay in the dark. */
+export function house(done: string[], now: number, fresh = '', which = 0) {
+  if (which) return outside(done, ROOMS.slice(LAMP).map(([x, y], i) => [x, y, room(i + LAMP, done, fresh) + (i + LAMP > now ? '<rect width="340" height="205" fill="#33253a" opacity=".22"/>' : '')]));
+  const rooms = ROOMS.slice(0, LAMP).map(([x, y], ch) => {
     const inside = `<g transform="translate(${x} ${y})">${room(ch, done, fresh)}${ch > now ? `<rect x="${ch === 4 ? -175 : 0}" y="-20" width="${ch === 4 ? 690 : 340}" height="225" fill="#33253a" opacity=".22"/>` : ''}</g>`;
     return ch === 4 ? `<g clip-path="url(#attic)"><rect width="720" height="260" fill="${WALLS[4][0]}"/><path d="M360 30L180 260M360 30L540 260M360 30V260" stroke="#b98d55" stroke-width="5" opacity=".35"/>${inside}</g>` : `<g clip-path="url(#room${ch})">${inside}</g><rect x="${x}" y="${y}" width="340" height="205" fill="none" stroke="${INK}" stroke-width="3"/>`;
   }).join('');

@@ -68,6 +68,62 @@ const list: [string, string, string, Shape, number, number, number, number][] = 
   ['cart', 'food cart', 'food carts', 'box', 2.5, 2.5, 1.6, 4],
   ['stall', 'market stall', 'market stalls', 'box', 3.0, 3.0, 2.2, 5],
   ['arch', 'moon gate', 'moon gates', 'box', 4.2, 4.0, 1.5, 6],
+  // lookalikes: the same thing in another colour
+  ['redapple', 'red apple', 'red apples', 'ball', 0.95, 0.95, 0.95, 2],
+  ['bluemug', 'blue mug', 'blue mugs', 'can', 1.1, 1.05, 1.1, 2],
+  ['bluerobot', 'blue robot', 'blue robots', 'box', 1.35, 1.9, 1.05, 3],
+  ['goldcat', 'golden cat', 'golden cats', 'box', 1.4, 1.9, 1.25, 3],
+  // walled garden
+  ['acorn', 'acorn', 'acorns', 'can', 0.52, 0.66, 0.52, 1],
+  ['daisy', 'daisy', 'daisies', 'can', 0.66, 0.5, 0.66, 1],
+  ['radish', 'radish', 'radishes', 'can', 0.56, 0.72, 0.56, 1],
+  ['mushroom', 'mushroom', 'mushrooms', 'can', 1.05, 1.0, 1.05, 2],
+  ['flowerpot', 'flower pot', 'flower pots', 'can', 1.05, 1.5, 1.05, 2],
+  ['gnome', 'garden gnome', 'garden gnomes', 'can', 0.95, 1.7, 0.95, 2],
+  ['reeds', 'clump of reeds', 'clumps of reeds', 'can', 1.1, 2.0, 1.1, 2],
+  ['wateringcan', 'watering can', 'watering cans', 'box', 1.8, 1.4, 0.95, 3],
+  ['pumpkin', 'pumpkin', 'pumpkins', 'can', 1.75, 1.35, 1.75, 3],
+  ['leaves', 'pile of leaves', 'piles of leaves', 'can', 1.9, 1.05, 1.9, 3],
+  ['barrow', 'wheelbarrow', 'wheelbarrows', 'box', 2.7, 1.3, 1.4, 4],
+  ['rosebush', 'rose bush', 'rose bushes', 'can', 2.2, 2.0, 2.2, 4],
+  ['beehive', 'beehive', 'beehives', 'can', 2.5, 2.7, 2.5, 5],
+  ['oak', 'little oak', 'little oaks', 'can', 3.4, 4.4, 3.4, 6],
+  ['shed', 'garden shed', 'garden sheds', 'box', 3.5, 3.7, 2.8, 6],
+  ['fountain', 'fountain', 'fountains', 'can', 4.2, 3.0, 4.2, 7],
+  // lost property
+  ['button', 'button', 'buttons', 'can', 0.66, 0.2, 0.66, 1],
+  ['key', 'brass key', 'brass keys', 'box', 1.0, 0.2, 0.46, 1],
+  ['glove', 'odd glove', 'odd gloves', 'box', 0.9, 0.28, 0.72, 1],
+  ['mouse', 'wind-up mouse', 'wind-up mice', 'box', 0.72, 0.62, 1.0, 1],
+  ['hat', 'bowler hat', 'bowler hats', 'can', 1.15, 0.7, 1.15, 2],
+  ['camera', 'old camera', 'old cameras', 'box', 1.15, 0.95, 0.75, 2],
+  ['umbrella', 'umbrella', 'umbrellas', 'box', 2.5, 0.42, 0.46, 2],
+  ['redcase', 'red suitcase', 'red suitcases', 'box', 1.95, 1.45, 0.8, 3],
+  ['bluecase', 'blue suitcase', 'blue suitcases', 'box', 1.95, 1.45, 0.8, 3],
+  ['globe', 'globe', 'globes', 'can', 1.45, 1.95, 1.45, 3],
+  ['carton', 'cardboard box', 'cardboard boxes', 'box', 1.7, 1.25, 1.5, 3],
+  ['gramophone', 'gramophone', 'gramophones', 'box', 1.9, 2.4, 1.7, 4],
+  ['trunk', 'travel trunk', 'travel trunks', 'box', 2.8, 1.7, 1.7, 4],
+  ['armchair', 'armchair', 'armchairs', 'box', 2.8, 2.6, 2.4, 5],
+  ['tallclock', 'grandfather clock', 'grandfather clocks', 'box', 1.7, 4.5, 1.3, 5],
+  ['wardrobe', 'wardrobe', 'wardrobes', 'box', 3.4, 4.0, 1.9, 6],
+  ['piano', 'piano', 'pianos', 'box', 3.7, 2.7, 2.0, 6],
+  // snow village
+  ['snowball', 'snowball', 'snowballs', 'ball', 0.6, 0.6, 0.6, 1],
+  ['bauble', 'bauble', 'baubles', 'ball', 0.62, 0.62, 0.62, 1],
+  ['gingerbread', 'gingerbread star', 'gingerbread stars', 'can', 0.78, 0.2, 0.78, 1],
+  ['cocoa', 'cup of cocoa', 'cups of cocoa', 'can', 1.05, 1.1, 1.05, 2],
+  ['present', 'present', 'presents', 'box', 1.1, 1.05, 1.1, 2],
+  ['skates', 'pair of skates', 'pairs of skates', 'box', 1.2, 0.95, 0.9, 2],
+  ['snowman', 'snowman in blue', 'snowmen in blue', 'can', 1.55, 2.3, 1.55, 3],
+  ['redsnowman', 'snowman in red', 'snowmen in red', 'can', 1.55, 2.3, 1.55, 3],
+  ['drift', 'snow heap', 'snow heaps', 'can', 1.95, 1.0, 1.95, 3],
+  ['sledge', 'sledge', 'sledges', 'box', 2.7, 1.0, 1.25, 4],
+  ['snowlamp', 'street lamp', 'street lamps', 'can', 1.3, 3.8, 1.3, 4],
+  ['fir', 'fir tree', 'fir trees', 'can', 2.7, 4.2, 2.7, 5],
+  ['sleigh', 'sleigh', 'sleighs', 'box', 3.4, 2.1, 1.8, 5],
+  ['cabin', 'log cabin', 'log cabins', 'box', 3.6, 3.5, 3.0, 6],
+  ['bandstand', 'bandstand', 'bandstands', 'can', 4.4, 4.2, 4.4, 7],
   // specials
   ['bomb', 'bomb', 'bombs', 'can', 0.86, 0.86, 0.86, 1],
   ['clock', 'alarm clock', 'alarm clocks', 'can', 0.9, 1.0, 0.7, 1],
@@ -75,5 +131,7 @@ const list: [string, string, string, Shape, number, number, number, number][] = 
 ];
 export const KINDS: Record<string, Kind> = Object.fromEntries(list.map(([id, name, many, shape, w, h, d, size]) =>
   [id, { id, name, many, shape, w, h, d, size, xp: ['bomb', 'clock', 'magnet'].includes(id) ? 0 : XP[size] }]));
+/** Things that can hide something else inside. */
+export const COVERS = ['leaves', 'carton', 'drift'];
 /** Things too long to drop in flat: they have to be taken from one end. */
 export const isLong = (k: Kind) => k.shape === 'box' && k.w > RADII[k.size - 1] * 2;

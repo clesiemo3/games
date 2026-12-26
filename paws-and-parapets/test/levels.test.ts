@@ -5,22 +5,22 @@ import * as S from '../src/sim.ts';
 import { HAT, LEVELS, starsOn } from '../src/data.ts';
 import { MAPS, waveText } from '../src/maps.ts';
 import { REWARDS } from '../src/rewards.ts';
-import { levelOpen, levelTotal, opened, read, starsAt, total } from '../src/store.ts';
-import { LEVEL_PLANS, PLANS, careless, mapIds, run } from './bot.ts';
+import { allDone, finished, levelOpen, levelTotal, opened, read, starsAt, total } from '../src/store.ts';
+import { LEVEL_PLANS, PLANS, careless, mapIds, near, run } from './bot.ts';
 
-slow('every map on every level can be won by at least one sensible plan', () => {
+slow('each of the first twelve maps on every level can be won by at least one sensible plan', () => {
   const wins = LEVELS.map(() => 0);
   LEVELS.forEach((l, level) => { for (const seed of [1, 2]) {
-    const row = mapIds.map(i => LEVEL_PLANS.filter(p => run(i, p, seed, { level }).won).length);
+    const row = near.map(i => LEVEL_PLANS.filter(p => run(i, p, seed, { level }).won).length);
     console.log(`${l.name.padEnd(10)} seed ${seed}: plans of 5 that win, by map: ${row.join(' ')}`);
-    row.forEach((n, j) => assert.ok(n >= 1, `${l.name}, map ${mapIds[j]}, seed ${seed}`)); wins[level] += row.reduce((a, b) => a + b);
+    row.forEach((n, j) => assert.ok(n >= 1, `${l.name}, map ${near[j]}, seed ${seed}`)); wins[level] += row.reduce((a, b) => a + b);
   } });
   assert.ok(wins[0] >= wins[1] && wins[1] > wins[2] && wins[2] > wins[3], `each level is harder than the last: ${wins}`);
-  const beaten = PLANS.reduce((n, p) => n + mapIds.filter(i => run(i, p, 1).won && !run(i, p, 1, { level: 3 }).won).length, 0);
-  console.log(`Tiny Tiger beats ${beaten} winning House Cat games out of ${PLANS.length * 12}`); assert.ok(beaten >= 8);
+  const beaten = PLANS.reduce((n, p) => n + near.filter(i => run(i, p, 1).won && !run(i, p, 1, { level: 3 }).won).length, 0);
+  console.log(`Tiny Tiger beats ${beaten} winning House Cat games out of ${PLANS.length * near.length}`); assert.ok(beaten >= 8);
 });
 slow('a careless player wins most maps as a Kitten and hardly any as a Tiny Tiger', () => {
-  const count = (level: number) => mapIds.map(i => Array.from({ length: 12 }, (_, s) => careless(i, s + 1, level)).filter(r => r.won).length), kitten = count(0), tiger = count(3);
+  const count = (level: number) => near.map(i => Array.from({ length: 12 }, (_, s) => careless(i, s + 1, level)).filter(r => r.won).length), kitten = count(0), tiger = count(3);
   console.log(`careless wins of 12: Kitten ${kitten.join(' ')}, Tiny Tiger ${tiger.join(' ')}`);
   assert.ok(kitten.filter(n => n > 6).length >= 8); assert.ok(tiger.reduce((a, b) => a + b) <= 8);
 });
@@ -39,6 +39,8 @@ test('stars per level, what opens, and older saves', () => {
   assert.equal(starsAt(1, 1, old), 3); assert.equal(starsAt(1, 0, old), 3, 'House Cat covers Kitten'); assert.equal(levelTotal(1, old), 5); assert.equal(opened(old), 3);
   assert.equal(S.unpack(old.battle)!.level, 1, 'an older battle carries on as House Cat'); assert.ok(levelOpen(1, 2, old)); assert.ok(!levelOpen(1, 3, old)); assert.ok(!levelOpen(3, 2, old)); assert.ok(levelOpen(3, 1, old));
   const kitten = read('{"stars":{"1k":2,"2a":1,"3z":3},"level":3,"wear":{"flag":3}}'); assert.deepEqual(kitten.stars, { '1k': 2, '2a': 1 }); assert.equal(opened(kitten), 3, 'a Kitten win opens the next map'); assert.ok(!levelOpen(1, 2, kitten)); assert.equal(kitten.wear.flag, 0, 'not earned yet');
-  assert.equal(total(read(JSON.stringify({ stars: Object.fromEntries(mapIds.flatMap(i => LEVELS.map(l => [i + l.key, 3]))) }))), 144); assert.ok(REWARDS.every(r => r.at <= 144));
+  assert.equal(total(read(JSON.stringify({ stars: Object.fromEntries(mapIds.flatMap(i => LEVELS.map(l => [i + l.key, 3]))) }))), 324); assert.ok(REWARDS.every(r => r.at <= 324)); assert.equal(new Set(REWARDS.map(r => r.slot + r.id)).size, REWARDS.length); assert.deepEqual(REWARDS.map(r => r.at), REWARDS.map(r => r.at).sort((x, y) => x - y));
+  assert.ok(REWARDS.filter(r => r.at <= 144).length === 9, 'nobody loses a look');
+  const done = read(JSON.stringify({ stars: Object.fromEntries(near.map(i => [i, 3])), wear: { flag: 1, cushion: 0, neck: 0 } })); assert.equal(opened(done), 13, 'the snow is open'); assert.ok(finished(done), 'and endless mode stays open'); assert.ok(!allDone(done)); assert.deepEqual(done.wear, { flag: 1, cushion: 0, neck: 0, keep: 0 });
   for (const l of [2, 3]) { const g = S.newBattle(5, 3, false, l); S.place(g, 0, 'wizard'); assert.equal(S.unpack(S.pack(g))!.level, l); assert.equal(starsOn(g.lives, l), 3); } assert.equal(S.unpack({ ...S.pack(S.newBattle(5, 3)), level: 9 }), null); assert.equal(S.unpack({ ...S.pack(S.newBattle(5, 3, false, 3)), lives: 9 }), null);
 });

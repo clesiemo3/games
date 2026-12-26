@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Character sheet (development only)</title>
+<style>body{margin:0;background:#33406b;font:700 13px ui-rounded,system-ui;color:#fff;padding:8px}main{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}figure{margin:0;text-align:center;background:#ffffff22;border-radius:8px}svg{width:100%;max-height:200px}</style>
+<main id="m"></main>
+<script type="module">
+import { CATS } from './src/cats.ts';
+import { catLying, paw, catFace, dogFace, dogTrot, yarn, YARN, THINGS, icicle, hasTongue } from './src/art.ts';
+import { SCENES, BOX } from './src/scenes.ts';
+const f = (a, t) => `<figure>${a}<figcaption>${t}</figcaption></figure>`, part = new URLSearchParams(location.search).get('part') ?? 'pets', s = (box, a) => `<svg viewBox="${box}">${a}</svg>`;
+const whole = (id, mood) => s('-20 -6 140 130', `<path d="M-20 80H120V90H-20Z" fill="#a9763a"/>${catLying(id, mood)}<g transform="translate(24 80)">${paw(id)}</g><g transform="translate(78 80)">${paw(id)}</g>`);
+m.innerHTML = part === 'pets' ? CATS.map(c => f(whole(c.id, hasTongue(c.id) ? 'blep' : 'head'), c.name)).join('') + CATS.map(c => f(whole(c.id, 'shut'), 'asleep')).join('') + CATS.map(c => f(catFace(c.id), 'face')).join('')
+  + [0, 1, 2].flatMap(d => [0, 1].map(k => f(s('-60 -34 150 90', `<path d="M-60 50H90V56H-60Z" fill="#dfe8f8"/>${dogTrot(d, k ? 1 : 0, false)}`), ['Winston', 'Umbreon', 'Buster'][d]))).join('') + [0, 1, 2].flatMap(d => [f(s('-60 -34 150 90', dogTrot(d, 2, true)), 'happy'), f(dogFace(d), 'face')]).join('')
+  + CATS.map(c => f(s('-12 -12 24 24', yarn(YARN[c.id])), c.trick)).join('') + Object.entries(THINGS).map(([k, a]) => f(s('-28 -26 56 64', a), k)).join('') + f(s('-28 -4 56 64', icicle(50)), 'ice')
+  : SCENES.map((c, i) => f(s(`${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}`, `${c.art}${c.lamps.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c.glow}"/>`).join('')}<rect width="400" height="560" fill="none" stroke="#fff6"/>`), i)).join('');
+if (part !== 'pets') { m.style.gridTemplateColumns = 'repeat(3,1fr)'; document.querySelectorAll('svg').forEach(e => { e.style.maxHeight = '620px'; }); }
+</script>

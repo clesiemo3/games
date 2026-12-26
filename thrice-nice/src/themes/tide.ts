@@ -1,5 +1,5 @@
 import type { Theme } from './theme.ts';
-import { box, chance, clipped, dot, down, glow, ring, shape, shine, stroke, TAU } from './kit.ts';
+import { box, chance, clipped, dot, down, glow, mirrored, ring, shape, shine, stroke, TAU } from './kit.ts';
 const FAN = 'M-12 33 C-30 26 -46 4 -42 -12 C-40 -22 -31 -21 -29 -25 C-25 -34 -16 -31 -12 -34 C-6 -40 6 -40 12 -34 C16 -31 25 -34 29 -25 C31 -21 40 -22 42 -12 C46 4 30 26 12 33Z';
 const FISH = 'M-43 -20 C-32 -17 -27 -10 -22 -6 C-12 -24 6 -29 20 -24 C36 -18 44 -6 44 1 C44 9 34 21 20 26 C6 30 -12 24 -22 9 C-27 13 -32 20 -43 23 C-39 9 -39 -7 -43 -20Z';
 const GLASS = 'M-14 -40 C-4 -45 20 -38 31 -28 C41 -19 43 10 37 21 C31 33 8 42 -6 40 C-22 38 -39 24 -41 10 C-43 -6 -27 -34 -14 -40Z';
@@ -54,8 +54,9 @@ export const tide: Theme = {
   ],
   words: {
     zip: 'Swift Current', puff: 'Big Splash', wild: 'Rainbow Pearl', cover: 'sand', block: 'barnacle rocks', lock: 'seaweed', item: 'message bottle', items: 'message bottles',
+    crates: 'sand pails', bells: "ship's bells", guests: 'little crabs', spots: 'rock pools', belt: 'the current', fill: 'Fill the sand pails', ring: "Ring the ship's bells", catch: 'Send the crabs home', serve: 'Fill the rock pools',
     uncover: 'Wash away the sand', unblock: 'Break the barnacle rocks', bring: 'Float the bottles down to the beach',
-    chapters: ['Low Tide', 'Sandy Shallows', 'Barnacle Point', 'Seaweed Bay', 'High Tide'],
+    chapters: ['Low Tide', 'Sandy Shallows', 'Barnacle Point', 'Seaweed Bay', 'High Tide', 'Pail and Spade', 'Boardwalk', 'The Current', 'Long Jetty', 'Crab Cove', 'Kelp Forest', 'Ship Bells', 'Coral Garden', 'The Deep Blue'],
     cheers: ['Splish!', 'Swell!', 'Splendid!', 'Making waves!', 'Sea-sational!'], mix: 'The tide turns', win: 'High tide!', lose: 'The tide went out',
   },
   zip(c) { // a rushing current
@@ -95,6 +96,26 @@ export const tide: Theme = {
     shape(c, box(-49, -49, 98, 98, 14), level > 1 ? '#dba552' : '#f3d795');
     for (const y of [-30, 0, 30]) stroke(c, `M-38 ${y} q12 -8 25 0 t25 0 t24 0`, level > 1 ? '#b87f33' : '#e2ba69', level > 1 ? 6 : 4);
     for (let i = 0; i < 8; i++) dot(c, -42 + chance(i) * 84, -42 + chance(i + 20) * 84, 2, level > 1 ? '#f5d694' : '#fff2cb');
+  },
+  crate(c) { // a sand pail
+    stroke(c, 'M-38 -30 C-34 -52 34 -52 38 -30', '#c23c55', 7);
+    shape(c, 'M-44 -30 H44 L34 42 Q0 50 -34 42Z', down(c, -30, 46, '#ff9aa6', '#ee5a72'), '#7a1f34', 6);
+    shape(c, box(-48, -38, 96, 13, 6), '#ffd1d6', '#7a1f34', 5);
+  },
+  bell(c) { // a ship's bell
+    shape(c, box(-30, -44, 60, 11, 5), '#9a6a3c', '#3f2410', 5);
+    stroke(c, 'M0 -34 V-28', '#6d4712', 8);
+    shape(c, 'M0 -30 C24 -30 22 -4 27 10 C30 20 40 22 40 31 H-40 C-40 22 -30 20 -27 10 C-22 -4 -24 -30 0 -30Z', down(c, -30, 31, '#ffeeb0', '#e8a93a', '#a96c17'), '#5a3a0a', 6);
+    stroke(c, 'M-31 20 H31', '#8a5a10', 4); dot(c, 0, 37, 8, '#c9861a', '#5a3a0a', 4); shine(c, -13, -8, 5, 12, 0.15, 0.7);
+  },
+  guest(c) { // a little crab
+    mirrored(c, () => {
+      stroke(c, 'M-24 14 L-42 18 L-44 30 M-20 24 L-32 36 L-30 45 M-24 2 L-40 -4', '#7c1d18', 7);
+      shape(c, 'M-24 -14 C-46 -14 -50 -36 -36 -44 L-34 -30 L-24 -42 C-12 -32 -14 -16 -24 -14Z', '#ff6a4d', '#7c1d18', 5);
+      dot(c, -10, -18, 8, '#fff', '#7c1d18', 4); dot(c, -9, -18, 4, '#2a0d0a');
+    });
+    dot(c, 0, 12, 31, down(c, -12, 36, '#ff8e6a', '#e8432f'), '#7c1d18', 6, 24);
+    stroke(c, 'M-9 16 Q0 25 9 16', '#5a120e', 4.5);
   },
   background(c, w, h) {
     c.fillStyle = down(c, 0, h, '#c8f5ee', '#74d6dc', '#3bb0c6', '#2b93b4'); c.fillRect(0, 0, w, h);

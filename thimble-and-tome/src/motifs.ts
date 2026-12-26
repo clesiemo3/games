@@ -13,6 +13,14 @@ export const MOTIFS: { name: string; rows: string[] }[] = [
   { name: 'Strawberry', rows: ['...ss....', '.sssssss.', '..rrsrr..', '.rrrrrrr.', '.ryrryrr.', '.rrrrrrr.', '..rryrr..', '...rrr...'] },
   { name: 'Night Shift Moon', rows: ['...yyy..w', '..yyy....', '.yyy..w..', '.yyy.....', '.yyy....w', '..yyy....', '...yyyy..', 'w...yy...'] },
   { name: 'Rainbow Bridge', rows: ['...rrr...', '.rrooorr.', 'rrooyoorr', 'royysyyor', 'oys...syo', 'ys.....sy', 's.......s', 'nnnnnnnnn'] },
+  { name: 'The Lamp House', rows: ['y..rrr..y', '.y.yky.y.', '...www...', '...rrr...', '...www...', '...rrr...', '..wwkww..', 'sssssssss'] },
+  { name: 'One of the Sheep', rows: ['..www....', '.wwwwwwkk', 'wwwwwwwkk', 'wwwwwwww.', '.wwwwww..', '..k..k...', '..k..k...', 'sssssssss'] },
+  { name: 'Watering Can', rows: ['....nnn..', 'n...n..n.', 'nn.nnnnn.', '.nnnnnnnn', '..nnnnnnn', '...nnnnn.', '...nnnnn.', '.........'] },
+  { name: 'Bee', rows: ['...ww.ww.', '...ww.ww.', '....www..', '.kykykyk.', 'kkykykykk', '.kykykyk.', '.........', '..y...y..'] },
+  { name: 'Clock Key', rows: ['.yyy.yyy.', 'yy.yyy.yy', 'yy.yyy.yy', '.yyy.yyy.', '....y....', '....y....', '....yyy..', '....yyy..'] },
+  { name: 'One Mitten', rows: ['..rrrr...', '.rrrrrr..', '.rwrrwr..', '.rrrrrr.r', '.rwrrwrrr', '.rrrrrrr.', '.rrrrrr..', '.wwwwww..'] },
+  { name: 'The Round Goldfish', rows: ['..o......', '..ooooo.o', '.oooooooo', 'okoooooo.', 'oooooooo.', '.oooooooo', '..ooooo.o', '...o.....'] },
+  { name: 'Kettle', rows: ['...kkk...', '..k...k..', '.tttttt.t', 'tttttttt.', 'ttwttttt.', 'ttttttt..', '.ttttt...', 'rryryryrr'] },
 ];
 const KEY: Record<string, string> = { r: C.rust, t: C.teal, y: C.gold, n: C.navy, s: '#7d9f66', w: '#b9a78c', k: INK, o: '#dd8645', p: C.rose, b: C.dark };
 /** One picture on cloth. `part` from 0 to 1 says how much is stitched; the rest shows as faint dots, like a chart. */

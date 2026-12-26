@@ -1,14 +1,15 @@
 // Everything saved on this device. It is only sent anywhere if the player signs in (`saves` in main.ts) or includes it in a problem report (`reports`).
 import { revive, type State } from './rules.ts';
 import { LEVELS } from './levels.ts';
+import { cleanFeats } from '../../shared/feats.ts';
 export type Mode = 'level' | 'endless' | 'daily';
 export type Run = { mode: Mode; level: number; extra: number; date: string; gifts: number; state: State };
 export type Save = {
   v: 1; theme: string; sound: boolean; stars: number[]; runs: Partial<Record<Mode, Run>>; helpers: { poke: number; stir: number };
-  tries: number[]; losses: number[]; endless: number; days: Record<string, number>; taught: string[];
+  tries: number[]; losses: number[]; endless: number; days: Record<string, number>; taught: string[]; feats: string[];
 };
 export const KEY = 'thrice-nice-1', MOST = 9;
-export const blank = (): Save => ({ v: 1, theme: 'bakery', sound: true, stars: LEVELS.map(() => 0), runs: {}, helpers: { poke: 1, stir: 1 }, tries: LEVELS.map(() => 0), losses: LEVELS.map(() => 0), endless: 0, days: {}, taught: [] });
+export const blank = (): Save => ({ v: 1, theme: 'bakery', sound: true, stars: LEVELS.map(() => 0), runs: {}, helpers: { poke: 1, stir: 1 }, tries: LEVELS.map(() => 0), losses: LEVELS.map(() => 0), endless: 0, days: {}, taught: [], feats: [] });
 
 const word = (v: unknown): v is string => typeof v === 'string' && /^[\w-]{1,30}$/.test(v); // a save can come from somebody else's report
 /** Turns whatever was saved into a save that works, dropping only the damaged parts. */
@@ -25,6 +26,7 @@ export function repair(text: string | null): Save {
   s.endless = count(raw.endless, 1e12);
   if (raw.days && typeof raw.days === 'object') for (const [d, n] of Object.entries(raw.days)) if (/^\d{4}-\d\d-\d\d$/.test(d) && count(n, 1e9)) s.days[d] = count(n, 1e9);
   if (Array.isArray(raw.taught)) s.taught = raw.taught.filter(word).slice(0, 40);
+  s.feats = cleanFeats(raw.feats);
   for (const mode of ['level', 'endless', 'daily'] as const) {
     const r = raw.runs?.[mode], state = r && revive(r.state);
     if (state && (mode !== 'level' || (Number.isInteger(r.level) && r.level >= 0 && r.level < LEVELS.length)))

@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ENEMIES, MAX_SQUAD, POWERS, noUpgrades } from '../src/data.ts';
+import { BOSSES, ENEMIES, MAX_SQUAD, POWERS, noUpgrades } from '../src/data.ts';
+import type { BossId } from '../src/data.ts';
 import { Sim } from '../src/sim.ts';
 import type { Course, Gate, Item, Placed } from '../src/sim.ts';
-import { STAGES, buildEndless, buildStage } from '../src/stages.ts';
+import { CHAPTERS, STAGES, buildEndless, buildStage } from '../src/stages.ts';
 import { play, sensible } from './players.ts';
 
 const road = (items: Item[], start = 10, length = 80): Course => ({ items, length, coins: 100, start });
@@ -51,7 +52,7 @@ test('the run ends soon after the last thing on the road, and empty road hurries
   STAGES.forEach((d, i) => { for (let k = 1; k <= 4; k++) {
     let idle = 0, worst = 0;
     const s = play(buildStage(i, k), { start: 5, damage: 5, rate: 5, gates: 5 }, k, sensible, 400, q => {
-      const near = (z: number) => z > -1.5 && z < 38, busy = q.boss || q.time < 2 || q.foes.items.slice(0, q.foes.n).some(f => near(f.z)) || q.gates.some(g => !g.used && near(g.z)) || q.crates.some(c => near(c.z)) || q.tokens.some(t => near(t.z));
+      const near = (z: number) => z > -1.5 && z < 38, busy = q.boss || q.time < 2 || q.foes.items.slice(0, q.foes.n).some(f => near(f.z)) || q.gates.some(g => !g.used && near(g.z)) || q.crates.some(c => near(c.z)) || q.tokens.some(t => near(t.z)) || q.spills.some(p => p.z + p.len > -1.5 && p.z < 38);
       idle = busy ? 0 : idle + 1 / 60; worst = Math.max(worst, idle);
     });
     if (s.state === 'won') { assert.ok(idle < 1, `${d.name} ended after ${idle}s of nothing`); assert.ok(worst < 2.6, `${d.name}: ${worst.toFixed(1)}s with nothing to do`); }
@@ -103,7 +104,7 @@ test('marked ground hurts only those standing on it, after a warning of at least
   }
 });
 test('every attack leaves room to stand, however big the crowd', () => {
-  for (const id of ['crank', 'wobble', 'gnorbert', 'tock'] as const) {
+  for (const id of Object.keys(BOSSES) as BossId[]) {
     const s = new Sim(road([{ at: 20, is: 'boss', id, hp: 1e9 }]), noUpgrades(), 3); let seen = 0;
     run(s, 38, () => {
       s.squad = 400; const now = s.strips.filter(k => k.t <= k.warn); if (!now.length) return; seen++;
@@ -124,10 +125,11 @@ test('the same seed gives the same run', () => {
   const go = () => { const s = play(buildStage(6, 3), noUpgrades(), 5, sensible); return [s.state, s.squad, s.kills, s.dist, s.time]; };
   assert.deepEqual(go(), go());
 });
-test('every stage is well formed: in order, on the road, a boss on every fourth', () => {
-  assert.equal(STAGES.length, 16);
+test('every stage is well formed: in order, on the road, bosses where the chapters end', () => {
+  assert.equal(STAGES.length, 40);
+  assert.deepEqual(CHAPTERS.flatMap(c => Array.from({ length: c.to - c.from + 1 }, (_, k) => c.from + k)), STAGES.map((_, i) => i), 'each stage in one chapter');
   STAGES.forEach((d, i) => {
-    const c = buildStage(i, 9); assert.equal(!!d.boss, i % 4 === 3);
+    const c = buildStage(i, 9); assert.equal(!!d.boss, i < 20 ? i % 4 === 3 : [25, 31, 35, 39].includes(i), d.name); assert.equal(!!d.boss, d.beats.endsWith('B'));
     c.items.forEach((it, k) => { if (k) assert.ok(it.at >= c.items[k - 1]!.at); if ('x' in it) assert.ok(Math.abs(it.x) <= 5.5, `${d.name} ${it.x}`); if ('hp' in it) assert.ok(it.hp > 0); });
     assert.ok(c.items.at(-1)!.at <= c.length); assert.ok(c.items.length < 900);
   });
@@ -136,4 +138,22 @@ test('the endless road keeps going without piling up', () => {
   const s = new Sim(buildEndless(), noUpgrades(), 4);
   for (let i = 0; i < 60 * 600; i++) { s.squad = 300; s.step(); s.news.length = 0; }
   assert.ok(s.dist > 1000); assert.ok(s.course.items.length < 2000); assert.ok(s.foes.n <= 480 && s.crates.length < 10 && s.gates.length < 6 && s.balls.n <= 40);
+});
+test('the newer toys: a fuse takes its neighbours along, a tinker hands out lids, a thief drops coins or gets away, a roller grows', () => {
+  const s = new Sim(road([]), noUpgrades(), 1); s.addFoe('fuse', 0, 20, 1); for (const x of [-1.6, 1.6]) s.addFoe('walker', x, 20.5, 1); run(s, 1.2, () => { s.bullets.items.forEach(b => { b.vx = 0; }); }); assert.equal(s.kills, 3); assert.equal(s.boom, 2);
+  const t = new Sim(road([], 1), noUpgrades(), 1); t.x = t.target = 4; t.addFoe('tinker', -4, 38, 1e6); t.addFoe('walker', -4, 36, 1e6); run(t, 1.5); assert.ok(t.foes.items.slice(0, 2).some(f => f.kind === 'walker' && f.armour > 0));
+  const caught = new Sim(road([], 30), noUpgrades(), 1); caught.addFoe('thief', 0, 30, 1); run(caught, 5, () => { caught.target = caught.foes.n ? caught.foes.items[0]!.x : 0; }); assert.equal(caught.found, 6);
+  const gone = new Sim(road([]), noUpgrades(), 1); gone.addFoe('thief', 0, 30, 1e6); run(gone, 14); assert.equal(gone.foes.n, 0); assert.equal(gone.found, 0); assert.equal(gone.squad, 10, 'a thief hurts nobody');
+  const o = new Sim(road([]), noUpgrades(), 1); o.target = 4; o.addFoe('roller', -4, 38, 1); const was = o.foes.items[0]!.hp; run(o, 2); assert.ok(o.foes.items[0]!.hp > was * 1.2);
+});
+test('drawing pins hurt only those who stand on them', () => {
+  for (const [x, safe] of [[-2.5, true], [2.5, false]] as const) { const s = new Sim(road([{ at: 20, is: 'spill', x: 2.55, half: 2.3, len: 10 }], 40), noUpgrades(), 1); s.target = x; run(s, 6); assert.equal(s.squad === 40, safe); assert.ok(s.squad > 20); assert.equal(s.state, 'won'); }
+});
+test('a parcel shows what is inside once shot, and a star makes the popper better', () => {
+  const s = new Sim(road([{ at: 34, is: 'gates', gates: [{ op: 'mul', v: 2, x: -2.75, half: 1.5, wrap: 7 }, { op: 'div', v: 2, x: 2.75, half: 1.5, wrap: 7 }] }]), noUpgrades(), 1);
+  s.target = -2.75; run(s, 4); assert.equal(s.gates[0]!.gates[0]!.wrap, 0); assert.equal(s.gates[0]!.gates[1]!.wrap, 7); run(s, 1.5); assert.equal(s.squad, 20);
+  assert.equal(through({ op: 'star', v: 1 }).level, 1);
+});
+test('nothing hurts The Ad while it counts down', () => {
+  const s = new Sim(road([{ at: 20, is: 'boss', id: 'advert', hp: 1e6 }], 60), noUpgrades(), 1); while (!s.boss?.guard) s.step(); run(s, 0.1); const hp = s.boss!.hp; run(s, 2.5, () => { s.target = s.boss!.x; s.squad = 60; }); assert.equal(s.boss!.hp, hp); run(s, 2, () => { s.target = s.boss!.x; s.squad = 60; }); assert.ok(s.boss!.hp < hp);
 });

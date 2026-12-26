@@ -6,6 +6,8 @@ import * as V from '../pocket-void/node_modules/three';
 import { catPicture, dogPicture } from '../catnap-quilt/src/art.ts';
 import { heroPicture } from '../paws-and-parapets/src/art-heroes.ts';
 import { foePicture } from '../paws-and-parapets/src/art-foes.ts';
+import { foePicture as monster } from '../catnaps-and-catacombs/src/art-monsters.ts';
+import { dogTrot } from '../good-fetch/src/art.ts';
 import { portrait as visitor } from '../thimble-and-tome/src/people.ts';
 import { THEMES } from '../thrice-nice/src/themes/index.ts';
 import { enemyShapes, portrait as soldier } from '../as-advertised/src/models.ts';
@@ -38,7 +40,7 @@ const CAST: [string, number, number, number, number][] = [
   [heroPicture('wizard', -1, true), 112, 118, 214, -6],
   [visitor('odile'), 312, 100, 170, 5],
   [toy(T, soldier(), Math.PI + 0.35), 478, 102, 218, -5],
-  [piece('starfish'), 632, 104, 146, 8],
+  [monster('goblin'), 632, 104, 172, 4],
   [toy(V, model('bear'), 0.3), 786, 100, 190, -4],
   [piece('mushroom'), 938, 98, 150, 7],
   [heroPicture('rogue'), 1092, 122, 212, 5],
@@ -48,7 +50,7 @@ const CAST: [string, number, number, number, number][] = [
   [toy(T, robots.walker, 0.3), 288, 528, 190, 6],
   [catPicture(3), 458, 532, 172, -4],
   [toy(V, model('duck'), 0.45), 636, 532, 160, 5],
-  [visitor('bram'), 796, 526, 168, -5],
+  [`<svg viewBox="-62 -38 130 130">${dogTrot(2, 1)}</svg>`, 790, 540, 210, -3],
   [foePicture('cucumber'), 938, 526, 178, 6],
   [heroPicture('fighter'), 1090, 516, 212, -3],
 ];

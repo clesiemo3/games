@@ -8,12 +8,14 @@ export type Theme = {
   pieces: { name: string; many: string; color: string; draw: Draw }[]; // six, each its own shape and colour
   words: {
     zip: string; puff: string; wild: string; cover: string; block: string; lock: string; item: string; items: string;
-    uncover: string; unblock: string; bring: string; // verbs for the goals
+    crates: string; bells: string; guests: string; spots: string; belt: string; // the newer things on a board, several of them
+    uncover: string; unblock: string; bring: string; fill: string; ring: string; catch: string; serve: string; // verbs for the goals
     chapters: string[]; cheers: string[]; mix: string; win: string; lose: string;
   };
   zip: Draw; puff: Draw; wild: Draw; item: Draw; lock: Draw;
   block: ((c: CanvasRenderingContext2D, level: number) => void);
   cover: ((c: CanvasRenderingContext2D, level: number) => void);
+  crate: Draw; bell: Draw; guest: Draw; // a crate has a window in the middle (about 46 wide) for the piece it wants
   background: (c: CanvasRenderingContext2D, w: number, h: number) => void;
   drift: { count: number; draw: (c: CanvasRenderingContext2D, t: number, seed: number, w: number, h: number) => void };
   sound: { wave: OscillatorType; root: number; scale: number[]; length: number; bend: number; echo: number; noise: number };

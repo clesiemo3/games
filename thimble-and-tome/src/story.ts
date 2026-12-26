@@ -1,18 +1,25 @@
 // The story: who comes in, what they ask for, what gets restored, and what is said. All original.
 import { units, type Kind, type Chain } from './items.ts';
-export type Who = 'odile' | 'bram' | 'noor' | 'fenn' | 'juno' | 'marta' | 'priya' | 'tomas';
+import { PART2 } from './story2.ts';
+export type Who = 'odile' | 'bram' | 'noor' | 'fenn' | 'juno' | 'marta' | 'priya' | 'tomas' | 'wilf' | 'ines' | 'roz';
+export type Gift = [Kind, number];
 export type Want = [Chain, number];
-export type Ask = { who: Who; wants: Want[]; line: string; thanks: string; gift?: [Kind, number] };
+export type Ask = { who: Who; wants: Want[]; line: string; thanks: string; gift?: Gift; /** A big order: the player picks one of two. */ pick?: [Gift, Gift]; /** The last chapter, counted from 0, in which this still makes sense. */ until?: number };
 export type Task = { id: string; name: string; share: number; says: [Who, string][]; gift?: [Kind, number]; shelf?: boolean };
 export type Chapter = { title: string; intro: [Who, string][]; asks: Ask[]; tasks: Task[] };
 
+/** The first chapter of the second part, in the Lamp House. */
+export const LAMP = 5;
 /** The request for the last square of the sampler: the sampler cannot be hung before it is made. */
-export const lastSquare = () => ASKS.length - 1;
+export const lastSquare = () => ASKS.findIndex(a => a.chapter === LAMP) - 1;
 export const PEOPLE: Record<Who, { name: string; job: string }> = {
   odile: { name: 'Odile', job: 'librarian' }, bram: { name: 'Bram', job: 'postman' }, noor: { name: 'Noor', job: 'student' },
   fenn: { name: 'Mr. Fenn', job: 'clock mender' }, juno: { name: 'Juno', job: 'age eight' }, marta: { name: 'Marta', job: 'baker' },
   priya: { name: 'Priya', job: 'night nurse' }, tomas: { name: 'Tomas', job: 'ferryman' },
+  wilf: { name: 'Wilf', job: 'shepherd' }, ines: { name: 'Ines', job: 'gardener' }, roz: { name: 'Roz', job: 'bookbinder' },
 };
+/** The chapter in which somebody first turns up. Everybody else is there from the start. */
+export const FROM: Partial<Record<Who, number>> = { wilf: 5, ines: 6, roz: 7 };
 const ask = (who: Who, wants: string, line: string, thanks: string, gift?: [Kind, number]): Ask =>
   ({ who, wants: wants.split(' ').map(w => { const [k, n] = w.split(':'); return [k as Chain, +n] as Want; }), line, thanks, ...(gift && { gift }) });
 
@@ -148,28 +155,32 @@ export const CHAPTERS: Chapter[] = [
         ['odile', 'Around the edge it says: "Take what you need. Mend what you can. Bring it back."'],
         ['fenn', 'And in the middle, sixty years on, one small new square. Yours.'],
         ['odile', 'You only came about the curtain. I do hope you will stay.'],
-        ['juno', 'We are starting another one! A long one! Every visitor adds a picture!']] },
+        ['juno', 'We are starting another one! A long one! Every visitor adds a picture!']], gift: ['wheel', 1] },
     ] },
+  ...PART2,
 ];
 export const TASKS = CHAPTERS.flatMap((c, chapter) => c.tasks.map(t => ({ ...t, chapter })));
 export const ASKS = CHAPTERS.flatMap((c, chapter) => c.asks.map(a => ({ ...a, chapter })));
 
 /** Thimbles for a request: more for harder things, but never so many that small ones feel pointless. */
-export const pay = (wants: Want[]) => Math.max(1, Math.round(Math.sqrt(wants.reduce((t, w) => t + units(w[1]), 0)) * 1.2));
+export const pay = (wants: Want[]) => Math.max(1, Math.round(Math.sqrt(wants.reduce((t, w) => t + units(w[1], w[0]), 0)) * 1.2));
 /** A chapter's repairs cost about 85% of what its requests pay, so one hard request can always be left for later. */
 export const PRICE: Record<string, number> = Object.fromEntries(CHAPTERS.flatMap(c => {
   const budget = c.asks.reduce((t, a) => t + pay(a.wants), 0) * 0.85, shares = c.tasks.reduce((t, x) => t + x.share, 0);
   return c.tasks.map(t => [t.id, Math.max(2, Math.floor(budget * t.share / shares))]);
 }));
 
-/** Lines for the everyday requests between the story ones, and for those after the ending. They must suit any item. */
-export const EVERYDAY: Record<Who, [string, string]> = {
-  odile: ['Something for the display table, when you have a moment.', 'For the display table. It has never looked so full.'],
-  bram: ['A customer on my round asked for one of these.', 'My whole round wants one now. I blame you.'],
-  noor: ['Would you have one of these? It is for a study break.', 'For my first bridge. Well, for the opening of it.'],
-  fenn: ['One of these, please, whenever it suits you.', 'My cousin admired yours. May I have one for her?'],
-  juno: ['I need this. It is a secret why.', 'It is for the crab club. That is all I can say.'],
-  marta: ['A swap? I will bring something warm from the oven.', 'Fresh buns for this one. Fair trade?'],
-  priya: ['One of these would cheer up the night shift.', 'The night ward sends its love, and a request.'],
-  tomas: ['Found myself needing one of these, out on the water.', 'A passenger saw yours, and now I am on an errand.'],
+/** Lines for the everyday requests: in the first part, after the ending, and in the second part (until the secret is out). They must suit any item. */
+export const EVERYDAY: Record<Who, [string, string, string]> = {
+  odile: ['Something for the display table, when you have a moment.', 'For the display table. It has never looked so full.', 'One of these for the house over the water, when you have a moment.'],
+  bram: ['A customer on my round asked for one of these.', 'My whole round wants one now. I blame you.', 'Somebody on the far shore asked for one of these. I did not ask who.'],
+  noor: ['Would you have one of these? It is for a study break.', 'For my first bridge. Well, for the opening of it.', 'One of these, please. It is for research. Loosely.'],
+  fenn: ['One of these, please, whenever it suits you.', 'My cousin admired yours. May I have one for her?', 'One of these would look well beside a clock.'],
+  juno: ['I need this. It is a secret why.', 'It is for the crab club. That is all I can say.', 'This is for the crab club. We are very busy at the moment.'],
+  marta: ['A swap? I will bring something warm from the oven.', 'Fresh buns for this one. Fair trade?', 'One of these, for a friend. Never mind which friend.'],
+  priya: ['One of these would cheer up the night shift.', 'The night ward sends its love, and a request.', 'Somebody on the ward spotted yours. One more, please?'],
+  tomas: ['Found myself needing one of these, out on the water.', 'A passenger saw yours, and now I am on an errand.', 'One of these, and your next crossing is free.'],
+  wilf: ['', 'The sheep have hidden the last one. Another, please.', 'One of these, please. The sheep are curious.'],
+  ines: ['', 'One of these for the glass garden. The lemon tree asked.', 'I would swap a cutting for one of these.'],
+  roz: ['', 'A visitor wants one just like yours. They know good work.', 'One of these, please. Neat corners, if it has corners.'],
 };

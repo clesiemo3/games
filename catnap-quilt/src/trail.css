@@ -1,0 +1,30 @@
+.way { gap: 12px; }
+.way span { display: flex; flex-direction: column; }
+.way .patch { width: 64px; flex: none; border-radius: 10px; }
+.trail { display: flex; flex-direction: column; gap: 12px; }
+.trail header { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; text-align: center; }
+.trail header button { justify-self: start; font-size: 2.2rem; line-height: 1; width: 44px; height: 44px; padding: 0; }
+.trail header small { text-align: right; }
+.trail h1 { font-size: 1.5rem; }
+.big { display: block; width: 100%; }
+.carry { background: var(--lamp); color: var(--ink); font-weight: 800; border-radius: 16px; min-height: 52px; }
+.end { text-align: center; }
+.trail details { background: var(--deep); border-radius: 16px; padding: 0 14px; }
+.trail details[open] { padding-bottom: 14px; }
+.trail .feats summary { min-height: 44px; }
+.trail details:not(.feats) summary { display: flex; align-items: center; gap: 12px; min-height: 68px; cursor: pointer; list-style: none; }
+.trail details:not(.feats) summary::-webkit-details-marker { display: none; }
+.trail details:not(.feats) summary::after { content: '▾'; margin-left: auto; }
+.trail details:not(.feats)[open] summary::after { content: '▴'; }
+.trail summary span { display: flex; flex-direction: column; line-height: 1.3; }
+.trail summary .patch { width: 48px; flex: none; border-radius: 8px; }
+.trail details p { margin: 2px 0 12px; }
+.dots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.dots button { min-height: 52px; border-radius: 12px; border: 2px solid #42706a; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; padding: 0; }
+.dots small { min-height: 1em; }
+.dots .got { background: #42706a; }
+.dots .next { border-color: var(--lamp); background: #24504c; }
+.key { text-align: center; }
+/* Achievements: readable on the cream windows, and the message clear of the treats and clock during a quilt. */
+dialog .feats small { color: inherit; }
+body:has(main.game) .feat-toast { max-width: min(48vw, 196px); }

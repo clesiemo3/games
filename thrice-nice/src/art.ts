@@ -13,6 +13,13 @@ export function paint(c: CanvasRenderingContext2D, theme: Theme, key: string) {
   else if (key === 'lock') theme.lock(c);
   else if (key[0] === 'b') theme.block(c, +key[1]);
   else if (key[0] === 'c') theme.cover(c, +key[1]);
+  else if (key === 'guest') theme.guest(c);
+  else if (key === 'o') theme.crate(c);
+  else if (key === 'u') { dot(c, 0, 0, 44, theme.css.accent, '#3a2432', 5); dot(c, 0, 0, 31, '#fffdf6'); dot(c, 0, 0, 19, 'rgba(0,0,0,0)', theme.css.accent, 5); }
+  else if (key[0] === 'o') crate(c, theme, +key[1]);
+  else if (key[0] === 'q') bell(c, theme, +key[1]);
+  else if (key[0] === 'u') spot(c, theme, +key[1]);
+  else if (key[0] === 'y') badge(c, theme, +key[1]);
   else if (key === 'zip' || key === 'puff') theme[key](c);
   else {
     const piece = theme.pieces[+key[1]], kind = key.slice(2);
@@ -32,6 +39,27 @@ export function paint(c: CanvasRenderingContext2D, theme: Theme, key: string) {
     } else piece.draw(c);
   }
   c.restore();
+}
+/** The theme's box, with the piece it wants shown in a pale window. */
+function crate(c: CanvasRenderingContext2D, theme: Theme, k: number) {
+  theme.crate(c);
+  dot(c, 0, 2, 28, '#fffdf6', 'rgba(50,25,35,.75)', 5);
+  c.save(); c.translate(0, 2); c.scale(0.52, 0.52); theme.pieces[k].draw(c); c.restore();
+}
+/** The theme's bell and two lamps underneath, lit as it fills. The third knock rings it. */
+function bell(c: CanvasRenderingContext2D, theme: Theme, n: number) {
+  c.save(); c.translate(0, -8); c.scale(0.86, 0.86); theme.bell(c); c.restore();
+  for (let i = 0; i < 2; i++) dot(c, (i * 2 - 1) * 14, 39, 10, i < n - 1 ? '#ffdd33' : '#fffdf6', '#3a2432', 5);
+}
+/** A place setting: a plate in the wanted piece's colour, wide enough to show round whatever stands on it. */
+function spot(c: CanvasRenderingContext2D, theme: Theme, k: number) {
+  dot(c, 0, 0, 46, theme.pieces[k].color, '#3a2432', 5);
+  dot(c, 0, 0, 35, 'rgba(255,255,255,.55)');
+}
+/** The corner label of a place setting: the wanted piece, small, on a tag. */
+function badge(c: CanvasRenderingContext2D, theme: Theme, k: number) {
+  dot(c, 0, 0, 44, '#fffdf6', '#3a2432', 9);
+  c.save(); c.scale(0.76, 0.76); theme.pieces[k].draw(c); c.restore();
 }
 export class Art {
   private kept = new Map<string, HTMLCanvasElement>();

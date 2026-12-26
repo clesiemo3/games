@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cast and style guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <h1>Cast and style guide</h1>
+  <nav><a href="#cast">Cast</a><a href="#style">Style guide</a><a href="#add">Add a character</a></nav>
+</header>
+<main>
+  <section id="cast">
+    <div class="filters">
+      <label>Kind <select id="kind"><option value="">All kinds</option></select></label>
+      <label>Game <select id="game"><option value="">All games</option></select></label>
+      <span id="count" aria-live="polite"></span>
+    </div>
+    <ul id="cards"></ul>
+  </section>
+  <section id="style" hidden></section>
+  <section id="add" hidden>
+    <h2>Add a character</h2>
+    <p class="warn"><b>The normal list is public.</b> It is saved in the games repo and goes to GitHub with the next push. Pets' first names are fine; no personal details. Tick "Keep private" for anyone or anything else: that list is saved beside the repo and never published.</p>
+    <form id="form" autocomplete="off">
+      <div class="fields">
+        <label>Name <input name="name" maxlength="30" required></label>
+        <label>Kind <select name="kind"></select></label>
+        <fieldset><legend>Real or made up</legend><label><input type="radio" name="real" value="yes"> Real</label><label><input type="radio" name="real" value="no" checked> Made up</label></fieldset>
+        <label>Written about as <select name="pronoun"><option value="">Not said: use the name</option><option>she</option><option>he</option><option>they</option></select></label>
+        <label>Personality, one line <input name="personality" maxlength="200" required></label>
+        <label>Looks: coat, markings, what must always be right <textarea name="looks" maxlength="300" rows="2" required></textarea></label>
+        <fieldset id="traits"><legend>Traits, used to suggest places</legend></fieldset>
+        <fieldset id="coatbox"><legend>Coat</legend>
+          <label>Start from <select name="base"></select></label>
+          <div id="colours"></div>
+        </fieldset>
+        <label>Notes <textarea name="notes" maxlength="600" rows="2"></textarea></label>
+        <label class="tick"><input type="checkbox" name="hidden"> Keep private</label>
+        <button class="go" type="submit">Save to the cast</button>
+        <p id="said" role="status"></p>
+      </div>
+      <aside id="preview" aria-label="Live drawing"></aside>
+    </form>
+  </section>
+</main>
+<dialog id="where"></dialog>
+<script type="module" src="./page.ts"></script>
+</body>
+</html>

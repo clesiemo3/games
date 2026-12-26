@@ -13,7 +13,7 @@ test('a damaged save still opens', () => {
   assert.deepEqual(s.helpers, { poke: 9, stir: 0 }); assert.equal(s.sound, false); assert.deepEqual(s.days, { '2027-01-01': 50 });
 });
 test('an unfinished board survives a round trip, and any damage to it only loses that board', () => {
-  const state = newGame(LEVELS[29], 5), run = { mode: 'level', level: 29, extra: 0, date: '', gifts: 0, state };
+  const state = newGame(LEVELS[99], 5), run = { mode: 'level', level: 99, extra: 0, date: '', gifts: 0, state };
   const text = JSON.stringify({ ...blank(), stars: LEVELS.map(() => 2), runs: { level: run } });
   assert.deepEqual(repair(text).runs.level!.state, state);
   let dropped = 0;
@@ -28,4 +28,12 @@ test('an unfinished board survives a round trip, and any damage to it only loses
 test('saving works and full storage does not stop play', () => {
   save.stars[0] = 3; keep(); assert.equal(JSON.parse(box.get(KEY)!).stars[0], 3); assert.equal(reached(), 1);
   (globalThis as any).localStorage.setItem = () => { throw new Error('full'); }; keep();
+});
+
+test('a save from before the new levels opens with everything kept and level 31 waiting', () => {
+  const old = { v: 1, theme: 'tide', sound: false, stars: Array(30).fill(3), runs: {}, helpers: { poke: 4, stir: 2 }, tries: Array(30).fill(2), losses: Array(30).fill(0), endless: 12345, days: { '2026-12-25': 900 }, taught: [] };
+  const s = repair(JSON.stringify(old));
+  assert.equal(s.stars.length, 100); assert.deepEqual(s.stars.slice(0, 30), old.stars); assert.ok(s.stars.slice(30).every(n => !n));
+  assert.equal(s.endless, 12345); assert.equal(s.theme, 'tide'); assert.deepEqual(s.helpers, old.helpers); assert.deepEqual(s.feats, []);
+  Object.assign(save, s); assert.equal(reached(), 30);
 });

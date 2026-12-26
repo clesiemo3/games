@@ -19,6 +19,8 @@ export class View {
   canvas: HTMLCanvasElement; back: HTMLCanvasElement; theme: Theme; art: Art;
   cell = 40; left = 0; top = 0; w = 8; h = 8; dpr = 1; board = false; speed = 1;
   floor: number[] = []; cover: number[] = []; block: number[] = []; lock: number[] = [];
+  crate: number[] = []; bell: number[] = []; guest: number[] = []; spot: number[] = []; belt: number[] = [];
+  private hops = new Map<number, { from: number; t: number }>(); // a visitor on its way, by where it lands
   sprites = new Map<number, Sprite>();
   selected = 0; held: { id: number; dx: number; dy: number } | null = null; hint: { a: number; b: number; hand: boolean; since: number } | null = null; armed = false;
   onTally: (t: Tally) => void = () => {};
@@ -46,7 +48,8 @@ export class View {
   }
   show(s: State) {
     this.act++; this.jobs = []; this.flyers = []; this.flashes = []; this.words = []; this.bits = []; this.speed = 1; this.selected = 0; this.held = null; this.hint = null; this.armed = false; this.shake = 0;
-    this.w = s.w; this.h = s.h; this.floor = s.floor.slice(); this.cover = s.cover.slice(); this.block = s.block.slice(); this.lock = s.lock.slice(); this.plate = null; this.board = true;
+    this.w = s.w; this.h = s.h; this.floor = s.floor.slice(); this.cover = s.cover.slice(); this.block = s.block.slice(); this.lock = s.lock.slice(); this.plate = null;
+    this.crate = s.crate?.slice() ?? []; this.bell = s.bell?.slice() ?? []; this.guest = s.guest?.slice() ?? []; this.spot = s.spot?.slice() ?? []; this.belt = s.belt?.slice() ?? []; this.hops.clear(); this.board = true;
     this.sprites.clear();
     s.pieces.forEach((p, i) => { if (p) this.add(p, i % s.w, Math.floor(i / s.w)); });
     if (!calm.matches) for (const q of this.sprites.values()) { q.sx = q.sy = 0; void this.after((q.x + q.y) * 22, () => this.tween(230, t => { q.sx = q.sy = t < 0.7 ? t / 0.7 * 1.12 : 1.12 - (t - 0.7) / 0.3 * 0.12; })); }
@@ -61,7 +64,8 @@ export class View {
       q.a = 1; q.top = 0;
     });
     for (const id of [...this.sprites.keys()]) if (!live.has(id)) { wrong.push(`extra ${id}`); this.sprites.delete(id); }
-    for (const k of ['cover', 'block', 'lock'] as const) if (this[k].join() !== s[k].join()) { wrong.push(k); this[k] = s[k].slice(); }
+    for (const k of ['cover', 'block', 'lock', 'crate', 'bell', 'guest', 'spot'] as const) { const now = s[k] ?? []; if (this[k].join() !== now.join()) { wrong.push(k); this[k] = now.slice(); } }
+    this.hops.clear();
     return wrong;
   }
   hide() { this.act++; this.board = false; this.sprites.clear(); this.jobs = []; this.flyers = []; this.flashes = []; this.words = []; }
@@ -101,8 +105,8 @@ export class View {
     for (const f of this.flashes) f.age += fast; this.flashes = this.flashes.filter(f => f.age < f.life);
     for (const f of this.flyers) { f.age += fast; if (f.age >= f.life) f.land(); } this.flyers = this.flyers.filter(f => f.age < f.life);
     this.shake = Math.max(0, this.shake - s * 26);
-    if (this.board && !this.jobs.length && !calm.matches && (this.nudge -= s) < 0) { // now and then somebody fidgets
-      this.nudge = 0.7 + Math.random() * 1.5;
+    if (this.board && !this.hint && !this.jobs.length && !calm.matches && (this.nudge -= s) < 0) { // now and then somebody fidgets, never during a hint: it would look like one
+      this.nudge = 4 + Math.random() * 4;
       const all = [...this.sprites.values()], q = all[Math.floor(Math.random() * all.length)];
       if (q) { const way = Math.random() < 0.5 ? 1 : -1, hop = Math.random() < 0.5; void this.tween(480, t => { const k = Math.sin(t * Math.PI); q.turn = hop ? 0 : Math.sin(t * Math.PI * 2) * 0.16 * way; q.sy = 1 + (hop ? k * 0.1 : 0); q.sx = 1 - (hop ? k * 0.07 : 0); }); }
     }
@@ -133,6 +137,8 @@ export class View {
       case 'swap': return this.swap(step.a, step.b);
       case 'clear': return this.clear(step);
       case 'fall': return this.fall(step.moves);
+      case 'belt': return this.slide(step.moves);
+      case 'hop': return this.hop(step.moves);
       case 'turn': {
         step.made.forEach((m, n) => void this.after(n * 45, () => { const q = this.sprites.get(m.p.id); if (!q) return; q.p = m.p; play('make'); const c = this.center(m.i); this.burst(c.x, c.y, '#ffffff', 5, 0.6); void this.tween(220, t => { q.sx = q.sy = 1 + Math.sin(t * Math.PI) * 0.35; q.flash = 1 - t; }); }));
         return this.after(step.made.length * 45 + 200, () => {});
@@ -152,6 +158,28 @@ export class View {
         return this.after(660, () => {});
       }
     }
+  }
+  /** The shelves move along. Whatever goes off one end comes back in at the other. */
+  private slide(moves: Extract<Step, { t: 'belt' }>['moves']) {
+    play('mix');
+    for (const m of moves) {
+      const q = this.sprites.get(m.id); if (!q) continue;
+      const x0 = m.from % this.w, x1 = m.to % this.w, y = Math.floor(m.to / this.w), way = this.belt[y], round = (x1 - x0) * way < 0;
+      void this.tween(330, t => {
+        const e = soft(t);
+        if (!round) q.x = x0 + (x1 - x0) * e; else { q.x = e < 0.5 ? x0 + way * e : x1 - way * (1 - e); q.a = Math.abs(1 - e * 2); }
+        if (t >= 1) { q.x = x1; q.a = 1; }
+      });
+    }
+    return this.after(360, () => {});
+  }
+  private hop(moves: Extract<Step, { t: 'hop' }>['moves']) {
+    for (const m of moves) this.guest[m.from] = 0;
+    for (const m of moves) {
+      this.guest[m.to] = 1; const h = { from: m.from, t: 0 }; this.hops.set(m.to, h);
+      void this.tween(260, t => { h.t = t; }).then(() => this.hops.delete(m.to));
+    }
+    return this.after(270, () => {});
   }
   private swap(a: number, b: number) {
     const find = (i: number) => [...this.sprites.values()].find(q => Math.abs(q.x - i % this.w) < 0.6 && Math.abs(q.y - Math.floor(i / this.w)) < 0.6 && !q.top && Math.hypot(q.x - i % this.w, q.y - Math.floor(i / this.w)) < 0.6);
@@ -200,6 +228,17 @@ export class View {
     for (const v of step.covers) { end = Math.max(end, v.at * POP + 120); void this.after(v.at * POP + 70, () => { this.cover[v.i] = v.left; const c = this.center(v.i); this.burst(c.x, c.y, v.left ? '#ffffff' : '#fff6d8', 5, 0.7); play('wipe'); }); this.fly('c1', v.i, { t: 'cover' }, v.at * POP + 70); }
     for (const v of step.blocks) { end = Math.max(end, v.at * POP + 150); void this.after(v.at * POP + 40, () => { this.block[v.i] = v.left; const c = this.center(v.i); this.burst(c.x, c.y, '#b98d63', v.left ? 7 : 16); this.shake = Math.min(6, this.shake + 1.5); play('break'); }); if (!v.left) this.fly('b1', v.i, { t: 'block' }, v.at * POP + 60); }
     for (const v of step.locks) { end = Math.max(end, v.at * POP + 120); void this.after(v.at * POP + 40, () => { this.lock[v.i] = 0; const c = this.center(v.i); this.burst(c.x, c.y, '#ffffff', 10); play('free'); }); }
+    for (const v of step.marks) {
+      end = Math.max(end, v.at * POP + 150);
+      const had = v.t === 'crate' ? this.crate[v.i] : v.t === 'spot' ? this.spot[v.i] : 0, rang = v.t === 'bell' && v.left === 1;
+      if (v.t === 'crate') this.fly(`o${had - 1}`, v.i, { t: 'order' }, v.at * POP + 60); else if (v.t === 'spot') this.fly(`y${had - 1}`, v.i, { t: 'spot' }, v.at * POP + 60);
+      else if (v.t === 'guest') this.fly('guest', v.i, { t: 'guest' }, v.at * POP + 60); else if (rang) this.fly('q3', v.i, { t: 'ring' }, v.at * POP + 60);
+      void this.after(v.at * POP + 40, () => {
+        this[v.t][v.i] = v.left; const c = this.center(v.i);
+        this.burst(c.x, c.y, v.t === 'crate' ? '#b98d63' : '#ffe89a', v.t === 'bell' && !rang ? 5 : 14);
+        play(v.t === 'crate' ? 'break' : v.t === 'bell' ? rang ? 'item' : 'free' : 'gift'); if (v.t === 'crate') this.shake = Math.min(6, this.shake + 1.5);
+      });
+    }
     for (const m of step.made) void this.after(135, () => {
       const q = this.add(m.p, m.i % this.w, Math.floor(m.i / this.w)), c = this.center(m.i); q.top = 1; play('make'); this.burst(c.x, c.y, '#fff7c4', 10, 0.8);
       void this.tween(240, t => { q.sx = q.sy = t < 0.5 ? 0.6 + t * 1.5 : 1.35 - (t - 0.5) * 0.7; q.flash = 1 - t; }).then(() => { q.top = 0; });
@@ -251,10 +290,12 @@ export class View {
       if (!this.plate) { this.plate = document.createElement('canvas'); this.plate.width = Math.ceil((cell * this.w + pad * 2) * d); this.plate.height = Math.ceil((cell * this.h + pad * 2) * d); const p = this.plate.getContext('2d')!; p.scale(d, d); p.translate(pad, pad); tray(p, this.theme, this.floor, this.w, cell); }
       g.drawImage(this.plate, this.left - pad, this.top - pad, this.plate.width / d, this.plate.height / d);
       const put = (key: string, x: number, y: number, sx = 1, sy = 1, turn = 0, a = 1) => {
-        const size = cell * UNITS / 100; g.save(); g.globalAlpha = Math.max(0, Math.min(1, a)); g.translate(this.left + (x + 0.5) * cell, this.top + (y + 0.5) * cell + (1 - sy) * cell * 0.42);
+        const size = cell * UNITS / 100; g.save(); g.globalAlpha = Math.max(0, Math.min(1, a)); g.translate(this.left + (x + 0.5) * cell, this.top + (y + 0.5) * cell + (sy > 0.7 ? (1 - sy) * cell * 0.42 : 0));
         if (turn) g.rotate(turn); g.scale(sx, sy); g.drawImage(this.art.get(key), -size / 2, -size / 2, size, size); g.restore();
       };
       this.cover.forEach((n, i) => { if (n) put('c' + n, i % this.w, Math.floor(i / this.w)); });
+      this.spot.forEach((n, i) => { if (n) put('u' + (n - 1), i % this.w, Math.floor(i / this.w)); });
+      this.rails(g, calm.matches ? 0 : time);
       const chosen = this.sprites.get(this.selected);
       if (chosen) { const s = 1 + Math.sin(time * 6) * 0.03; g.save(); g.translate(this.left + (chosen.x + 0.5) * cell, this.top + (chosen.y + 0.5) * cell); g.scale(s, s); g.fillStyle = 'rgba(255,255,255,.75)'; g.strokeStyle = this.theme.css.accent; g.lineWidth = 3; g.beginPath(); g.roundRect(-cell / 2 + 1, -cell / 2 + 1, cell - 2, cell - 2, 11); g.fill(); g.stroke(); g.restore(); }
       let ax = 0, ay = 0, wave = 0;
@@ -272,6 +313,15 @@ export class View {
       }
       this.lock.forEach((n, i) => { if (n) put('lock', i % this.w, Math.floor(i / this.w)); });
       this.block.forEach((n, i) => { if (n) put('b' + n, i % this.w, Math.floor(i / this.w)); });
+      this.crate.forEach((n, i) => { if (n) put('o' + (n - 1), i % this.w, Math.floor(i / this.w)); });
+      this.bell.forEach((n, i) => { if (n) put('q' + n, i % this.w, Math.floor(i / this.w)); });
+      // Small things in the corners, so the piece underneath still reads: what a square wants top left, a visitor bottom right.
+      this.spot.forEach((n, i) => { if (n) put('y' + (n - 1), i % this.w - 0.29, Math.floor(i / this.w) - 0.29, 0.4, 0.4); });
+      this.guest.forEach((n, i) => {
+        if (!n) return; const h = this.hops.get(i), e = h ? soft(h.t) : 1, fx = h ? h.from % this.w : i % this.w, fy = h ? Math.floor(h.from / this.w) : Math.floor(i / this.w);
+        const x = fx + (i % this.w - fx) * e + 0.2, y = fy + (Math.floor(i / this.w) - fy) * e + 0.2 - Math.sin(e * Math.PI) * 0.4;
+        put('guest', x, y, 0.56, 0.56, calm.matches ? 0 : Math.sin(time * 3 + i) * 0.1);
+      });
       if (this.armed) { g.save(); g.strokeStyle = this.theme.css.accent; g.lineWidth = 4; g.setLineDash([10, 8]); g.lineDashOffset = -time * 30; g.beginPath(); g.roundRect(this.left - 5, this.top - 5, cell * this.w + 10, cell * this.h + 10, 14); g.stroke(); g.restore(); }
       for (const f of this.flashes) this.beam(g, f);
       if (this.hint?.hand) this.finger(g, this.center(this.hint.a), this.center(this.hint.b), (time - this.hint.since) % 1.5);
@@ -288,6 +338,23 @@ export class View {
       g.globalAlpha = t > 0.7 ? (1 - t) / 0.3 : 1; g.translate(w.x, w.y - t * 26); g.scale(s, s);
       g.strokeStyle = '#ffffff'; g.lineWidth = size * 0.26; g.strokeText(w.text, 0, 0); g.fillStyle = this.theme.id === 'garden' ? '#5b3fb0' : this.theme.css.accent; g.fillText(w.text, 0, 0); g.restore();
     }
+  }
+  /** A moving shelf: a rail above and below its row, with arrows creeping the way it goes. Over any cover, under the pieces. */
+  private rails(g: CanvasRenderingContext2D, time: number) {
+    const cell = this.cell, high = cell * 0.15, step = cell / 2;
+    this.belt.forEach((way, y) => {
+      if (!way) return;
+      for (let x = 0; x < this.w; x++) {
+        if (!this.floor[y * this.w + x]) continue;
+        for (const top of [this.top + y * cell, this.top + (y + 1) * cell - high]) {
+          const left = this.left + x * cell;
+          g.save(); g.beginPath(); g.rect(left, top, cell + 0.5, high); g.clip(); g.fillStyle = this.theme.css.accent; g.fill();
+          g.strokeStyle = '#fffdf6'; g.lineWidth = Math.max(1.5, cell * 0.045); g.lineJoin = 'round'; g.beginPath();
+          for (let n = -1; n < 3; n++) { const at = left + n * step + (((time * way * 0.4) % 1 + 1) % 1) * step, tip = at + way * high * 0.35; g.moveTo(at - way * high * 0.2, top + 1); g.lineTo(tip, top + high / 2); g.lineTo(at - way * high * 0.2, top + high - 1); }
+          g.stroke(); g.restore();
+        }
+      }
+    });
   }
   private beam(g: CanvasRenderingContext2D, f: Flash) {
     const t = f.age / f.life, c = this.center(f.i), cell = this.cell;

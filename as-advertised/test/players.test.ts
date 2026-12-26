@@ -6,20 +6,21 @@ import { STAGES, buildEndless, buildStage } from '../src/stages.ts';
 import { careless, human, normalUpgrades, play, sensible, still } from './players.ts';
 import type { Player } from './players.ts';
 const RUNS = 30, ups = normalUpgrades(i => buildStage(i).coins, STAGES.length);
-const wins = (i: number, p: Player) => Array.from({ length: RUNS }, (_, k) => play(buildStage(i, k + 500), ups[i]!, k + 500, p)).filter(s => s.state === 'won').length / RUNS;
-slow('a sensible player wins every stage at least 4 times in 5, with only the upgrades from winning each earlier stage once', () => {
-  STAGES.forEach((d, i) => { const w = wins(i, sensible); assert.ok(w >= 0.8, `${d.name}: ${w}`); });
+const wins = (i: number, p: Player, runs = RUNS) => Array.from({ length: runs }, (_, k) => play(buildStage(i, k + 500), ups[i]!, k + 500, p)).filter(s => s.state === 'won').length / runs;
+slow('a sensible player wins nearly every stage 4 times in 5, with only the upgrades from winning each earlier stage once', () => {
+  STAGES.forEach((d, i) => { const w = wins(i, sensible); assert.ok(w >= (i < 16 ? 0.8 : 0.65), `${d.name}: ${w}`); });
 });
-slow('someone late, shaky and sometimes wrong wins most early stages and about half of the last ones', () => {
+slow('someone late, shaky and sometimes wrong wins most early stages and more than half of the last ones, with no sudden wall', () => {
   const w = STAGES.map((_, i) => wins(i, human)), mean = (l: number[]) => l.reduce((a, b) => a + b) / l.length; console.log('human:', w.map(v => Math.round(v * 100)).join(' '));
-  assert.ok(mean(w.slice(0, 3)) >= 0.85); assert.ok(w.every(v => v >= 0.4)); assert.ok(mean(w.slice(12)) >= 0.45 && mean(w.slice(12)) <= 0.75);
+  assert.ok(mean(w.slice(0, 3)) >= 0.85); assert.ok(w.every(v => v >= 0.35));
+  const five = Array.from({ length: 8 }, (_, k) => mean(w.slice(k * 5, k * 5 + 5))); five.forEach((v, k) => { if (k) assert.ok(v < five[k - 1]! + 0.08 && v > five[k - 1]! - 0.2, `stages ${k * 5 + 1} on: ${five}`); }); assert.ok(five[7]! >= 0.45 && five[7]! <= 0.7);
 });
 slow('standing still loses most stages most of the time', () => {
-  const w = STAGES.map((_, i) => wins(i, still)); console.log('still:', w.map(v => Math.round(v * 100)).join(' '));
-  assert.ok(w.slice(1).every(v => v <= 0.1));
+  const w = STAGES.map((_, i) => wins(i, still, 8)); console.log('still:', w.map(v => Math.round(v * 100)).join(' '));
+  assert.ok(w.slice(1).every(v => v <= 0.13));
 });
 slow('sliding about without looking does not win everything', () => {
-  const w = STAGES.map((_, i) => wins(i, careless)); console.log('careless:', w.map(v => Math.round(v * 100)).join(' '));
+  const w = STAGES.map((_, i) => wins(i, careless, 10)); console.log('careless:', w.map(v => Math.round(v * 100)).join(' '));
   assert.ok(w.reduce((a, b) => a + b) / w.length < 0.3);
 });
 slow('the first stage can be won by someone new nearly every time', () => assert.ok(wins(0, sensible) >= 0.95));

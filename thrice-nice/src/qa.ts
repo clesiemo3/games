@@ -13,7 +13,7 @@ export function install(game: Game) {
   const send = (type: string, x: number, y: number) => (document.elementFromPoint(x, y) ?? document.body).dispatchEvent(new PointerEvent('pointer' + type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 5, pointerType: 'touch', isPrimary: true }));
   const qa = {
     state, save, view: game.view, get busy() { return game.busy; },
-    unlock(n = 30) { save.stars = save.stars.map((s, i) => i < n ? s || 1 + (i * 7) % 3 : s); keep(); game.showMap(); },
+    unlock(n = 100) { save.stars = save.stars.map((s, i) => i < n ? s || 1 + (i * 7) % 3 : s); keep(); game.showMap(); },
     level(n: number, theme?: string) { if (theme) qa.theme(theme); game.enter('level', n - 1, true); },
     mode(m: Mode, theme?: string) { if (theme) qa.theme(theme); game.enter(m, 0, true); },
     theme(id: string) { game.wear(THEMES.find(t => t.id === id)!); }, worlds: game.worlds, help: game.help, map: game.showMap,
@@ -31,12 +31,12 @@ export function install(game: Game) {
 function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')!]; }
 /** Every drawing of every theme, at a large size and at phone size, as a picture. */
 export function sheet(id: string) {
-  const t = THEMES.find(q => q.id === id)!, [c, g] = canvas(1000, 960), keys = [0, 1, 2, 3, 4, 5].flatMap(k => [`p${k}`]).concat(['wild', 'item', 'p0row', 'p1row', 'p2row', 'p3col', 'p4col', 'p5col', 'p0puff', 'p4puff', 'b1', 'b2', 'c1', 'c2', 'lock', 'zip', 'puff']);
-  t.background(g, 1000, 960); g.fillStyle = t.board.a; g.fillRect(14, 14, 972, 932);
-  keys.forEach((k, i) => { g.save(); g.translate(76 + (i % 8) * 121, 80 + Math.floor(i / 8) * 124); g.scale(1.1, 1.1); paint(g, t, k); g.restore(); });
-  keys.forEach((k, i) => { g.save(); g.translate(50 + (i % 16) * 60, 460 + Math.floor(i / 16) * 60); g.scale(0.44, 0.44); paint(g, t, k); g.restore(); });
-  g.save(); g.translate(60, 600); tray(g, t, new Array(24).fill(1).map((_, i) => i === 7 || i === 23 ? 0 : 1), 8, 100); g.restore();
-  ['c1', 'c2', 'c1', 'p0', 'lock', 'b1', 'b2'].forEach((k, i) => { const at = (key: string) => { g.save(); g.translate(110 + i * 100, 650); paint(g, t, key); g.restore(); }; at(k); if (i < 3) at(`p${i}`); if (k === 'lock') at('p3'), at(k); });
+  const t = THEMES.find(q => q.id === id)!, [c, g] = canvas(1000, 1340), keys = [0, 1, 2, 3, 4, 5].flatMap(k => [`p${k}`]).concat(['wild', 'item', 'p0row', 'p1row', 'p2row', 'p3col', 'p4col', 'p5col', 'p0puff', 'p4puff', 'b1', 'b2', 'c1', 'c2', 'lock', 'zip', 'puff', 'b3', 'o0', 'o1', 'o2', 'o3', 'o4', 'o5', 'q1', 'q3', 'guest', 'u0', 'u3', 'y0', 'y3']);
+  t.background(g, 1000, 1340); g.fillStyle = t.board.a; g.fillRect(14, 14, 972, 1312);
+  keys.forEach((k, i) => { g.save(); g.translate(76 + (i % 8) * 121, 80 + Math.floor(i / 8) * 112); g.scale(0.95, 0.95); paint(g, t, k); g.restore(); });
+  keys.forEach((k, i) => { g.save(); g.translate(50 + (i % 16) * 60, 790 + Math.floor(i / 16) * 60); g.scale(0.44, 0.44); paint(g, t, k); g.restore(); });
+  g.save(); g.translate(60, 1010); tray(g, t, new Array(24).fill(1).map((_, i) => i === 7 || i === 23 ? 0 : 1), 8, 100); g.restore();
+  ['c1', 'c2', 'c1', 'p0', 'lock', 'b1', 'b2'].forEach((k, i) => { const at = (key: string) => { g.save(); g.translate(110 + i * 100, 1060); paint(g, t, key); g.restore(); }; at(k); if (i < 3) at(`p${i}`); if (k === 'lock') at('p3'), at(k); });
   return c.toDataURL('image/png').split(',')[1];
 }
 /** The link preview and the home screen icon. */
@@ -48,9 +48,9 @@ export function picture(what: 'preview' | 'icon') {
   }
   const [c, g] = canvas(1200, 630);
   THEMES.forEach((t, n) => {
-    g.save(); g.beginPath(); const x = n * 400; g.rect(x, 0, 400, 630); g.clip(); g.translate(x, 0); t.background(g, 400, 630); g.restore();
-    g.save(); g.translate(x + 32, 262); tray(g, t, new Array(9).fill(1), 3, 112);
-    for (let i = 0; i < 9; i++) { const k = [[0, 2, 3, 1, 1, 1, 4, 5, 2], [1, 3, 4, 0, 0, 0, 5, 2, 1], [2, 4, 0, 1, 1, 1, 5, 3, 0]][n][i]; g.save(); g.translate(56 + (i % 3) * 112, 56 + Math.floor(i / 3) * 112); if (i >= 3 && i < 6) { g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.roundRect(-53, -53, 106, 106, 20); g.fill(); } g.scale(1.06, 1.06); paint(g, t, `p${k}`); g.restore(); }
+    g.save(); g.beginPath(); const x = n * 300; g.rect(x, 0, 300, 630); g.clip(); g.translate(x, 0); t.background(g, 300, 630); g.restore();
+    g.save(); g.translate(x + 18, 290); tray(g, t, new Array(9).fill(1), 3, 88);
+    for (let i = 0; i < 9; i++) { const k = [[0, 2, 3, 1, 1, 1, 4, 5, 2], [1, 3, 4, 0, 0, 0, 5, 2, 1], [2, 4, 0, 1, 1, 1, 5, 3, 0], [4, 3, 1, 2, 2, 2, 0, 5, 4]][n][i]; g.save(); g.translate(44 + (i % 3) * 88, 44 + Math.floor(i / 3) * 88); if (i >= 3 && i < 6) { g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.roundRect(-42, -42, 84, 84, 16); g.fill(); } g.scale(0.84, 0.84); paint(g, t, `p${k}`); g.restore(); }
     g.restore();
   });
   g.textAlign = 'center'; g.lineJoin = 'round'; g.font = '900 158px ui-rounded, "SF Pro Rounded", system-ui';

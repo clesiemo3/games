@@ -1,0 +1,2785 @@
+{
+ "characters": [
+  {
+   "id": "midna",
+   "name": "Midna",
+   "kind": "cat",
+   "real": true,
+   "pronoun": "she",
+   "personality": "Tongue always slightly out, even in the deepest sleep.",
+   "looks": "Brown tabby with dark stripes, cream muzzle patch, amber eyes.",
+   "traits": [
+    "sleepy",
+    "clever",
+    "playful"
+   ],
+   "rules": [
+    "Shows the tongue in the album.",
+    "Drawn from photos; the photos stay out of the project."
+   ],
+   "appears": [
+    {
+     "game": "catnap-quilt",
+     "role": "Real cat on every quilt and in the album",
+     "art": {
+      "t": "catnap",
+      "i": 0,
+      "awake": true,
+      "tongue": true
+     }
+    },
+    {
+     "game": "paws-and-parapets",
+     "role": "Wizard: throws magic yarn",
+     "art": {
+      "t": "hero",
+      "id": "wizard"
+     }
+    },
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Wizard in the party",
+     "art": {
+      "t": "hero",
+      "id": "wizard"
+     }
+    },
+    {
+     "game": "good-fetch",
+     "role": "Throws the yarn from a perch",
+     "art": {
+      "t": "fetchcat",
+      "id": "midna"
+     }
+    }
+   ],
+   "next": [
+    "A sampler picture in Thimble & Tome"
+   ]
+  },
+  {
+   "id": "lene",
+   "name": "Lene",
+   "kind": "cat",
+   "real": true,
+   "pronoun": "she",
+   "personality": "A very sleepy burglar who only ever takes a nap.",
+   "looks": "Calico: white, black mask, white blaze, orange patches, pale green eyes.",
+   "traits": [
+    "sleepy",
+    "calm",
+    "cosy",
+    "sneaky"
+   ],
+   "rules": [
+    "The black mask and white blaze must always be there."
+   ],
+   "appears": [
+    {
+     "game": "catnap-quilt",
+     "role": "Real cat on every quilt and in the album",
+     "art": {
+      "t": "catnap",
+      "i": 1,
+      "awake": true
+     }
+    },
+    {
+     "game": "paws-and-parapets",
+     "role": "Cleric: marks enemies, tends blockers",
+     "art": {
+      "t": "hero",
+      "id": "cleric"
+     }
+    },
+    {
+     "game": "thimble-and-tome",
+     "role": "The library cat",
+     "art": {
+      "t": "librarycat"
+     }
+    },
+    {
+     "game": "thimble-and-tome",
+     "role": "A picture on the endless sampler",
+     "art": {
+      "t": "motif",
+      "i": 3
+     }
+    },
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Cleric in the party",
+     "art": {
+      "t": "hero",
+      "id": "cleric"
+     }
+    },
+    {
+     "game": "good-fetch",
+     "role": "Throws the yarn from a perch",
+     "art": {
+      "t": "fetchcat",
+      "id": "lene"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "toby",
+   "name": "Toby",
+   "kind": "cat",
+   "real": true,
+   "pronoun": "he",
+   "personality": "Distinguished, with an orange moustache that survives every nap.",
+   "looks": "Orange and white, orange moustache, dark brown eyes.",
+   "traits": [
+    "brave",
+    "hungry",
+    "bossy"
+   ],
+   "rules": [
+    "The orange moustache must always be there."
+   ],
+   "appears": [
+    {
+     "game": "catnap-quilt",
+     "role": "Real cat on every quilt and in the album",
+     "art": {
+      "t": "catnap",
+      "i": 2,
+      "awake": true
+     }
+    },
+    {
+     "game": "paws-and-parapets",
+     "role": "Fighter: holds the path",
+     "art": {
+      "t": "hero",
+      "id": "fighter"
+     }
+    },
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Fighter in the party",
+     "art": {
+      "t": "hero",
+      "id": "fighter"
+     }
+    },
+    {
+     "game": "good-fetch",
+     "role": "Throws the yarn from a perch",
+     "art": {
+      "t": "fetchcat",
+      "id": "toby"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "cassian",
+   "name": "Cassian",
+   "kind": "cat",
+   "real": true,
+   "pronoun": "he",
+   "personality": "Mostly a rumour. Things vanish nearby. Easily mistaken for a very good cushion.",
+   "looks": "Long black fluff, one tan tuft, yellow-green eyes.",
+   "traits": [
+    "fluffy",
+    "sneaky",
+    "sleepy"
+   ],
+   "rules": [
+    "Long fur and a tan tuft. Light closed eyes on the dark fur."
+   ],
+   "appears": [
+    {
+     "game": "catnap-quilt",
+     "role": "Real cat on every quilt and in the album",
+     "art": {
+      "t": "catnap",
+      "i": 3,
+      "awake": true
+     }
+    },
+    {
+     "game": "paws-and-parapets",
+     "role": "Rogue: fast claws",
+     "art": {
+      "t": "hero",
+      "id": "rogue"
+     }
+    },
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Rogue in the party",
+     "art": {
+      "t": "hero",
+      "id": "rogue"
+     }
+    },
+    {
+     "game": "good-fetch",
+     "role": "Throws the yarn from a perch",
+     "art": {
+      "t": "fetchcat",
+      "id": "cassian"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "chego",
+   "name": "Chego",
+   "kind": "cat",
+   "real": true,
+   "pronoun": "he",
+   "personality": "A tongue that never quite made it back inside. Zoomies at three in the morning.",
+   "looks": "Warm golden tabby, wide white blaze, green-gold eyes.",
+   "traits": [
+    "playful",
+    "loud",
+    "brave"
+   ],
+   "rules": [
+    "Shows the tongue in the album.",
+    "Wide white blaze."
+   ],
+   "appears": [
+    {
+     "game": "catnap-quilt",
+     "role": "Real cat on every quilt and in the album",
+     "art": {
+      "t": "catnap",
+      "i": 4,
+      "awake": true,
+      "tongue": true
+     }
+    },
+    {
+     "game": "paws-and-parapets",
+     "role": "Barbarian: spins at crowds",
+     "art": {
+      "t": "hero",
+      "id": "barbarian"
+     }
+    },
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Barbarian in the party",
+     "art": {
+      "t": "hero",
+      "id": "barbarian"
+     }
+    },
+    {
+     "game": "good-fetch",
+     "role": "Throws the yarn from a perch",
+     "art": {
+      "t": "fetchcat",
+      "id": "chego"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "triscuit",
+   "name": "Triscuit",
+   "kind": "cat",
+   "real": true,
+   "pronoun": "she",
+   "personality": "Always dressed for dinner, usually asleep before it. Watches the bird feeder.",
+   "looks": "Cool grey tabby, bold cheek stripes, big white chest, soft green eyes.",
+   "traits": [
+    "calm",
+    "clever",
+    "sleepy"
+   ],
+   "rules": [
+    "Big white chest and bold cheek stripes."
+   ],
+   "appears": [
+    {
+     "game": "catnap-quilt",
+     "role": "Real cat on every quilt and in the album",
+     "art": {
+      "t": "catnap",
+      "i": 5,
+      "awake": true
+     }
+    },
+    {
+     "game": "paws-and-parapets",
+     "role": "Ranger: shoots far, spots sneaks",
+     "art": {
+      "t": "hero",
+      "id": "ranger"
+     }
+    },
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Ranger in the party",
+     "art": {
+      "t": "hero",
+      "id": "ranger"
+     }
+    },
+    {
+     "game": "good-fetch",
+     "role": "Throws the yarn from a perch",
+     "art": {
+      "t": "fetchcat",
+      "id": "triscuit"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "winston",
+   "name": "Winston",
+   "kind": "dog",
+   "real": true,
+   "pronoun": "he",
+   "personality": "A serious beard and an even more serious plan: your spot.",
+   "looks": "Scottish terrier: black, pointed ears, grey brows and beard, red collar.",
+   "traits": [
+    "loud",
+    "bossy",
+    "brave"
+   ],
+   "rules": [
+    "Scottish terrier. Red collar.",
+    "Nobody gets hurt."
+   ],
+   "appears": [
+    {
+     "game": "catnap-quilt",
+     "role": "Villain on dog quilts",
+     "art": {
+      "t": "dog",
+      "who": 0
+     }
+    },
+    {
+     "game": "paws-and-parapets",
+     "role": "Boss: barks and startles",
+     "art": {
+      "t": "foe",
+      "id": "winston"
+     }
+    },
+    {
+     "game": "good-fetch",
+     "role": "Fetches in a basket",
+     "art": {
+      "t": "fetchdog",
+      "who": 0
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "umbreon",
+   "name": "Umbreon",
+   "kind": "dog",
+   "real": true,
+   "pronoun": "she",
+   "personality": "Lies down in the exact middle of everything. A very good dog on a very bad mission.",
+   "looks": "Plain black lab, drop ears, gold collar.",
+   "traits": [
+    "sneaky",
+    "calm",
+    "big"
+   ],
+   "rules": [
+    "ALWAYS a plain black lab, never the game character of that name.",
+    "Gold collar.",
+    "Nobody gets hurt."
+   ],
+   "appears": [
+    {
+     "game": "catnap-quilt",
+     "role": "Villain on dog quilts",
+     "art": {
+      "t": "dog",
+      "who": 1
+     }
+    },
+    {
+     "game": "paws-and-parapets",
+     "role": "Boss: hard to see at night",
+     "art": {
+      "t": "foe",
+      "id": "umbreon"
+     }
+    },
+    {
+     "game": "good-fetch",
+     "role": "Fetches in a basket",
+     "art": {
+      "t": "fetchdog",
+      "who": 1
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "buster",
+   "name": "Buster",
+   "kind": "dog",
+   "real": true,
+   "pronoun": "he",
+   "personality": "Never met a bad snack or an uncomfortable sofa. Insists it was already like that.",
+   "looks": "Black lab, drop ears, blue collar, tongue out when awake.",
+   "traits": [
+    "hungry",
+    "playful",
+    "big"
+   ],
+   "rules": [
+    "Black lab. Blue collar.",
+    "Nobody gets hurt."
+   ],
+   "appears": [
+    {
+     "game": "catnap-quilt",
+     "role": "Villain on dog quilts",
+     "art": {
+      "t": "dog",
+      "who": 2
+     }
+    },
+    {
+     "game": "paws-and-parapets",
+     "role": "Boss: sprints and snacks",
+     "art": {
+      "t": "foe",
+      "id": "buster"
+     }
+    },
+    {
+     "game": "good-fetch",
+     "role": "Fetches in a basket",
+     "art": {
+      "t": "fetchdog",
+      "who": 2
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "bobbinet",
+   "name": "Bobbinet",
+   "kind": "cat",
+   "real": false,
+   "personality": "Helps with the sewing by sitting on it.",
+   "looks": "Grey tabby.",
+   "traits": [
+    "cosy",
+    "calm"
+   ],
+   "rules": [
+    "Made up. Shares a coat with a Paws & Parapets cat of another name."
+   ],
+   "appears": [
+    {
+     "game": "catnap-quilt",
+     "role": "Album cat, and on larger quilts",
+     "art": {
+      "t": "catnap",
+      "i": 6,
+      "awake": true
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "blotlet",
+   "name": "Blotlet",
+   "kind": "cat",
+   "real": false,
+   "personality": "Denies ever owning a pen.",
+   "looks": "White with one black ink patch.",
+   "traits": [
+    "sneaky",
+    "playful"
+   ],
+   "rules": [
+    "Made up. Shares a coat with a Paws & Parapets cat of another name."
+   ],
+   "appears": [
+    {
+     "game": "catnap-quilt",
+     "role": "Album cat, and on larger quilts",
+     "art": {
+      "t": "catnap",
+      "i": 7,
+      "awake": true
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "drizzlet",
+   "name": "Drizzlet",
+   "kind": "cat",
+   "real": false,
+   "personality": "A rainy Sunday with nowhere to be.",
+   "looks": "Solid blue-grey.",
+   "traits": [
+    "sleepy",
+    "calm"
+   ],
+   "rules": [
+    "Made up. Shares a coat with a Paws & Parapets cat of another name."
+   ],
+   "appears": [
+    {
+     "game": "catnap-quilt",
+     "role": "Album cat, and on larger quilts",
+     "art": {
+      "t": "catnap",
+      "i": 8,
+      "awake": true
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "marmalette",
+   "name": "Marmalette",
+   "kind": "cat",
+   "real": false,
+   "personality": "Moves only when the sun does.",
+   "looks": "Pale ginger stripes.",
+   "traits": [
+    "sleepy",
+    "cosy"
+   ],
+   "rules": [
+    "Made up. Shares a coat with a Paws & Parapets cat of another name."
+   ],
+   "appears": [
+    {
+     "game": "catnap-quilt",
+     "role": "Album cat, and on larger quilts",
+     "art": {
+      "t": "catnap",
+      "i": 9,
+      "awake": true
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "waffles",
+   "name": "Waffles",
+   "kind": "cat",
+   "real": false,
+   "personality": "Knows one song. It is about breakfast and has forty verses.",
+   "looks": "Grey tabby.",
+   "traits": [
+    "loud",
+    "hungry",
+    "playful"
+   ],
+   "rules": [
+    "Made up."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Bard hero",
+     "art": {
+      "t": "hero",
+      "id": "bard"
+     }
+    },
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Bard in the party",
+     "art": {
+      "t": "hero",
+      "id": "bard"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "pudding",
+   "name": "Pudding",
+   "kind": "cat",
+   "real": false,
+   "personality": "Too comfortable to chase mice, so builds mice that chase things.",
+   "looks": "White with one dark patch.",
+   "traits": [
+    "clever",
+    "cosy",
+    "sleepy"
+   ],
+   "rules": [
+    "Made up."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Conjurer hero",
+     "art": {
+      "t": "hero",
+      "id": "conjurer"
+     }
+    },
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Conjurer in the party",
+     "art": {
+      "t": "hero",
+      "id": "conjurer"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "soba",
+   "name": "Soba",
+   "kind": "cat",
+   "real": false,
+   "personality": "Stared at a wall for nine hours. The wall blinked first.",
+   "looks": "Solid blue-grey, gold eyes.",
+   "traits": [
+    "calm",
+    "clever"
+   ],
+   "rules": [
+    "Made up."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Monk hero",
+     "art": {
+      "t": "hero",
+      "id": "monk"
+     }
+    },
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monk in the party",
+     "art": {
+      "t": "hero",
+      "id": "monk"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "fern",
+   "name": "Fern",
+   "kind": "cat",
+   "real": false,
+   "personality": "Eats the houseplants, apologises, eats them again.",
+   "looks": "Pale ginger stripes, green eyes.",
+   "traits": [
+    "hungry",
+    "playful",
+    "calm"
+   ],
+   "rules": [
+    "Made up."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Druid hero",
+     "art": {
+      "t": "hero",
+      "id": "druid"
+     }
+    },
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Druid in the party",
+     "art": {
+      "t": "hero",
+      "id": "druid"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "cucumber",
+   "name": "Cucumber",
+   "kind": "monster",
+   "real": false,
+   "personality": "It just appears behind you. Nobody knows why.",
+   "looks": "Green, little feet, cross eyes.",
+   "traits": [
+    "sneaky"
+   ],
+   "rules": [
+    "Beaten by running off, nodding off or going up in fluff."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Troublemaker",
+     "art": {
+      "t": "foe",
+      "id": "cucumber"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "dust-bunny",
+   "name": "Dust Bunny",
+   "kind": "monster",
+   "real": false,
+   "personality": "Lives under the sofa with four hundred cousins.",
+   "looks": "Grey fluff with ears.",
+   "traits": [
+    "tiny",
+    "fluffy",
+    "playful"
+   ],
+   "rules": [
+    "Beaten by running off, nodding off or going up in fluff."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Troublemaker",
+     "art": {
+      "t": "foe",
+      "id": "dust"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "laser-dot",
+   "name": "Laser Dot",
+   "kind": "thing",
+   "real": false,
+   "personality": "Cannot be caught. Has never been caught.",
+   "looks": "Glowing red dot.",
+   "traits": [
+    "tiny",
+    "sneaky"
+   ],
+   "rules": [
+    "Beaten by running off, nodding off or going up in fluff."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Troublemaker",
+     "art": {
+      "t": "foe",
+      "id": "laser"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "vacuum",
+   "name": "Vacuum",
+   "kind": "thing",
+   "real": false,
+   "personality": "The loudest thing in the house. Eats socks.",
+   "looks": "Upright machine with a hose.",
+   "traits": [
+    "loud",
+    "big",
+    "hungry"
+   ],
+   "rules": [
+    "Beaten by running off, nodding off or going up in fluff."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Troublemaker",
+     "art": {
+      "t": "foe",
+      "id": "vacuum"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "spray-bottle",
+   "name": "Spray Bottle",
+   "kind": "thing",
+   "real": false,
+   "personality": "Psst. Psst psst. Everyone knows that sound.",
+   "looks": "Pale blue bottle with feet.",
+   "traits": [
+    "bossy"
+   ],
+   "rules": [
+    "Beaten by running off, nodding off or going up in fluff."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Troublemaker",
+     "art": {
+      "t": "foe",
+      "id": "spray"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "sneaky-squirrel",
+   "name": "Sneaky Squirrel",
+   "kind": "monster",
+   "real": false,
+   "personality": "Believes one leaf is an excellent disguise.",
+   "looks": "Orange-brown with a huge tail.",
+   "traits": [
+    "sneaky",
+    "clever"
+   ],
+   "rules": [
+    "Beaten by running off, nodding off or going up in fluff."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Troublemaker",
+     "art": {
+      "t": "foe",
+      "id": "squirrel"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "pigeon",
+   "name": "Pigeon",
+   "kind": "monster",
+   "real": false,
+   "personality": "Walks everywhere on days off. Flies only to annoy.",
+   "looks": "Grey-blue with a flapping wing.",
+   "traits": [
+    "bossy",
+    "playful"
+   ],
+   "rules": [
+    "Beaten by running off, nodding off or going up in fluff."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Troublemaker",
+     "art": {
+      "t": "foe",
+      "id": "pigeon"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "cardboard-box",
+   "name": "Cardboard Box",
+   "kind": "thing",
+   "real": false,
+   "personality": "So tempting. It is a trap. It is still so tempting.",
+   "looks": "Brown box with flaps and feet.",
+   "traits": [
+    "cosy",
+    "sneaky"
+   ],
+   "rules": [
+    "Beaten by running off, nodding off or going up in fluff."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Troublemaker",
+     "art": {
+      "t": "foe",
+      "id": "box"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "cone-of-shame",
+   "name": "Cone of Shame",
+   "kind": "thing",
+   "real": false,
+   "personality": "It came from the vet. It wants to go home with you.",
+   "looks": "Clear plastic cone with feet.",
+   "traits": [
+    "calm"
+   ],
+   "rules": [
+    "Beaten by running off, nodding off or going up in fluff."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Troublemaker",
+     "art": {
+      "t": "foe",
+      "id": "cone"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "odile",
+   "name": "Odile",
+   "kind": "person",
+   "real": false,
+   "personality": "The librarian. Warm, dry, curious.",
+   "looks": "White bun, gold round glasses, plum coat.",
+   "traits": [
+    "calm",
+    "clever",
+    "cosy"
+   ],
+   "rules": [
+    "Made up."
+   ],
+   "appears": [
+    {
+     "game": "thimble-and-tome",
+     "role": "Visitor",
+     "art": {
+      "t": "visitor",
+      "id": "odile"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "bram",
+   "name": "Bram",
+   "kind": "person",
+   "real": false,
+   "personality": "The postman. Leans on gates.",
+   "looks": "Navy cap, ginger beard, navy coat.",
+   "traits": [
+    "brave",
+    "loud"
+   ],
+   "rules": [
+    "Made up."
+   ],
+   "appears": [
+    {
+     "game": "thimble-and-tome",
+     "role": "Visitor",
+     "art": {
+      "t": "visitor",
+      "id": "bram"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "noor",
+   "name": "Noor",
+   "kind": "person",
+   "real": false,
+   "personality": "A student with a big subject: bridges.",
+   "looks": "Teal headscarf, gold top.",
+   "traits": [
+    "clever",
+    "calm"
+   ],
+   "rules": [
+    "Made up."
+   ],
+   "appears": [
+    {
+     "game": "thimble-and-tome",
+     "role": "Visitor",
+     "art": {
+      "t": "visitor",
+      "id": "noor"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "mr-fenn",
+   "name": "Mr. Fenn",
+   "kind": "person",
+   "real": false,
+   "personality": "The clock mender. Precise and gentle.",
+   "looks": "Bald with white side hair and moustache, gold monocle.",
+   "traits": [
+    "calm",
+    "clever"
+   ],
+   "rules": [
+    "Made up."
+   ],
+   "appears": [
+    {
+     "game": "thimble-and-tome",
+     "role": "Visitor",
+     "art": {
+      "t": "visitor",
+      "id": "fenn"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "juno",
+   "name": "Juno",
+   "kind": "person",
+   "real": false,
+   "personality": "Age eight. Writing a book about a crab.",
+   "looks": "Two dark buns with gold ties, rust top.",
+   "traits": [
+    "playful",
+    "loud",
+    "tiny"
+   ],
+   "rules": [
+    "Made up."
+   ],
+   "appears": [
+    {
+     "game": "thimble-and-tome",
+     "role": "Visitor",
+     "art": {
+      "t": "visitor",
+      "id": "juno"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "marta",
+   "name": "Marta",
+   "kind": "person",
+   "real": false,
+   "personality": "The baker. Practical and generous.",
+   "looks": "Blonde hair, rose dotted hat, rosy cheeks.",
+   "traits": [
+    "hungry",
+    "cosy",
+    "bossy"
+   ],
+   "rules": [
+    "Made up."
+   ],
+   "appears": [
+    {
+     "game": "thimble-and-tome",
+     "role": "Visitor",
+     "art": {
+      "t": "visitor",
+      "id": "marta"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "priya",
+   "name": "Priya",
+   "kind": "person",
+   "real": false,
+   "personality": "The night nurse, learning cross stitch.",
+   "looks": "Long dark hair, sky blue uniform with a badge.",
+   "traits": [
+    "calm",
+    "sleepy",
+    "brave"
+   ],
+   "rules": [
+    "Made up."
+   ],
+   "appears": [
+    {
+     "game": "thimble-and-tome",
+     "role": "Visitor",
+     "art": {
+      "t": "visitor",
+      "id": "priya"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "tomas",
+   "name": "Tomas",
+   "kind": "person",
+   "real": false,
+   "personality": "The ferryman.",
+   "looks": "Rust knit cap with a bobble, stubble, cream jumper.",
+   "traits": [
+    "brave",
+    "calm"
+   ],
+   "rules": [
+    "Made up."
+   ],
+   "appears": [
+    {
+     "game": "thimble-and-tome",
+     "role": "Visitor",
+     "art": {
+      "t": "visitor",
+      "id": "tomas"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "tin-soldier",
+   "name": "Tin Soldier",
+   "kind": "toy",
+   "real": false,
+   "personality": "Marches forward and fires without being asked.",
+   "looks": "Teal coat, white crossbelt, tall gold hat with a red bobble, wind-up key.",
+   "traits": [
+    "brave",
+    "tiny"
+   ],
+   "rules": [
+    "Toys only: no blood, no real armies."
+   ],
+   "appears": [
+    {
+     "game": "as-advertised",
+     "role": "Your squad",
+     "art": {
+      "t": "soldier"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "colonel-crank",
+   "name": "Colonel Crank",
+   "kind": "toy",
+   "real": false,
+   "personality": "Fully wound and slightly cross.",
+   "looks": "Giant red wind-up robot with a peaked cap.",
+   "traits": [
+    "big",
+    "bossy",
+    "loud"
+   ],
+   "rules": [
+    "Toys only."
+   ],
+   "appears": [
+    {
+     "game": "as-advertised",
+     "role": "Boss",
+     "art": {
+      "t": "boss",
+      "id": "crank"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "the-great-wobble",
+   "name": "The Great Wobble",
+   "kind": "monster",
+   "real": false,
+   "personality": "Sets in four hours. Attacks in two.",
+   "looks": "Three tiers of jelly with a cherry.",
+   "traits": [
+    "big",
+    "hungry"
+   ],
+   "rules": [
+    "Toys only."
+   ],
+   "appears": [
+    {
+     "game": "as-advertised",
+     "role": "Boss",
+     "art": {
+      "t": "boss",
+      "id": "wobble"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "gnorbert",
+   "name": "Gnorbert",
+   "kind": "toy",
+   "real": false,
+   "personality": "Only guarding the tulips.",
+   "looks": "Garden gnome: red hat, white beard, spade.",
+   "traits": [
+    "brave",
+    "bossy"
+   ],
+   "rules": [
+    "Toys only."
+   ],
+   "appears": [
+    {
+     "game": "as-advertised",
+     "role": "Boss",
+     "art": {
+      "t": "boss",
+      "id": "gnorbert"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "grandfather-tock",
+   "name": "Grandfather Tock",
+   "kind": "thing",
+   "real": false,
+   "personality": "It is well past your bedtime.",
+   "looks": "A cross grandfather clock.",
+   "traits": [
+    "big",
+    "calm",
+    "bossy"
+   ],
+   "rules": [
+    "Toys only."
+   ],
+   "appears": [
+    {
+     "game": "as-advertised",
+     "role": "Boss",
+     "art": {
+      "t": "boss",
+      "id": "tock"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "teddy-bear",
+   "name": "Teddy Bear",
+   "kind": "toy",
+   "real": false,
+   "personality": "The big one in the toy room.",
+   "looks": "Brown bear, built from soft balls.",
+   "traits": [
+    "big",
+    "cosy",
+    "fluffy"
+   ],
+   "rules": [],
+   "appears": [
+    {
+     "game": "pocket-void",
+     "role": "Thing to swallow",
+     "art": {
+      "t": "void",
+      "id": "bear"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "rubber-duck",
+   "name": "Rubber Duck",
+   "kind": "toy",
+   "real": false,
+   "personality": "Squeaks in spirit.",
+   "looks": "Yellow duck, orange beak.",
+   "traits": [
+    "playful",
+    "tiny"
+   ],
+   "rules": [],
+   "appears": [
+    {
+     "game": "pocket-void",
+     "role": "Thing to swallow",
+     "art": {
+      "t": "void",
+      "id": "duck"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "lucky-cat",
+   "name": "Lucky Cat",
+   "kind": "thing",
+   "real": false,
+   "personality": "Waves at everyone at the night market.",
+   "looks": "White figurine with one paw up.",
+   "traits": [
+    "calm",
+    "cosy"
+   ],
+   "rules": [],
+   "appears": [
+    {
+     "game": "pocket-void",
+     "role": "Thing to swallow",
+     "art": {
+      "t": "void",
+      "id": "luckycat"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "crab",
+   "name": "Crab",
+   "kind": "thing",
+   "real": false,
+   "personality": "Walks sideways through life and has never once been sorry.",
+   "looks": "Red crab with eyes on stalks.",
+   "traits": [
+    "bossy",
+    "tiny"
+   ],
+   "rules": [],
+   "appears": [
+    {
+     "game": "pocket-void",
+     "role": "Thing to swallow",
+     "art": {
+      "t": "void",
+      "id": "crab"
+     }
+    },
+    {
+     "game": "paws-and-parapets",
+     "role": "Troublemaker with a tough shell",
+     "art": {
+      "t": "foe",
+      "id": "crab"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "starfish",
+   "name": "Starfish",
+   "kind": "thing",
+   "real": false,
+   "personality": "Always smiling.",
+   "looks": "Orange five-point star with dots and a little face.",
+   "traits": [
+    "playful",
+    "calm"
+   ],
+   "rules": [],
+   "appears": [
+    {
+     "game": "thrice-nice",
+     "role": "Tide Pool piece",
+     "art": {
+      "t": "piece",
+      "name": "starfish"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "mushroom",
+   "name": "Mushroom",
+   "kind": "thing",
+   "real": false,
+   "personality": "A shy smile under a big cap.",
+   "looks": "Red spotted cap, cream stalk with a face.",
+   "traits": [
+    "cosy",
+    "tiny"
+   ],
+   "rules": [],
+   "appears": [
+    {
+     "game": "thrice-nice",
+     "role": "Night Garden piece",
+     "art": {
+      "t": "piece",
+      "name": "mushroom"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "rat",
+   "name": "Giant Rat",
+   "kind": "monster",
+   "real": false,
+   "personality": "Giant for a rat. Medium for a loaf of bread.",
+   "looks": "Grey-brown, round pink ears, pink tail.",
+   "traits": [
+    "sneaky",
+    "hungry"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "rat"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "goblin",
+   "name": "Goblin",
+   "kind": "monster",
+   "real": false,
+   "personality": "Its pockets are full of your things.",
+   "looks": "Green, long pointed ears, brown jerkin, a sack.",
+   "traits": [
+    "sneaky",
+    "hungry",
+    "tiny"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "goblin"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "kobold",
+   "name": "Kobold",
+   "kind": "monster",
+   "real": false,
+   "personality": "A house spirit who moved into the cellar for the quiet.",
+   "looks": "Tall red cap with a candle, big white beard, a lantern.",
+   "traits": [
+    "calm",
+    "cosy",
+    "tiny"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "kobold"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "bat",
+   "name": "Bat Swarm",
+   "kind": "monster",
+   "real": false,
+   "personality": "Six bats, one plan. It is not a good plan.",
+   "looks": "A cluster of small purple bats with yellow eyes.",
+   "traits": [
+    "tiny",
+    "playful",
+    "loud"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "bat"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "gristle",
+   "name": "King Gristle",
+   "kind": "monster",
+   "real": false,
+   "personality": "King of the crate. The crown is a saucepan. The saucepan is yours.",
+   "looks": "A big goblin in a saucepan crown, sitting by a crate.",
+   "traits": [
+    "bossy",
+    "big",
+    "hungry"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Big monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "gristle"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "skeleton",
+   "name": "Skeleton",
+   "kind": "monster",
+   "real": false,
+   "personality": "Sleeps badly. The slats dig in, and the slats are him.",
+   "looks": "White bones, a wooden sword, a red bow tie.",
+   "traits": [
+    "sleepy",
+    "calm"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "skeleton"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "ghost",
+   "name": "Ghost",
+   "kind": "monster",
+   "real": false,
+   "personality": "A sheet with somebody in it. Or just a sheet.",
+   "looks": "A white sheet with little arms.",
+   "traits": [
+    "sneaky",
+    "calm"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "ghost"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "toadstool",
+   "name": "Toadstool Grump",
+   "kind": "monster",
+   "real": false,
+   "personality": "Grew here overnight and has complained since morning.",
+   "looks": "Red spotted cap, a grumpy face on the stalk.",
+   "traits": [
+    "bossy",
+    "cosy"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "toadstool"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "marge",
+   "name": "Big Marge",
+   "kind": "monster",
+   "real": false,
+   "personality": "An ogre, and the only good cook below ground.",
+   "looks": "An ogre in a chef hat and apron, holding a ladle.",
+   "traits": [
+    "big",
+    "hungry",
+    "cosy"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Big monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "marge"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "cobweb-spider",
+   "name": "Cobweb Spider",
+   "kind": "monster",
+   "real": false,
+   "personality": "Eight slippers. Never a matching pair.",
+   "looks": "Purple, eight coloured slippers, a ball of wool.",
+   "traits": [
+    "cosy",
+    "clever"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "spider"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "armour",
+   "name": "Living Armour",
+   "kind": "thing",
+   "real": false,
+   "personality": "There is nobody inside. It gets quite offended if you check.",
+   "looks": "Empty steel armour with a purple plume and a sword.",
+   "traits": [
+    "brave",
+    "loud"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "armour"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "bookworm",
+   "name": "Bookworm",
+   "kind": "monster",
+   "real": false,
+   "personality": "Has eaten four hundred books and finished none.",
+   "looks": "Green worm with round glasses, on a book.",
+   "traits": [
+    "clever",
+    "hungry"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "bookworm"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "theodore",
+   "name": "Theodore",
+   "kind": "monster",
+   "real": false,
+   "personality": "A minotaur. It is his own maze and he is lost in it.",
+   "looks": "Brown minotaur with cream horns, a nose ring and a ball of string.",
+   "traits": [
+    "big",
+    "brave"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Big monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "theodore"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "jelly",
+   "name": "Wobbling Cube",
+   "kind": "monster",
+   "real": false,
+   "personality": "Lime. Somebody has already had a spoonful.",
+   "looks": "A lime green wobbling cube.",
+   "traits": [
+    "hungry",
+    "calm"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "jelly"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "mimic",
+   "name": "Mimic",
+   "kind": "monster",
+   "real": false,
+   "personality": "Pretends to be a chest. Its dream is to be a wardrobe.",
+   "looks": "A wooden chest with teeth and a long pink tongue.",
+   "traits": [
+    "sneaky",
+    "hungry"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "mimic"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "troll",
+   "name": "Bridge Troll",
+   "kind": "monster",
+   "real": false,
+   "personality": "Has no bridge down here and does not want to talk about it.",
+   "looks": "Grey-green, mossy hair, holding a sign.",
+   "traits": [
+    "big",
+    "sleepy"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "troll"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "hydra",
+   "name": "The Five Sisters",
+   "kind": "monster",
+   "real": false,
+   "personality": "One hydra, five heads, nine opinions about dinner.",
+   "looks": "Teal, five heads with their own bows and hats.",
+   "traits": [
+    "big",
+    "loud",
+    "bossy"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Big monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "hydra"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "gargoyle",
+   "name": "Gargoyle",
+   "kind": "monster",
+   "real": false,
+   "personality": "Has held up the same gutter for six hundred years. Nobody asked.",
+   "looks": "Grey stone with wings, a small bird on top.",
+   "traits": [
+    "calm",
+    "bossy"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "gargoyle"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "harpy",
+   "name": "Harpy",
+   "kind": "monster",
+   "real": false,
+   "personality": "Sings beautifully, about you, behind your back.",
+   "looks": "Red hair, teal wings, bird feet, a picnic basket.",
+   "traits": [
+    "loud",
+    "sneaky"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "harpy"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "basilisk",
+   "name": "Basilisk",
+   "kind": "monster",
+   "real": false,
+   "personality": "Half rooster, half lizard, entirely sure of itself.",
+   "looks": "A white rooster head and body with a green lizard tail.",
+   "traits": [
+    "bossy",
+    "loud"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "basilisk"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "griffon",
+   "name": "Griffon",
+   "kind": "monster",
+   "real": false,
+   "personality": "The front half is a bird and the back half chases it.",
+   "looks": "Eagle front, lion back.",
+   "traits": [
+    "brave",
+    "big",
+    "playful"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "griffon"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "gorgon",
+   "name": "Madame Coil",
+   "kind": "monster",
+   "real": false,
+   "personality": "A gorgon in curlers. The snakes need them too.",
+   "looks": "Green skin, snakes in pink curlers, a purple gown, a hand mirror.",
+   "traits": [
+    "bossy",
+    "clever"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Big monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "gorgon"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "mummy",
+   "name": "Mummy",
+   "kind": "monster",
+   "real": false,
+   "personality": "Wrapped up warm for four thousand years and still has cold feet.",
+   "looks": "Wrapped in cream bandages, a hot water bottle.",
+   "traits": [
+    "sleepy",
+    "cosy"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "mummy"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "scarab",
+   "name": "Scarabs",
+   "kind": "monster",
+   "real": false,
+   "personality": "They roll the sun across the sky. This one is a meatball.",
+   "looks": "Teal and purple beetles rolling a meatball.",
+   "traits": [
+    "tiny",
+    "calm"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "scarab"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "jackal",
+   "name": "Tomb Jackal",
+   "kind": "monster",
+   "real": false,
+   "personality": "Guards the tomb. Buries things in it. It is the same job.",
+   "looks": "Dark slender dog-like head, tall ears, gold collar, a bone.",
+   "traits": [
+    "sneaky",
+    "playful"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "jackal"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "sphinx",
+   "name": "The Sphinx",
+   "kind": "monster",
+   "real": false,
+   "personality": "Asks riddles. The answer is always \"a sphinx\".",
+   "looks": "Cat body, gold and blue headdress, on a plinth.",
+   "traits": [
+    "clever",
+    "calm",
+    "big"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Big monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "sphinx"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "imp",
+   "name": "Imp",
+   "kind": "monster",
+   "real": false,
+   "personality": "Swaps the salt and the sugar, everywhere, every night.",
+   "looks": "Small and red with horns, wings and a wide grin.",
+   "traits": [
+    "playful",
+    "sneaky",
+    "tiny"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "imp"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "wisp",
+   "name": "Will-o’-the-Wisp",
+   "kind": "monster",
+   "real": false,
+   "personality": "Leads travellers into the marsh. There is no marsh. It is working on that.",
+   "looks": "A pale glowing flame with a lantern.",
+   "traits": [
+    "sneaky",
+    "tiny"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "wisp"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "broom",
+   "name": "Enchanted Broom",
+   "kind": "thing",
+   "real": false,
+   "personality": "Swept one floor in 1204 and has not been told to stop.",
+   "looks": "A straw broom with a cross face and a red band.",
+   "traits": [
+    "loud",
+    "brave"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "broom"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "lich",
+   "name": "Mortimer the Unrested",
+   "kind": "monster",
+   "real": false,
+   "personality": "A lich in a dressing gown. Has been awake for nine hundred years.",
+   "looks": "A skull in a blue dressing gown and nightcap, holding a mug and staff.",
+   "traits": [
+    "sleepy",
+    "clever",
+    "big"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Big monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "lich"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "salamander",
+   "name": "Salamander",
+   "kind": "monster",
+   "real": false,
+   "personality": "Lives in the fire. Finds it a bit draughty.",
+   "looks": "Orange lizard with little flames.",
+   "traits": [
+    "cosy",
+    "calm"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "salamander"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "hatchling",
+   "name": "Hatchling",
+   "kind": "monster",
+   "real": false,
+   "personality": "A very small dragon. Has one flame and is saving it.",
+   "looks": "Small green dragon sitting in its eggshell.",
+   "traits": [
+    "tiny",
+    "playful",
+    "hungry"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "hatchling"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "cinder",
+   "name": "Old Cinder",
+   "kind": "monster",
+   "real": false,
+   "personality": "A dragon as big as a cathedral, on a bed as hard as one.",
+   "looks": "A huge red dragon with cream horns, on a heap of treasure.",
+   "traits": [
+    "big",
+    "sleepy",
+    "hungry"
+   ],
+   "rules": [
+    "Made up. Ends a fight asleep, off for a snack or as fluff."
+   ],
+   "appears": [
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Big monster, then a campfire friend",
+     "art": {
+      "t": "monster",
+      "id": "cinder"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "wilf",
+   "name": "Wilf",
+   "kind": "person",
+   "real": false,
+   "personality": "A shepherd whose sheep have started on knots.",
+   "looks": "Green brimmed hat, grey-brown hair and sideburns, tan coat, cream scarf.",
+   "traits": [
+    "calm",
+    "cosy"
+   ],
+   "rules": [
+    "Made up."
+   ],
+   "appears": [
+    {
+     "game": "thimble-and-tome",
+     "role": "Visitor in part two",
+     "art": {
+      "t": "visitor",
+      "id": "wilf"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "ines",
+   "name": "Ines",
+   "kind": "person",
+   "real": false,
+   "personality": "A gardener who is only ever passing. With a watering can. As one does.",
+   "looks": "Auburn curls with a daisy, rosy cheeks, teal top and a gold bib.",
+   "traits": [
+    "cosy",
+    "playful",
+    "clever"
+   ],
+   "rules": [
+    "Made up."
+   ],
+   "appears": [
+    {
+     "game": "thimble-and-tome",
+     "role": "Visitor in part two",
+     "art": {
+      "t": "visitor",
+      "id": "ines"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "roz",
+   "name": "Roz",
+   "kind": "person",
+   "real": false,
+   "personality": "A bookbinder, Mr. Fenn's favourite cousin. Likes straight edges and fresh glue.",
+   "looks": "Grey bun with a gold needle through it, navy coat, rose collar, teal earrings.",
+   "traits": [
+    "clever",
+    "calm"
+   ],
+   "rules": [
+    "Made up."
+   ],
+   "appears": [
+    {
+     "game": "thimble-and-tome",
+     "role": "Visitor in part two",
+     "art": {
+      "t": "visitor",
+      "id": "roz"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "mochi",
+   "name": "Mochi",
+   "kind": "cat",
+   "real": false,
+   "personality": "Sworn to protect the weak, the small and the last piece of salmon.",
+   "looks": "Cream with a cocoa face, blue eyes; winged helmet and a hammer with a heart.",
+   "traits": [
+    "brave",
+    "hungry"
+   ],
+   "rules": [
+    "Made up."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Paladin hero",
+     "art": {
+      "t": "hero",
+      "id": "paladin"
+     }
+    },
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Paladin in the party",
+     "art": {
+      "t": "hero",
+      "id": "paladin"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "pickle",
+   "name": "Pickle",
+   "kind": "cat",
+   "real": false,
+   "personality": "Named before the cucumbers came. It is a sore subject. It is only on fire on purpose.",
+   "looks": "Grey with a white shirt front, green eyes; goggles, tool apron and a firework.",
+   "traits": [
+    "clever",
+    "loud"
+   ],
+   "rules": [
+    "Made up."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Artificer hero",
+     "art": {
+      "t": "hero",
+      "id": "artificer"
+     }
+    },
+    {
+     "game": "catnaps-and-catacombs",
+     "role": "Artificer in the party",
+     "art": {
+      "t": "hero",
+      "id": "artificer"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "snowball",
+   "name": "Snowball",
+   "kind": "thing",
+   "real": false,
+   "personality": "Started as a snowflake with ambition.",
+   "looks": "A rolling ball of snow with a face.",
+   "traits": [
+    "playful",
+    "tiny"
+   ],
+   "rules": [
+    "Beaten by running off, nodding off or going up in fluff."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Troublemaker",
+     "art": {
+      "t": "foe",
+      "id": "snowball"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "penguin",
+   "name": "Penguin",
+   "kind": "monster",
+   "real": false,
+   "personality": "Late for something. Will not say what.",
+   "looks": "Navy penguin with a red scarf.",
+   "traits": [
+    "brave"
+   ],
+   "rules": [
+    "Beaten by running off, nodding off or going up in fluff."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Troublemaker",
+     "art": {
+      "t": "foe",
+      "id": "penguin"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "mister-flurry",
+   "name": "Mister Flurry",
+   "kind": "monster",
+   "real": false,
+   "personality": "Nobody built him. He was there one morning, asking about tea.",
+   "looks": "A big snowman who falls apart into five snowballs.",
+   "traits": [
+    "big",
+    "calm"
+   ],
+   "rules": [
+    "Beaten by running off, nodding off or going up in fluff."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Boss",
+     "art": {
+      "t": "foe",
+      "id": "flurry"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "seagull",
+   "name": "Seagull",
+   "kind": "monster",
+   "real": false,
+   "personality": "Saw a chip once, in the summer. Has been shouting about it since.",
+   "looks": "White and grey gull, always mid-shout.",
+   "traits": [
+    "loud",
+    "hungry"
+   ],
+   "rules": [
+    "Beaten by running off, nodding off or going up in fluff."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Troublemaker",
+     "art": {
+      "t": "foe",
+      "id": "gull"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "olive",
+   "name": "Olive",
+   "kind": "monster",
+   "real": false,
+   "personality": "Has eight arms and eight ideas about where the treats should go.",
+   "looks": "Green octopus in a small red cap.",
+   "traits": [
+    "big",
+    "clever",
+    "bossy"
+   ],
+   "rules": [
+    "Beaten by running off, nodding off or going up in fluff."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Boss",
+     "art": {
+      "t": "foe",
+      "id": "olive"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "lost-sock",
+   "name": "Lost Sock",
+   "kind": "thing",
+   "real": false,
+   "personality": "Went into the wash with a friend. Came out alone.",
+   "looks": "A see-through sock.",
+   "traits": [
+    "sneaky"
+   ],
+   "rules": [
+    "Beaten by running off, nodding off or going up in fluff."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Troublemaker",
+     "art": {
+      "t": "foe",
+      "id": "sock"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "alarm-clock",
+   "name": "Alarm Clock",
+   "kind": "thing",
+   "real": false,
+   "personality": "Everybody says five more minutes. The clock says no.",
+   "looks": "A ringing bedside clock.",
+   "traits": [
+    "loud",
+    "bossy",
+    "tiny"
+   ],
+   "rules": [
+    "Beaten by running off, nodding off or going up in fluff."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Troublemaker",
+     "art": {
+      "t": "foe",
+      "id": "clock"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "big-bath",
+   "name": "The Big Bath",
+   "kind": "thing",
+   "real": false,
+   "personality": "Warm. Deep. Smells of lavender. It is coming to get you.",
+   "looks": "A bath on four gold feet, with bubbles, a tap and a rubber duck.",
+   "traits": [
+    "big",
+    "calm"
+   ],
+   "rules": [
+    "Beaten by running off, nodding off or going up in fluff."
+   ],
+   "appears": [
+    {
+     "game": "paws-and-parapets",
+     "role": "Boss",
+     "art": {
+      "t": "foe",
+      "id": "bath"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "the-watering-cant",
+   "name": "The Watering Can't",
+   "kind": "thing",
+   "real": false,
+   "personality": "It can, actually.",
+   "looks": "A green watering can with a face, little hands and a long spout.",
+   "traits": [
+    "big"
+   ],
+   "rules": [
+    "Toys only."
+   ],
+   "appears": [
+    {
+     "game": "as-advertised",
+     "role": "Boss",
+     "art": {
+      "t": "boss",
+      "id": "can"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "admiral-quack",
+   "name": "Admiral Quack",
+   "kind": "toy",
+   "real": false,
+   "personality": "Do not mention the squeak.",
+   "looks": "A giant rubber duck in a navy admiral cap.",
+   "traits": [
+    "big",
+    "bossy",
+    "loud"
+   ],
+   "rules": [
+    "Toys only."
+   ],
+   "appears": [
+    {
+     "game": "as-advertised",
+     "role": "Boss",
+     "art": {
+      "t": "boss",
+      "id": "quack"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "count-crackle",
+   "name": "Count Crackle",
+   "kind": "toy",
+   "real": false,
+   "personality": "Has been practising since January.",
+   "looks": "A nutcracker: red coat, tall blue hat, white moustache, big teeth.",
+   "traits": [
+    "big"
+   ],
+   "rules": [
+    "Toys only."
+   ],
+   "appears": [
+    {
+     "game": "as-advertised",
+     "role": "Boss",
+     "art": {
+      "t": "boss",
+      "id": "crackle"
+     }
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "the-ad",
+   "name": "The Ad",
+   "kind": "thing",
+   "real": false,
+   "personality": "You may skip it when it says so.",
+   "looks": "A screen on legs playing an ad, with a tiny red cross as the only way out.",
+   "traits": [
+    "big",
+    "loud",
+    "sneaky"
+   ],
+   "rules": [
+    "Toys only."
+   ],
+   "appears": [
+    {
+     "game": "as-advertised",
+     "role": "Boss",
+     "art": {
+      "t": "boss",
+      "id": "advert"
+     }
+    }
+   ],
+   "next": []
+  }
+ ]
+}

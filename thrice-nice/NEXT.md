@@ -1,17 +1,19 @@
 # Thrice Nice: where it stands and what is next
 Written December 24, 2026. Published December 24, 2026.
 
-Match-three: 30 levels, endless, a daily board, three themes that switch at any time (all three stay).
+Match-three: 100 levels, endless, a daily board, achievements, four themes that switch at any time (all stay). Levels 31 to 100 and Winter Window are not published yet.
 ## Feedback so far
 - Drops were too fast: now almost twice as long (`fall` in `src/view.ts`).
 - Hints came too soon: now after 5 seconds without a move (`THINK` in `src/main.ts`). Only the first swap of level 1 shows at once.
+- Idle fidgets looked like hints: now every 4 to 8 seconds instead of 1 to 2, and never while a hint shows (`nudge` in `src/view.ts`).
 - Runaway chains: `settle` in `src/rules.ts` stops after 80 rounds and the end show after 6. Longest chain in 435,308 simulated swaps: 22.
 - Earned currency for extra moves: advised against, since extra moves are already free after two losses on a level.
 ## Left to do
+- Play the new levels and say which drag or are too easy. A careful simulated player wins 63% to 100% of first tries.
 - Confirm the new speed feels right. If not, change the two numbers in `at` in `fall`.
 ## Ideas
 - A speed setting (calm or quick).
-- More levels past 30, and one more theme: potion shelf, farmers' market, winter window, retro diner, space junk.
+- Another theme: potion shelf, farmers' market, retro diner, space junk.
 - A shareable result for the daily board.
 
 ## Stress tests, December 24, 2026

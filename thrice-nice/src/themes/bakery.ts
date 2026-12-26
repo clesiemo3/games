@@ -61,8 +61,9 @@ export const bakery: Theme = {
   ],
   words: {
     zip: 'Rolling Pin', puff: 'Cream Swirl', wild: 'Party Cake', cover: 'spilt icing', block: 'cookie tins', lock: 'ribbons', item: 'gift box', items: 'gift boxes',
+    crates: 'order boxes', bells: 'counter bells', guests: 'mice', spots: 'cake plates', belt: 'the cake trolley', fill: 'Fill the order boxes', ring: 'Ring the counter bells', catch: 'Show the mice out', serve: 'Fill the cake plates',
     uncover: 'Wipe up the icing', unblock: 'Open the cookie tins', bring: 'Bring gift boxes to the counter',
-    chapters: ['First Batch', 'Icing Hour', 'Tins and Boxes', 'Ribbon Orders', 'The Wedding Cake'],
+    chapters: ['First Batch', 'Icing Hour', 'Tins and Boxes', 'Ribbon Orders', 'The Wedding Cake', 'Order Window', 'Market Day', 'The Cake Trolley', 'Late Shift', 'Pantry Mice', 'Flour Store', 'Ring for Service', 'High Tea', 'The Grand Banquet'],
     cheers: ['Tasty!', 'Fresh!', 'Scrumptious!', 'Baker\u2019s dozen!', 'Showstopper!'], mix: 'Stirring the bowl', win: 'Order ready!', lose: 'The oven timer rang',
   },
   zip(c) { // a rolling pin
@@ -104,6 +105,23 @@ export const bakery: Theme = {
     shape(c, box(-49, -49, 98, 98, 14), level > 1 ? '#9b6bd1' : '#cfb0ee');
     if (level > 1) shape(c, ring(8, 36, 43), '#b98be6');
     for (const [x, y, r] of [[-34, -36, 5], [36, 33, 6], [35, -38, 3.5], [-38, 36, 4]]) dot(c, x, y, r, level > 1 ? '#d8b8f7' : '#ead9fb');
+  },
+  crate(c) { // a box from the bakery, waiting for one thing
+    shape(c, box(-44, -38, 88, 82, 10), down(c, -38, 44, '#f6c98a', '#d99a55'), '#6d4218', 6);
+    shape(c, box(-47, -46, 94, 16, 6), '#ffd9a4', '#6d4218', 5);
+    stroke(c, 'M-34 -38 H34', '#d9466f', 5);
+  },
+  bell(c) { // the bell on the counter
+    shape(c, box(-44, 24, 88, 16, 7), '#8a5a38', '#43240f', 5);
+    shape(c, 'M-38 24 C-38 -4 -20 -24 0 -24 C20 -24 38 -4 38 24Z', down(c, -24, 24, '#fff0a8', '#f0b93a', '#c9861a'), '#6d4712', 6);
+    dot(c, 0, -31, 8, '#f0b93a', '#6d4712', 4); shine(c, -18, -2, 6, 12, 0.6, 0.7);
+  },
+  guest(c) { // a mouse who wandered in
+    stroke(c, 'M24 24 C50 30 50 6 40 2', '#8d6f74', 7);
+    for (const s of [-1, 1]) { dot(c, s * 24, -26, 19, '#c9b2b0', '#4c343a', 6); dot(c, s * 24, -26, 9, '#ffadbc'); }
+    dot(c, 0, 8, 34, down(c, -24, 42, '#e4d4d0', '#bba2a2'), '#4c343a', 6, 32);
+    mirrored(c, () => { dot(c, -13, 2, 5.5, '#2e1a22'); dot(c, -14.5, 0, 1.8, '#fff'); stroke(c, 'M-12 20 L-38 16 M-12 24 L-36 30', '#4c343a', 3); });
+    dot(c, 0, 17, 6.5, '#f0607f', '#7d1f43', 3);
   },
   background(c, w, h) {
     c.fillStyle = down(c, 0, h, '#fbe6d2', '#f6cfb8', '#eab399'); c.fillRect(0, 0, w, h);

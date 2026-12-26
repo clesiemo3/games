@@ -24,7 +24,7 @@ export const POWERS: Record<PowerId, { name: string; seconds: number }> = {
 };
 export const POWER_IDS = Object.keys(POWERS) as PowerId[];
 
-export type EnemyId = 'walker' | 'runner' | 'zig' | 'brute' | 'shield' | 'splitter' | 'mini' | 'jack';
+export type EnemyId = 'walker' | 'runner' | 'zig' | 'brute' | 'shield' | 'splitter' | 'mini' | 'jack' | 'fuse' | 'tinker' | 'thief' | 'roller';
 export type EnemyKind = { hp: number; r: number; speed: number; bite: number; armour: number; zig: number };
 export const ENEMIES: Record<EnemyId, EnemyKind> = {
   walker: { hp: 1, r: 0.42, speed: 2, bite: 1, armour: 0, zig: 0 },
@@ -35,17 +35,27 @@ export const ENEMIES: Record<EnemyId, EnemyKind> = {
   splitter: { hp: 2.2, r: 0.62, speed: 1.5, bite: 2, armour: 0, zig: 0 },
   mini: { hp: 0.5, r: 0.3, speed: 3, bite: 1, armour: 0, zig: 0 },
   jack: { hp: 7, r: 0.7, speed: 0, bite: 3, armour: 0, zig: 0 },
+  fuse: { hp: 1.5, r: 0.5, speed: 1.9, bite: 5, armour: 0, zig: 0 },   // goes off when popped and takes its neighbours along
+  tinker: { hp: 3, r: 0.5, speed: 1.4, bite: 2, armour: 0, zig: 0 },   // hands out pot lids to those around it
+  thief: { hp: 5, r: 0.55, speed: 0, bite: 1, armour: 0, zig: 0 },     // carries coins; comes near, then runs away
+  roller: { hp: 5, r: 0.7, speed: 1.2, bite: 5, armour: 0, zig: 0 },   // grows until it is shot
 };
 export const ENEMY_IDS = Object.keys(ENEMIES) as EnemyId[];
 
-export type PlaceId = 'room' | 'kitchen' | 'garden' | 'attic';
-export type BossId = 'crank' | 'wobble' | 'gnorbert' | 'tock';
-export type Attack = 'slam' | 'gap' | 'balls' | 'summon' | 'double';
+export type PlaceId = 'room' | 'kitchen' | 'garden' | 'attic' | 'shed' | 'bath' | 'tree';
+export type BossId = 'crank' | 'wobble' | 'gnorbert' | 'tock' | 'can' | 'quack' | 'crackle' | 'advert';
+/** `march` marks three lanes one after another, `bounce` throws balls that come back off the edges, `guard` lets nothing hurt it for GUARD seconds. */
+export type Attack = 'slam' | 'gap' | 'balls' | 'summon' | 'double' | 'march' | 'bounce' | 'guard';
+export const GUARD = 3;
 export const BOSSES: Record<BossId, { name: string; line: string; moves: Attack[]; sway: number; r: number }> = {
   crank: { name: 'Colonel Crank', line: 'Fully wound and slightly cross', moves: ['slam', 'summon', 'slam', 'balls'], sway: 2, r: 1.9 },
   wobble: { name: 'The Great Wobble', line: 'Sets in four hours. Attacks in two', moves: ['summon', 'slam', 'double', 'summon', 'gap'], sway: 2.6, r: 2 },
   gnorbert: { name: 'Gnorbert', line: 'He was only guarding the tulips', moves: ['balls', 'gap', 'slam', 'balls', 'double'], sway: 3, r: 1.8 },
   tock: { name: 'Grandfather Tock', line: 'It is well past your bedtime', moves: ['double', 'gap', 'summon', 'balls', 'gap', 'slam'], sway: 2.4, r: 1.9 },
+  can: { name: 'The Watering Can\'t', line: 'It can, actually', moves: ['march', 'balls', 'slam', 'summon', 'march', 'gap'], sway: 2.8, r: 1.9 },
+  quack: { name: 'Admiral Quack', line: 'Do not mention the squeak', moves: ['bounce', 'double', 'summon', 'bounce', 'gap', 'slam'], sway: 3.2, r: 2 },
+  crackle: { name: 'Count Crackle', line: 'He has been practising since January', moves: ['march', 'summon', 'gap', 'bounce', 'double'], sway: 2.6, r: 1.8 },
+  advert: { name: 'The Ad', line: 'You may skip it when it says so', moves: ['guard', 'bounce', 'gap', 'summon', 'guard', 'double', 'balls'], sway: 2.4, r: 2.1 },
 };
 
 export type UpgradeId = 'start' | 'damage' | 'rate' | 'gates';
@@ -60,3 +70,22 @@ export const UPGRADES: Record<UpgradeId, { name: string; what: (level: number) =
 export const UPGRADE_IDS = Object.keys(UPGRADES) as UpgradeId[];
 export const upgradeCost = (level: number) => [40, 70, 110, 160, 220][level] ?? Infinity;
 export const noUpgrades = (): Upgrades => ({ start: 0, damage: 0, rate: 0, gates: 0 });
+
+// Perks: bought like upgrades, but they only count on the endless road.
+export type PerkId = 'ahead' | 'wind' | 'bubbles' | 'redraw' | 'goose' | 'stand' | 'stars' | 'bounty';
+export type Perks = Record<PerkId, number>;
+/** The first four open after the stages that were once the whole game, so nobody who finished it has to wait. The rest open at the very end. */
+export const PERKS: Record<PerkId, { name: string; after: 16 | 40; costs: number[]; what: (level: number) => string }> = {
+  ahead: { name: 'Shortcut', after: 16, costs: [150, 250, 400, 600, 850], what: l => `Start ${l * AHEAD} m down the road, with a squad and a popper to match` },
+  wind: { name: 'Second wind', after: 16, costs: [200, 450, 900], what: l => `Once a run, when all seems lost, ${l * 12}% of your biggest squad come back` },
+  bubbles: { name: 'Thicker bubbles', after: 16, costs: [120, 220, 380, 600], what: l => `Bubbles last ${l * 40}% longer, and one floats by before every boss` },
+  redraw: { name: 'Gate stamp', after: 16, costs: [180, 420, 800], what: l => `A button that makes the next gates good ones, ${['', 'once', 'twice', 'three times'][l]} a run` },
+  goose: { name: 'Sergeant Honk', after: 40, costs: [600, 1200, 2200], what: l => ['', 'A clockwork goose comes along and picks its own targets', 'The goose lays its eggs faster', 'The goose never stops for breath'][l]! },
+  stand: { name: 'Last stand', after: 40, costs: [400, 900, 1600], what: l => `When only a quarter are left, they fire ${['', 'twice', 'three times', 'four times'][l]} as fast and lose half as many` },
+  stars: { name: 'Hand-me-downs', after: 40, costs: [600, 1500], what: l => (l > 1 ? 'A new popper keeps all your stars' : 'A new popper keeps your stars, less one') },
+  bounty: { name: 'Boss bounty', after: 40, costs: [600, 1200, 2200], what: l => `Beating a boss brings ${l * 15}% more soldiers, a shield, and ${l * 10}% more damage for good` },
+};
+export const AHEAD = 150; // metres for each level of the shortcut
+export const PERK_IDS = Object.keys(PERKS) as PerkId[];
+export const perkCost = (id: string, level: number) => PERKS[id as PerkId]?.costs[level] ?? Infinity;
+export const noPerks = (): Perks => ({ ahead: 0, wind: 0, bubbles: 0, redraw: 0, goose: 0, stand: 0, stars: 0, bounty: 0 });

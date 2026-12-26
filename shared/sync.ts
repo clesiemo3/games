@@ -1,6 +1,6 @@
 // Optional sign-in, so progress follows a player between devices. The game always plays from its own save on this device:
 // nothing here is waited for, and if the service is missing or broken the game carries on as if this file were not there.
-import { plain, same, type Merge } from './merges.ts';
+import { plain, same, withFeats, type Merge } from './merges.ts';
 
 const LIVE = true; // true shows the sign-in button to everyone
 /** Where the service is, or '' to stay out of sight. If LIVE is off, opening a game once with ?try-saves shows it in that browser only. */
@@ -108,6 +108,7 @@ export function connect(setup: Setup, ask: Ask, service = SERVICE) {
       const joined = await join(open(known.base), shared(mine), open(theirs));
       if (!joined) { paused = true; return false; }
       if (!setup.merge && setup.read() !== before) continue; // played on while choosing
+      if (theirs) joined.save = withFeats(joined.save, shared(mine), open(theirs) ?? {});
       spare = joined.spare ?? spare;
       const save = shared(joined.save), text = plain(save);
       if (text !== plain(shared(mine))) {

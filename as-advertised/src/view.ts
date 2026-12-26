@@ -5,7 +5,7 @@ import type { BossId, EnemyId, PlaceId, PowerId, WeaponId } from './data.ts';
 import { squadRadius, isGood, throughGate } from './sim.ts';
 import type { Reward, Sim, Standing } from './sim.ts';
 import { Glyphs } from './glyphs.ts';
-import { LOOKS, groundPicture, roadPicture, stripes } from './places.ts';
+import { LOOKS, empty, groundPicture, roadPicture, stripes } from './places.ts';
 import * as M from './models.ts';
 
 const CROWD = 170, BITS = 420, GOLD = 0xffd23f, AURA: Record<PowerId, number> = { double: 0xff6a1f, shield: 0x58c7ff, freeze: 0xc9f2ff, coins: 0xffd23f }, GREEN = 0x9df08a, RED = 0xff6a55;
@@ -36,7 +36,7 @@ class Herd {
 type Bit = { x: number; y: number; z: number; vx: number; vy: number; vz: number; life: number; full: number; size: number; r: number; g: number; b: number; spin: number; flat: boolean };
 type Note = { text: string; word?: Parameters<Glyphs['word']>[0]; x: number; y: number; z: number; t: number; hex: number; size: number };
 /** Gate colours: at rest, and brighter for the one you are lined up with. */
-const GATE = { both: [0x7a3fd0, 0x9a4dff], best: [0xf2a91c, 0xffb400], good: [0x1f8fe0, 0x0a9dff], bad: [0xe0342c, 0xff2a20] };
+const GATE = { both: [0x7a3fd0, 0x9a4dff], best: [0xf2a91c, 0xffb400], good: [0x1f8fe0, 0x0a9dff], bad: [0xe0342c, 0xff2a20], gift: [0xd0428c, 0xff4fa8] };
 type Arch = { group: T.Group; panel: T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial> };
 
 export class View {
@@ -48,7 +48,7 @@ export class View {
   private glow = new T.MeshBasicMaterial({ vertexColors: true });
   private road: T.Mesh<T.PlaneGeometry, T.MeshLambertMaterial>; private ground: T.Mesh<T.PlaneGeometry, T.MeshLambertMaterial>; private edges: T.Mesh<T.BoxGeometry, T.MeshLambertMaterial>[];
   private props: Herd[] = []; private foes = {} as Record<EnemyId | 'shell', Herd>;
-  private shadows: Herd; private men: Herd; private keys: Herd; private fallen: Herd; private bits: Herd; private bullets = {} as Record<WeaponId, Herd>; private balls: Herd; private slams: Herd | null = null; private rings: Herd; private crates: Herd; private barrels: Herd; private posts: Herd;
+  private shadows: Herd; private men: Herd; private keys: Herd; private fallen: Herd; private bits: Herd; private bullets = {} as Record<WeaponId, Herd>; private balls: Herd; private slams: Herd | null = null; private rings: Herd; private crates: Herd; private barrels: Herd; private posts: Herd; private pins: Herd; private patches: Herd; private goose: Herd;
   private prizes = {} as Record<string, Herd>; private arches: Arch[] = []; private strips: T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial>[] = [];
   private boss: T.Mesh | null = null; private bossId: BossId | null = null; private bossPaint = new T.MeshLambertMaterial({ vertexColors: true });
   private tokens = {} as Record<PowerId, Herd>; private bubbles: Herd; private dome: T.Mesh<T.SphereGeometry, T.MeshBasicMaterial>; private halo: T.Mesh<T.RingGeometry, T.MeshBasicMaterial>; private pointer: T.Mesh<T.RingGeometry, T.MeshBasicMaterial>; private dash = 0;
@@ -59,8 +59,8 @@ export class View {
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false });
-    canvas.addEventListener('webglcontextlost', () => { this.lost = true; });
-    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.resize(); });
+    canvas.addEventListener('webglcontextlost', () => { this.lost = true; this.letGo(); });
+    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.resize(); const p = this.place!; this.place = null; this.setPlace(p); });
     const s = this.scene, lit = this.paintJob;
     this.sun.position.set(-6, 14, 8); s.add(this.sun, this.fill);
     this.ground = new T.Mesh(new T.PlaneGeometry(120, 120), new T.MeshLambertMaterial()); this.ground.rotation.x = -Math.PI / 2; this.ground.position.set(0, -0.25, -40);
@@ -74,6 +74,9 @@ export class View {
     this.bits = new Herd(cube, plain, BITS, s, true);
     for (const w of Object.keys(M.bulletShapes) as WeaponId[]) this.bullets[w] = new Herd(M.bulletShapes[w](), this.glow, 520, s, w === 'fan');
     this.balls = new Herd(M.ballShape(), lit, 40, s, true); this.crates = new Herd(M.crateShape(), lit, 10, s, true); this.barrels = new Herd(M.barrelShape(), lit, 10, s, true); this.posts = new Herd(M.gatePost(), lit, 24, s);
+    this.pins = new Herd(M.pinShape(), lit, 300, s, true); this.goose = new Herd(M.gooseShape(), lit, 1, s);
+    const square = new T.PlaneGeometry(1, 1); square.rotateX(-Math.PI / 2);
+    this.patches = new Herd(square, new T.MeshBasicMaterial({ color: 0xe8332a, transparent: true, opacity: 0.3, depthWrite: false }), 8, s); this.patches.mesh.renderOrder = 1;
     for (const [k, f] of Object.entries(M.prizeShapes)) this.prizes[k] = new Herd(f(), lit, 6, s);
     const hoop = new T.RingGeometry(0.72, 1, 32); hoop.rotateX(-Math.PI / 2);
     this.rings = new Herd(hoop, new T.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.75, depthWrite: false }), 24, s); this.rings.mesh.renderOrder = 3;
@@ -103,6 +106,16 @@ export class View {
     this.camera.fov = Math.max(48, 2 * Math.atan(Math.tan(half) / a) * 180 / Math.PI);
     this.camera.updateProjectionMatrix();
   }
+  /** After a loss three.js starts afresh, but every shape, paint and picture would still hold on to its old state: about 10 MB each time.
+      Disposing frees that; whatever is still in the scene is sent to the graphics chip again at the next drawing. */
+  private letGo() {
+    this.scene.traverse(o => {
+      if (!(o instanceof T.Mesh)) return;
+      if (o instanceof T.InstancedMesh) o.dispose();
+      o.geometry.dispose();
+      for (const m of [o.material].flat() as (T.Material & { map?: T.Texture | null; uniforms?: { map?: { value: T.Texture } } })[]) { m.map?.dispose(); m.uniforms?.map?.value.dispose(); m.dispose(); }
+    });
+  }
   /** Fewer dots when the phone cannot keep up. */
   easeOff() { if (this.ratio <= 1.25) return false; this.ratio = Math.max(1.25, this.ratio - 0.35); this.resize(); return true; }
 
@@ -114,13 +127,14 @@ export class View {
     this.sun.color.setHex(l.sun); this.sun.intensity = l.sunPower; this.fill.color.setHex(l.fill); this.fill.groundColor.setHex(l.ground); this.fill.intensity = l.fillPower;
     const road = roadPicture[p](), ground = groundPicture[p](); road.repeat.set(1, 4.5); ground.repeat.set(6, 6);
     this.road.material.map = road; this.ground.material.map = ground; this.road.material.needsUpdate = this.ground.material.needsUpdate = true;
-    for (const t of old) t?.dispose();
+    for (const t of old) { t?.dispose(); empty(t); }
+    for (const t of [road, ground]) t.onUpdate = () => empty(t);
     for (const e of this.edges) e.material.color.setHex(l.edge);
     for (const h of this.props) h.dispose();
     for (const h of Object.values(this.foes)) h.dispose();
     this.props = M.scenery[p]().map(g => new Herd(g, this.paintJob, 12, this.scene));
     const shapes = M.enemyShapes(p);
-    for (const k of [...ENEMY_IDS, 'shell'] as const) this.foes[k] = new Herd(shapes[k], this.paintJob, k === 'walker' ? 480 : k === 'brute' || k === 'jack' ? 24 : 260, this.scene, true);
+    for (const k of [...ENEMY_IDS, 'shell'] as const) this.foes[k] = new Herd(shapes[k], this.paintJob, k === 'walker' ? 480 : k === 'brute' || k === 'jack' || k === 'thief' || k === 'tinker' || k === 'roller' ? 40 : 260, this.scene, true);
   }
   /** Clears what is left of the last run. */
   reset() { for (const b of this.dust) b.life = 0; this.flying.length = this.waves.length = this.drops.length = this.notes.length = 0; this.grown.fill(0); this.shake = this.punch = 0; for (let i = 0; i < CROWD; i++) { this.px[i] = this.pz[i] = 0; } }
@@ -154,6 +168,7 @@ export class View {
     this.drawFoes(sim, back, t);
     this.drawGlyphs(sim, back, t, dt, X, idle);
     this.drawBoss(sim, back, t, dt);
+    this.drawSpills(sim, back); this.drawGoose(sim, t, idle);
     this.drawBits(dt, scroll / STEP); this.drawPowers(sim, back, t, X);
     const fat = 1.1 + Math.min(0.5, sim.squad / 240);
     for (let i = 0; i < sim.bullets.n; i++) {
@@ -162,7 +177,7 @@ export class View {
       if (b.w === 'fan') { paint.setHex([0xff7a5c, 0xffd23f, 0x5be0cf, 0xff9ad0][i % 4]!); h.tint(paint.r, paint.g, paint.b); }
     }
     for (let i = 0; i < sim.balls.n; i++) { const b = sim.balls.items[i]!, x = b.x - b.vx * back, z = -(b.z - b.vz * back); this.balls.put(x, b.r, z, b.r * 2, b.r * 2, b.r * 2, t * 9); this.balls.tint(1 + b.flash); this.shadows.put(x, 0.04, z, b.r * 2.2); }
-    for (const h of [this.shadows, this.men, this.keys, this.fallen, this.bits, this.balls, this.rings, this.crates, this.barrels, this.posts, this.bubbles, ...Object.values(this.tokens), ...Object.values(this.prizes), ...Object.values(this.bullets), ...Object.values(this.foes), ...this.props]) h.end();
+    for (const h of [this.shadows, this.men, this.keys, this.fallen, this.bits, this.balls, this.rings, this.crates, this.barrels, this.posts, this.pins, this.patches, this.goose, this.bubbles, ...Object.values(this.tokens), ...Object.values(this.prizes), ...Object.values(this.bullets), ...Object.values(this.foes), ...this.props]) h.end();
     this.slams?.end();
     this.glyphs.end();
     this.shake = Math.max(0, this.shake - dt * 2.4); this.punch = Math.max(0, this.punch - dt * 5);
@@ -221,6 +236,10 @@ export class View {
     for (let i = 0; i < sim.foes.n; i++) {
       const f = sim.foes.items[i]!, x = f.x - f.vx * back, z = -(f.z - f.vz * back), ph = t * (f.kind === 'runner' || f.kind === 'zig' ? 15 : f.kind === 'brute' ? 4 : 8) + f.seed * 20;
       const h = this.foes[f.kind], w = Math.sin(ph), hit = 1 - f.flash * 0.14, soft = this.place === 'kitchen' ? 0.13 : 0.05, turn = Math.atan2(f.vx * 1.4, 0.13) * 0.4;
+      if (f.kind === 'roller') { // turns as fast as it travels
+        h.put(x, f.r, z, f.r * 2, f.r * 2, f.r * 2, -f.z / f.r, 0, 0.2); if (sim.power.freeze > 0) h.tint(0.6 + f.flash, 0.95 + f.flash, 1.7 + f.flash); else h.tint(1 + f.flash * 0.6);
+        this.shadows.put(x, 0.03, z, f.r * 2.3); if (f.z < 42) this.glyphs.text(String(Math.ceil(f.hp)), x, f.r * 2 + 0.55, z, 0.85, 0xffffff); continue;
+      }
       const jump = f.kind === 'zig' ? Math.abs(Math.sin(ph * 0.45)) * 0.7 : Math.abs(w) * 0.07, up = f.kind === 'jack' ? 1 + Math.min(0.25, Math.max(0, f.t - 1.7) * 0.5) : 1;
       h.put(x, jump, z, (1 + w * soft) * (2 - hit), (1 - w * soft) * hit * up, 1 + w * soft, -0.05, turn, f.kind === 'brute' ? w * 0.05 : w * 0.12);
       if (sim.power.freeze > 0) h.tint(0.6 + f.flash, 0.95 + f.flash, 1.7 + f.flash); else h.tint(1 + f.flash * 1.5);
@@ -230,9 +249,32 @@ export class View {
     }
   }
 
+  /** Drawing pins: a red patch as big as the part that hurts, with pins scattered over it. */
+  private drawSpills(sim: Sim, back: number) {
+    const roll = sim.state === 'run' ? sim.roll * back : 0;
+    for (const p of sim.spills) {
+      const near = p.z + roll;
+      this.patches.put(p.x, 0.045, -(near + p.len / 2), p.half * 2, 1, p.len);
+      const across = Math.floor(p.half * 2 / 0.86), rows = Math.floor(p.len / 0.95);
+      for (let i = 0; i < across * rows; i++) {
+        const a = noise(i + 3), b = noise(i + 71), x = p.x - p.half + ((i % across) + 0.25 + a * 0.5) / across * p.half * 2, z = -(near + (Math.floor(i / across) + 0.25 + b * 0.5) / rows * p.len);
+        this.pins.put(x, 0.05, z, 1, 1, 1, (a - 0.5) * 0.5, a * 6, (b - 0.5) * 0.5); paint.setHex([0xe8553f, 0xffd23f, 0x3f8fe0, 0xfffaf0][i % 4]!); this.pins.tint(paint.r, paint.g, paint.b);
+      }
+    }
+  }
+  private drawGoose(sim: Sim, t: number, idle: boolean) {
+    if (!sim.perks.goose || idle || sim.state === 'lost') return;
+    const g = sim.goose, z = 0.5 - this.dash * this.dash * 26, hop = Math.abs(Math.sin(t * 9)) * 0.1 + g.honk * 0.18;
+    this.goose.put(g.x, hop, z, 1.05, 1.05 - g.honk * 0.12, 1.05, -g.honk * 0.25, 0, Math.sin(t * 9) * 0.09); this.shadows.put(g.x, 0.03, z, 0.8);
+  }
+
   private gateText(g: Standing, z: number, t: number, alpha: number) {
-    const v = Math.floor(Math.abs(g.v) + 0.001), x = g.x, wide = g.half * 2, num = g.op === 'add' ? `${g.v < 0 ? '−' : '+'}${v}` : g.op === 'mul' ? `×${g.v}` : g.op === 'div' ? `÷${g.v}` : g.op === 'spread' ? '+1' : `+${v}%`;
-    const word = (op: Standing['op']) => (op === 'rate' ? 'FIRE RATE' : op === 'dmg' ? 'DAMAGE' : op === 'spread' ? 'SPREAD' : 'SOLDIERS'), small = Math.min(0.72, wide * 0.21), size = Math.min(1.85, wide / num.length * 1.5) * (1 + g.flash * 0.16);
+    if (g.wrap) {
+      this.glyphs.text('?', g.x, 1.95, z, 1.9 * (1 + g.flash * 0.16), 0xffffff, alpha); this.glyphs.word('MYSTERY', g.x, 0.75, z, 0.62, 0xffffff, alpha);
+      this.glyphs.word('SHOOT IT!', g.x, 3.45 + Math.abs(Math.sin(t * 5)) * 0.18, z, 0.62, GOLD, alpha); return;
+    }
+    const v = Math.floor(Math.abs(g.v) + 0.001), x = g.x, wide = g.half * 2, num = g.op === 'add' ? `${g.v < 0 ? '−' : '+'}${v}` : g.op === 'mul' ? `×${g.v}` : g.op === 'div' ? `÷${g.v}` : g.op === 'spread' ? '+1' : g.op === 'star' ? '+★' : `+${v}%`;
+    const word = (op: Standing['op']) => (op === 'rate' ? 'FIRE RATE' : op === 'dmg' ? 'DAMAGE' : op === 'spread' ? 'SPREAD' : op === 'star' ? 'POPPER' : 'SOLDIERS'), small = Math.min(0.72, wide * 0.21), size = Math.min(1.85, wide / num.length * 1.5) * (1 + g.flash * 0.16);
     this.glyphs.text(num, x, g.also ? 2.5 : 1.95, z, g.also ? Math.min(size, 1.05) : size, 0xffffff, alpha);
     this.glyphs.word(word(g.op), x, g.also ? 1.72 : 0.75, z, g.also ? small * 0.75 : small, 0xffffff, alpha);
     // The price of a trade, in yellow on its own line.
@@ -270,7 +312,7 @@ export class View {
         const wide = gate.half * 2, good = isGood(gate), chosen = aim === k, taken = row.used > 0 && chosen, fade = row.used ? Math.max(0, 1 - row.used * 5) : 1;
         arch.group.visible = fade > 0; arch.group.position.set(gate.x, 0, z); arch.panel.scale.set(wide - 0.2, taken ? 1 + row.used * 2 : 1, 1);
         // Blue helps, red hurts, purple does both, gold is as good as it gets. The one you are lined up with gets brighter, and nothing moves: moving posts pulled the eye off the road.
-        arch.panel.material.color.setHex(GATE[gate.also ? 'both' : !good ? 'bad' : gate.cap !== undefined && gate.v >= gate.cap ? 'best' : 'good'][chosen ? 1 : 0]!);
+        arch.panel.material.color.setHex(GATE[gate.wrap ? 'gift' : gate.also ? 'both' : !good ? 'bad' : gate.cap !== undefined && gate.v >= gate.cap ? 'best' : 'good'][chosen ? 1 : 0]!);
         arch.panel.material.opacity = Math.min(0.95, (0.45 + gate.flash * 0.2 + (chosen ? 0.5 : 0)) * fade);
         this.posts.put(gate.x - gate.half + 0.1, 0, z, 1); this.posts.put(gate.x + gate.half - 0.1, 0, z, 1);
         if (fade > 0 && !taken) this.gateText(gate, z, t, fade);
@@ -308,6 +350,8 @@ export class View {
       this.boss.position.set(x, Math.abs(w) * 0.12 + lunge * 0.8, z); this.boss.rotation.set(lunge * 0.22, w * 0.05 + b.vx * 3, w * 0.06);
       const s = 1.12; this.boss.scale.set(s * (1 + w * soft), s * (1 - w * soft), s * (1 + w * soft));
       const f = b.flash * 0.28; this.bossPaint.emissive.setRGB(f + (b.angry ? 0.12 : 0), f, f);
+      // Nothing hurts it for now: the countdown that every ad has.
+      if (b.guard > 0) { this.bossPaint.emissive.setRGB(0.1, 0.22, 0.4); this.glyphs.word('SKIP IN', x - 0.45, 7.1, z, 1.15, 0xffffff); this.glyphs.text(String(Math.ceil(b.guard)), x + 2.15, 7.1, z, 1.7, GOLD); }
       this.shadows.put(x, 0.05, z, BOSSES[b.id].r * 2.7);
     }
     for (let i = 0; i < this.strips.length; i++) {
