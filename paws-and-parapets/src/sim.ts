@@ -168,7 +168,7 @@ function hurt(g: Battle, e: FoeUnit, dmg: number, kind: 'claw' | 'magic', by: He
   if (by && e.foe.boss) dmg *= stats(by).smite ?? 1;
   dmg *= 1 + e.mark;
   if (e.held && by && by.id !== e.held) dmg *= 1 + (e.open ?? 0); // Toby has its full attention
-  if (e.foe.shell && !quiet) dmg = Math.min(dmg, e.max * e.foe.shell);
+  if (e.foe.shell && !quiet && !pierce) dmg = Math.min(dmg, e.max * e.foe.shell);
   if (by) by.tally += Math.min(dmg, e.hp);
   e.hp -= dmg; if (!quiet) { e.hitAt = g.t; g.events.push({ k: 'hit', x: e.x, y: e.y, by: by?.cls ?? 'wizard', crit, dmg }); }
   if (e.hp > 0) {
@@ -203,6 +203,14 @@ function pushBack(g: Battle, e: FoeUnit, by: number) {
 }
 
 // ---- Heroes ----
+/** Held, slowed, stopped or puffed out by somebody: a Rogue pounces on these from further away. */
+const easy = (g: Battle, e: FoeUnit) => !!e.held || e.stun > 0 || e.slow > 0 || g.t < e.tired;
+const POUNCE = 1.6, LEAP = 0.7, BOUNCE = 1.2;
+const beside = (g: Battle, h: HeroUnit, who: HeroId[], r: number) => g.heroes.some(f => who.includes(f.cls) && f.napping <= 0 && f.settle <= 0 && Math.hypot(f.px - h.x, f.py - h.y) < r);
+/** With a Druid or Monk close by, a Rogue also leaps at flyers, with less force. */
+const helped = (g: Battle, h: HeroUnit) => beside(g, h, ['druid', 'monk'], 120);
+/** A Barbarian bounces off the shield of a Fighter who stands right by him and is awake, and spins wider. */
+const bouncing = (g: Battle, h: HeroUnit) => beside(g, h, ['fighter'], 70);
 function heroStep(g: Battle, h: HeroUnit) {
   const st = stats(h), info = HEROES[h.cls];
   h.settle = Math.max(0, h.settle - DT);
@@ -241,7 +249,9 @@ function heroStep(g: Battle, h: HeroUnit) {
       for (const e of g.foes) if (e.ok && Math.hypot(e.x - h.x, e.y - h.y) < R) { stunFor(g, e, st.lull, true); }
     }
   }
-  if (h.cls === 'barbarian') { let n = 0; for (const e of g.foes) if (e.ok && !e.foe.fly && Math.hypot(e.x - h.x, e.y - h.y) < R) n++; haste *= 1 + Math.min(0.6, Math.max(0, n - 1) * 0.12); }
+  const pal = h.cls === 'rogue' && helped(g, h);
+  const bounce = h.cls === 'barbarian' && bouncing(g, h), far = bounce ? R * BOUNCE : R;
+  if (h.cls === 'barbarian') { let n = 0; for (const e of g.foes) if (e.ok && !e.foe.fly && Math.hypot(e.x - h.x, e.y - h.y) < far) n++; haste *= 1 + Math.min(0.6, Math.max(0, n - 1) * 0.12); }
   h.cd -= DT * haste;
   if (h.cd > 0) return;
   if (h.cls === 'conjurer') {
@@ -250,7 +260,7 @@ function heroStep(g: Battle, h: HeroUnit) {
     for (let i = 0; i < st.mice!; i++) g.mice.push({ id: g.ids++, by: h, way: h.way, s: h.post + R * 0.6 - i * 15, end: h.post - R * 1.5, power: st.mouse! * might, max: st.mouse!, bump: st.bump ?? 0, x: h.px, y: h.py, hits: new Set() });
     return;
   }
-  const near = g.foes.filter(e => { if (!e.ok || e.foe.fly && !info.air) return false; const d = Math.hypot(e.x - h.x, e.y - h.y); return d < R && d >= (st.near ?? 0); });
+  const near = g.foes.filter(e => { const caught = h.cls === 'rogue' && easy(g, e); if (!e.ok || e.foe.fly && !info.air && !pal) return false; const d = Math.hypot(e.x - h.x, e.y - h.y); return d < (caught ? R * POUNCE : far) && d >= (st.near ?? 0); });
   if (!near.length) return;
   const left = (e: FoeUnit) => g.paths[e.way].len - e.s; // how far it still has to go
   near.sort((a, b) => left(a) - left(b));
@@ -263,8 +273,8 @@ function heroStep(g: Battle, h: HeroUnit) {
   const e = near[0]; h.cd = st.rate; act(g, h, e.x, e.y);
   const dmg = st.dmg * might;
   switch (h.cls) {
-    case 'barbarian': g.events.push({ k: 'spin', h, r: R }); for (const o of near) { hurt(g, o, dmg, 'claw', h); if (st.stun) stunFor(g, o, st.stun); } break;
-    case 'rogue': { const easy = e.held || e.stun > 0 || e.slow > 0; hurt(g, e, dmg * (easy ? st.backstab! : 1), 'claw', h, true); break; }
+    case 'barbarian': g.events.push({ k: 'spin', h, r: far }); for (const o of near) { hurt(g, o, dmg, 'claw', h); if (st.stun) stunFor(g, o, st.stun); } break;
+    case 'rogue': { const caught = easy(g, e); hurt(g, e, dmg * (caught ? st.backstab! : 1) * (e.foe.fly ? LEAP : 1), 'claw', h, true); break; }
     case 'paladin': hurt(g, e, dmg, 'claw', h); break;
     case 'monk':
       for (const o of st.splash ? near.filter(o => Math.hypot(o.x - e.x, o.y - e.y) < st.splash!) : [e]) { hurt(g, o, dmg, 'claw', h); if (!o.gone) pushBack(g, o, st.push!); } break;

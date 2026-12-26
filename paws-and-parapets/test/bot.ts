@@ -20,6 +20,8 @@ export function bestSpot(g: S.Battle, cls: HeroId): number {
     if (S.heroAt(g, i) || S.buried(g, i) && g.coins < S.price(g, cls) + S.DIG) return;
     const st = HEROES[cls].levels[1], r = S.reach(g.map, i, st.range), k = S.spotKind(g.map, i);
     let v = cover(g, x, y, r, st.near) * (S.buried(g, i) ? 0.85 : 1) * (k === 'moon' ? 1.25 : k === 'sun' ? 1.2 : k === 'catnip' ? 1.3 : 1);
+    if (cls === 'barbarian' && g.heroes.some(h => h.cls === 'fighter' && Math.hypot(h.px - x, h.py - y) < 70)) v *= 1.3;
+    if (cls === 'rogue' && g.heroes.some(h => ['druid', 'monk'].includes(h.cls) && Math.hypot(h.px - x, h.py - y) < 110)) v *= 1.3;
     if (cls === 'bard') v = v * 0.2 + 30 * g.heroes.filter(h => Math.hypot(h.x - x, h.y - y) < r).length;
     if (cls === 'cleric') v += 6 * g.heroes.filter(h => Math.hypot(h.x - x, h.y - y) < r).length;
     if (cls === 'fighter') { const n = g.paths.map(p => ({ ...nearest(p, x, y), len: p.len })).sort((a, b) => a.d - b.d)[0]; v = -Math.abs(n.s / n.len - 0.55) * 60 + 8 * g.heroes.filter(h => Math.hypot(h.x - x, h.y - y) < 120).length; }
