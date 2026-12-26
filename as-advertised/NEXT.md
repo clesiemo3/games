@@ -5,7 +5,7 @@ Toy soldiers on a road, sliding left and right and firing by themselves. 40 stag
 ## Feedback so far
 - Long walk at the end, a jitter that recentred the squad, too easy, gates too obvious: all changed. Jimmy finished the 16 stages in a few hours and asked for more, and for perks to help on the endless road: added December 25, 2026, not yet played by a person.
 ## Left to do
-- Play the new stages. The simulated average player wins about 90% early, 70% around stage 16 and 55% at the end. Stage 33 is the least fair one: a careful player wins only about 70%, because parcels are a gamble.
+- Play the new stages. The simulated average player wins about 90% early, 70% around stage 16 and 55% at the end. Stage 33 was down to luck (a careful player won about 70%): not the parcels, but whether the only popper crate broke in time. Changed December 26, 2026 there and on 19, 23, 30, 34, 35 and 38; careful players now win about 83 to 89% of those, average ones 60 to 70%. Not yet played by a person.
 - Check that parcels, trades and the gate stamp button can be read and reached in time on a phone, with one thumb.
 - Endless, simulated, all upgrades: about 2300 m without perks, 5200 m with all of them (10 to 15 minutes). All perks cost about 19,500 coins; a run pays about 800, later 3000.
 ## Undecided

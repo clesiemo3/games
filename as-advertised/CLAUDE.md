@@ -20,6 +20,7 @@ The game those phone ads promise: slide a squad of tin soldiers left and right, 
 - Later ideas, each shown by its stage's `hint`: fuses (17), a gate across the whole road (18), drawing pins (21), tinkers (22), three crates abreast (27), thieves (28), parcels to shoot open (33), snowballs (34), a star for soldiers (37).
 - Perks (`PERKS`) work on the endless road only: four open after stage 16, where the game once ended, four after stage 40. They live in the save as `perks`; `advertised` in `../shared/merges.ts` pays back what was bought on two devices. Changing a price changes what old saves are worth when joined.
 - Endless coins: `roadCoins` in `sim.ts`, more for each metre the further out. The Shortcut pays only for metres walked.
+- A run without a popper is nearly always lost late on, so getting one must not be a coin toss: `popper` in `STAGES` makes those crates give way sooner, with tougher enemies in return (19, 23, 30, 33, 34, 35, 38). Beware of a horde just before the crates: once it is gone the empty road speeds up and eats the time to shoot them.
 - Stage order never changes: `won` in the save is a list by stage number.
 - Empty road speeds up, and a stage ends about half a second after the last thing on it (a test guards this).
 - All steering goes through `src/steer.ts`: the squad never moves further than the hand did. Never set it from an absolute mouse position; that threw the squad to the middle after keys or a pause.

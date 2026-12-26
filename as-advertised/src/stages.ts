@@ -29,7 +29,9 @@ import type { Rng } from './rng.ts';
     n  tinkers behind a horde, handing out lids       W  three crates side by side: something has to break
     i  thieves with coins, who run away               X  two wrapped gates: shoot one open to see inside
     O  rollers that grow until shot                   T  a star for some soldiers, or more soldiers */
-export type StageDef = { name: string; place: PlaceId; beats: string; weapons: WeaponId[]; hp: number; crowd: number; boss?: BossId; bossHp?: number; hint?: string };
+/** `popper` below 1 makes the crates with poppers easier to break. Whoever got no popper nearly always lost, so where that came down to a
+    moment's fire more or less, the crate gives way sooner and the enemies are tougher instead. */
+export type StageDef = { name: string; place: PlaceId; beats: string; weapons: WeaponId[]; hp: number; crowd: number; boss?: BossId; bossHp?: number; hint?: string; popper?: number };
 export const STAGES: StageDef[] = [
   { name: 'Rug Runner', place: 'room', beats: 'ghgchmF', weapons: ['rattle'], hp: 0.88, crowd: 0.6 },
   { name: 'Block Party', place: 'room', beats: 'gGhcmHaF', weapons: ['fan'], hp: 1.02, crowd: 0.75 },
@@ -49,26 +51,26 @@ export const STAGES: StageDef[] = [
   { name: 'Past Bedtime', place: 'attic', beats: 'GckzqaSxHCvsHbB', weapons: ['rattle', 'rocket'], hp: 5.32, crowd: 1.3, boss: 'tock', bossHp: 7400 },
   { name: 'Loose Floorboards', place: 'attic', beats: 'efGcrfZHtofHF', weapons: ['fan', 'pencil'], hp: 5.51, crowd: 1.2, hint: 'Pop the fizzing ones: they take friends along' },
   { name: 'Moonlit Lawn', place: 'garden', beats: 'vNchqsNDbfHlNHF', weapons: ['rocket', 'rattle'], hp: 7.7, crowd: 1.2, hint: 'No way round this gate. Shoot it up' },
-  { name: 'Midnight Snack', place: 'kitchen', beats: 'eNCrkxfSwHbNcoHF', weapons: ['pencil', 'fan'], hp: 9.81, crowd: 1.25 },
+  { name: 'Midnight Snack', place: 'kitchen', beats: 'eNCrkxfSwHbNcoHF', weapons: ['pencil', 'fan'], hp: 12.5, popper: 0.7, crowd: 1.25 },
   { name: 'Rewound', place: 'room', beats: 'GcNfapMzkCHftHB', weapons: ['rattle', 'rocket'], hp: 7.61, crowd: 1.25, boss: 'crank', bossHp: 11400 },
   { name: 'Shed Load', place: 'shed', beats: 'euchGuamHbuF', weapons: ['rattle', 'fan'], hp: 12.98, crowd: 1.2, hint: 'Drawing pins! Go round them' },
   { name: 'Tinker\'s Yard', place: 'shed', beats: 'yncGhnDsuCqnHF', weapons: ['pencil', 'rocket'], hp: 6.85, crowd: 1.2, hint: 'Tinkers hand out lids. Pop them first' },
-  { name: 'Loose Screws', place: 'shed', beats: 'NUcfvnZHtCUbHF', weapons: ['fan', 'rattle'], hp: 5.68, crowd: 1.25 },
+  { name: 'Loose Screws', place: 'shed', beats: 'NUcfvnZHtCUbHF', weapons: ['fan', 'rattle'], hp: 6.05, popper: 0.75, crowd: 1.25 },
   { name: 'Potting Mix', place: 'shed', beats: 'euGcxnfkSoUHqbF', weapons: ['rocket', 'pencil'], hp: 12.2, crowd: 1.25 },
   { name: 'Hedge Fund', place: 'shed', beats: 'qncUrNwMHulsCfHF', weapons: ['fan', 'rocket'], hp: 7.14, crowd: 1.3 },
   { name: 'Watershed', place: 'shed', beats: 'GUcnqNafDHtuCHB', weapons: ['pencil', 'rattle'], hp: 5.25, crowd: 1.3, boss: 'can', bossHp: 8350 },
   { name: 'Splash Zone', place: 'bath', beats: 'eWhGrWDcHsWHF', weapons: ['rattle', 'pencil'], hp: 5.06, crowd: 1.25, hint: 'Three crates, no gap. Break one' },
   { name: 'Soap Opera', place: 'bath', beats: 'viczkWMnHlCiuHF', weapons: ['fan', 'rocket'], hp: 8.24, crowd: 1.25, hint: 'Catch the thieves before they are off' },
   { name: 'Rubber Ducking', place: 'bath', beats: 'eNWfxGcSHUqbCrHF', weapons: ['pencil', 'fan'], hp: 7.7, crowd: 1.3 },
-  { name: 'Bubble Trouble', place: 'bath', beats: 'yhDWinvsSCHGobHF', weapons: ['rattle', 'rocket'], hp: 9.76, crowd: 1.3 },
+  { name: 'Bubble Trouble', place: 'bath', beats: 'yhDCinvsSWHGobHF', weapons: ['rattle', 'rocket'], hp: 11.2, popper: 0.72, crowd: 1.3 },
   { name: 'Hair Raising', place: 'bath', beats: 'GucNfWkxUpHiCtnHF', weapons: ['rocket', 'fan'], hp: 7.37, crowd: 1.3 },
   { name: 'Admiral\'s Bath', place: 'bath', beats: 'eWcirNafUHDqCsHB', weapons: ['pencil', 'rattle'], hp: 5.48, crowd: 1.3, boss: 'quack', bossHp: 9100 },
-  { name: 'Unwrapped', place: 'tree', beats: 'eXhCrGfnXcHbqHF', weapons: ['fan', 'pencil'], hp: 12.63, crowd: 1.7, hint: 'What is in the parcels? Shoot one and see' },
-  { name: 'Snow Joke', place: 'tree', beats: 'vcOGhOXsZHWOCbHF', weapons: ['rattle', 'fan'], hp: 6.48, crowd: 1.3, hint: 'Snowballs grow. Shoot them while they are small' },
-  { name: 'Some Assembly', place: 'tree', beats: 'NncXUfkOSHiWxCtHF', weapons: ['rocket', 'rattle'], hp: 7.75, crowd: 1.3 },
+  { name: 'Unwrapped', place: 'tree', beats: 'eXCkhUfnXcHbqHF', weapons: ['fan', 'pencil'], hp: 16.42, popper: 0.75, crowd: 1.7, hint: 'What is in the parcels? Shoot one and see' },
+  { name: 'Snow Joke', place: 'tree', beats: 'vcOGhOXsZHWOCbHF', weapons: ['rattle', 'fan'], hp: 7.78, popper: 0.7, crowd: 1.3, hint: 'Snowballs grow. Shoot them while they are small' },
+  { name: 'Some Assembly', place: 'tree', beats: 'NCnXUfkOSHiWxctHF', weapons: ['rocket', 'rattle'], hp: 8.35, popper: 0.7, crowd: 1.3 },
   { name: 'Tough Nut', place: 'tree', beats: 'GcXOqNafDHWuCnHB', weapons: ['pencil', 'fan'], hp: 6.16, crowd: 1.3, boss: 'crackle', bossHp: 10800 },
   { name: 'No Batteries', place: 'tree', beats: 'eTchXrTUsMHfTCbHF', weapons: ['rattle', 'pencil'], hp: 9.51, crowd: 1.3, hint: 'A star makes your popper better, for a price' },
-  { name: 'Last Minute Rush', place: 'tree', beats: 'NrWcTzXiDrHUaOCrHF', weapons: ['fan', 'rocket'], hp: 5.55, crowd: 1.35 },
+  { name: 'Last Minute Rush', place: 'tree', beats: 'NrWTczXiDrHUaOCrHF', weapons: ['fan', 'rocket'], hp: 6.45, popper: 0.85, crowd: 1.35 },
   { name: 'The Night Before', place: 'tree', beats: 'GXcnOTfUSHNWxCsbHHF', weapons: ['pencil', 'rattle'], hp: 7.32, crowd: 1.35 },
   { name: 'Skip Ad', place: 'tree', beats: 'eTcXfNWnDHOqUaCsHB', weapons: ['rocket', 'fan'], hp: 5.9, crowd: 1.35, boss: 'advert', bossHp: 11800 },
 ];
@@ -83,7 +85,7 @@ export const CHAPTERS: { id: PlaceId; name: string; from: number; to: number }[]
 ];
 export const OLD_END = 16; // the game once ended here; the first perks still open at this point
 
-type Mood = { gift: number; hp: number; crowd: number; weapons: WeaponId[]; f: number; strength: number; r: Rng };
+type Mood = { gift: number; hp: number; crowd: number; weapons: WeaponId[]; f: number; strength: number; r: Rng; popper?: number };
 const PER_BEAT = 26; // metres from one beat to the next on the endless road, about
 const GAP = 30; // road between beats, about four seconds
 const gate = (op: Gate['op'], v: number, cap?: number): Gate => (cap === undefined ? { op, v } : { op, v, cap });
@@ -106,7 +108,7 @@ function beat(kind: string, at: number, m: Mood, out: Item[]): number {
     for (let i = 0; i < n; i++) { const row = Math.floor(i / across), inRow = row === rows - 1 ? n - row * across : across; foe(kind, x + ((i % across) - (inRow - 1) / 2) * 0.85 + (r() - 0.5) * 0.3, z + row * 0.95 + (r() - 0.5) * 0.4, hp); }
     return rows * 0.95;
   };
-  const crate = (x: number, z: number, hits: number, reward: Extract<Item, { is: 'crate' }>['reward']) => out.push({ at: z, is: 'crate', x, hp: Math.max(4, Math.round(hits * m.hp * strength)), reward });
+  const crate = (x: number, z: number, hits: number, reward: Extract<Item, { is: 'crate' }>['reward']) => out.push({ at: z, is: 'crate', x, hp: Math.max(4, Math.round(hits * m.hp * strength * (reward.kind === 'weapon' ? m.popper ?? 1 : 1))), reward });
   const weapon = () => m.weapons[Math.floor(r() * m.weapons.length)]!;
   const plus = (share: number) => Math.max(1, Math.round((3 + 13 * m.f) * share * m.gift));
   switch (kind) {
@@ -170,7 +172,7 @@ export function buildStage(index: number, seed = 1): Course {
   [...def.beats].forEach((kind, i) => {
     const f = i / (def.beats.length - 1);
     if (kind === 'B') { items.push({ at: at + 20, is: 'boss', id: def.boss!, hp: def.bossHp! }); at += 24; return; }
-    at = beat(kind, at, { hp: def.hp, crowd: def.crowd, weapons: def.weapons, f, strength: 1 + 2.2 * f * f, gift, r }, items);
+    at = beat(kind, at, { hp: def.hp, crowd: def.crowd, weapons: def.weapons, f, strength: 1 + 2.2 * f * f, gift, r, popper: def.popper }, items);
   });
   items.sort((a, b) => a.at - b.at);
   return { items, length: at + 6, coins: 60 + index * 9 };
