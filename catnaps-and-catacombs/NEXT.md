@@ -1,5 +1,5 @@
 # Catnaps & Catacombs: where it stands and what is next
-Written December 25, 2026. Not published yet.
+Written December 25, 2026. Published: it is on the games page, the home page, the README and the save service.
 
 Idle game: 12 cats, 33 monsters, 8 areas of 12 floors, 28 things to wear, 3 side doors, a Dream tree, 8 odd dreams, 21 achievements, then endless depths.
 ## Pace (simulated players, hours of the page being open)
@@ -9,12 +9,11 @@ Idle game: 12 cats, 33 monsters, 8 areas of 12 floors, 28 things to wear, 3 side
 ## Left to do
 - Let somebody play the first hour: is it clear, and are the choices fun?
 - Listen to the sounds (made up, off by default). There is no music.
-- Entries in the games page, the home page, `../README.md` and the save service.
 ## Ideas
 - Jimmy's dogs as visitors by the campfire. More odd dreams. A ninth wing.
 
 ## Still to check (same for every game)
-- Play it on a real Galaxy or Pixel, and on a friend's iPhone.
+- Play it on a real Galaxy or Pixel, and on a friend's iPhone. Its first screen was opened in the iOS Simulator on December 26, 2026.
 - A push to `main` publishes, so ask first.
 
 ## Start a fresh session

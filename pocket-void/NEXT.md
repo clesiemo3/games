@@ -2,7 +2,7 @@
 Written December 24, 2026. Published December 24, 2026.
 
 Steer a hole and swallow targets against the clock. 44 stages in 8 places, 14 of them big maps to search, a daily stage, relaxed mode, 12 holes, 19 achievements.
-Stages 21 to 44, the ring of ticks and the achievements were added December 25, 2026 and are not published yet.
+Stages 21 to 44, the ring of ticks and the achievements were added December 25, 2026 and published December 26.
 ## Feedback so far
 - The hole now stays in the middle of the screen and the ground moves.
 - December 25: pointing up covered the screen with the hand, so fingers now use a joystick. A fixed one was hard to return to, so it appears where the thumb lands; the pause window can fix it left, middle or right. The mouse still points (`src/steer.ts`).

@@ -1,5 +1,5 @@
 # Thimble & Tome: where it stands and what is next
-Written December 24, 2026. Published December 24, 2026; the second part and achievements were added December 25 (not yet published).
+Written December 24, 2026. Published December 24, 2026; the second part and achievements were added December 25 (published December 26).
 
 Merge game: sewing, cross stitch and books, restoring an old library, then the Lamp House across the water. 12 chains, 11 chapters, 44 repairs, 138 story requests, 21 achievements, endless requests after the ending. No energy, no way to lose.
 ## Feedback so far

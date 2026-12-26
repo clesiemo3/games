@@ -1,7 +1,7 @@
 # Thrice Nice: where it stands and what is next
 Written December 24, 2026. Published December 24, 2026.
 
-Match-three: 100 levels, endless, a daily board, achievements, four themes that switch at any time (all stay). Levels 31 to 100 and Winter Window are not published yet.
+Match-three: 100 levels, endless, a daily board, achievements, four themes that switch at any time (all stay). Levels 31 to 100 and Winter Window were published December 26.
 ## Feedback so far
 - Drops were too fast: now almost twice as long (`fall` in `src/view.ts`).
 - Hints came too soon: now after 5 seconds without a move (`THINK` in `src/main.ts`). Only the first swap of level 1 shows at once.
