@@ -24,6 +24,8 @@ An original tower defense game: cats dressed as fantasy classes guard a cardboar
 
 ## Levels and rewards
 - Maps 1 to 12 keep their feel. Mochi and Pickle (maps 13 and 18) join the shop only once map 12 is reached. Endless still opens at map 12, so nobody loses it.
+- The Fighter's job: hold a crowd, hit all of it with one swing (from level 2, or map 1 plays itself on Tiny Tiger), and let friends hit whoever is held harder (`open`). The Conjurer's mice trip enemies up, and a Bard's note ends zoomies: both are there so that Tiny Tiger rewards a mixed party.
+- When comparing heroes, always give the simulated party a Ranger and a Wizard first: without anybody who can hit flyers, everything else looks weak. A reach that changes also moves where the automatic players sit.
 - Tiny Tiger rewards control: whoever is slowed, held or stopped in the middle of its zoomies is puffed out for 8 seconds (`tired`: slower, and hits count 1.8 times).
 - `LEVELS` in `src/data.ts`: Kitten (gentle), House Cat (normal, and must stay as it is), Alley Cat (cardboard hats), Tiny Tiger (zoomies). The harder two add one group of enemies to each wave (`mixed` in `src/maps.ts`), start with fewer lives, and give the dogs a trick at half strength. Endless uses the level picked for that map.
 - Stars are saved per map and level: `4` is House Cat, `4k`, `4a` and `4t` the others. A House Cat win also fills in Kitten. A win on any level opens the next map; Alley Cat and Tiny Tiger open per map by winning the level before.

@@ -7,7 +7,7 @@ export function facts(id: HeroId, s: Stats): [string, string][] {
   if (s.dmg) out.push(['Damage', String(s.dmg)]);
   if (s.mice) out.push(['Mice', `${s.mice} × ${s.mouse}`]);
   out.push(['Every', sec(s.rate)]);
-  if (id === 'fighter') out.push(['Holds', String(s.hold)], ['Stamina', String(s.stamina)]); else out.push(['Reach', String(s.range)]);
+  if (id === 'fighter') out.push(['Holds', String(s.hold)], ['Stamina', String(s.stamina)], ['Friends hit held ones', `+${pct(s.open!)}`]); else out.push(['Reach', String(s.range)]);
   if (s.splash) out.push(['Burst', String(s.splash)]);
   if (s.chain) out.push(['Jumps', String(s.chain)]);
   if (s.shots) out.push(['Targets', String(s.shots)]);

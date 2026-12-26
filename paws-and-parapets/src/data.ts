@@ -3,7 +3,7 @@ export type HeroId = 'fighter' | 'wizard' | 'ranger' | 'rogue' | 'cleric' | 'bar
 export type Stats = {
   dmg: number; rate: number; range: number;          // rate = seconds between attacks
   splash?: number; chain?: number; shots?: number;   // hits an area, jumps between, or fires several
-  hold?: number; stamina?: number;                   // blocking the path
+  hold?: number; stamina?: number; open?: number;    // blocking the path; friends hit whoever is held so much harder
   heal?: number; mark?: number; lives?: number;      // cleric
   haste?: number; might?: number; lull?: number;     // bard: faster friends, stronger friends, seconds of sleep
   slow?: number; root?: number;                      // druid
@@ -19,12 +19,12 @@ export type Hero = {
 };
 export const HEROES: Record<HeroId, Hero> = {
   fighter: { id: 'fighter', cat: 'Toby', job: 'Fighter', cost: 70, kind: 'claw', air: false, from: 1, color: '#5d86b8',
-    short: 'Stands on the path and holds enemies back.',
+    short: 'Holds enemies so friends hit them harder. From level 2 he bonks all he holds.',
     story: 'Toby found the helmet under the sink and has not taken it off since. Nothing gets past him, unless it is wearing gravy.',
     lines: ['None shall pass. Except dinner.', 'I am the door.', 'Is this helmet a bowl?'],
-    levels: [{ dmg: 12, rate: 0.8, range: 62, hold: 2, stamina: 105 }, { dmg: 21, rate: 0.8, range: 62, hold: 3, stamina: 200 }, { dmg: 34, rate: 0.75, range: 62, hold: 3, stamina: 340 }],
-    specs: [{ name: 'Big Shield', blurb: 'Holds 6 at once and hardly ever needs a nap.', stats: { dmg: 46, rate: 0.75, range: 62, hold: 6, stamina: 950 } },
-      { name: 'Champion', blurb: 'Holds 3 and hits very hard.', stats: { dmg: 104, rate: 0.6, range: 62, hold: 3, stamina: 500 } }] },
+    levels: [{ dmg: 12, rate: 0.8, range: 62, hold: 2, stamina: 105, open: 0.2 }, { dmg: 21, rate: 0.8, range: 62, hold: 3, stamina: 240, open: 0.35 }, { dmg: 34, rate: 0.75, range: 62, hold: 5, stamina: 620, open: 0.5 }],
+    specs: [{ name: 'Big Shield', blurb: 'Holds 8 at once and hardly ever needs a nap.', stats: { dmg: 46, rate: 0.75, range: 62, hold: 8, stamina: 1700, open: 0.6 } },
+      { name: 'Champion', blurb: 'Holds 5 and hits every one of them very hard.', stats: { dmg: 104, rate: 0.6, range: 62, hold: 5, stamina: 900, open: 0.6 } }] },
   wizard: { id: 'wizard', cat: 'Midna', job: 'Wizard', cost: 100, kind: 'magic', air: true, from: 1, color: '#7a5cc0',
     short: 'Throws balls of magic yarn that burst over a group.',
     story: 'Midna reads spell books by sitting on them. Magic takes concentration, which is why her tongue is nearly always out.',
@@ -68,19 +68,19 @@ export const HEROES: Record<HeroId, Hero> = {
     specs: [{ name: 'Deep Roots', blurb: 'Brambles also grab each enemy and stop it for a moment.', stats: { dmg: 32, rate: 2.0, range: 110, slow: 0.6, splash: 46, root: 1.1 } },
       { name: 'Itchy Ivy', blurb: 'Far pricklier brambles that hurt a lot.', stats: { dmg: 95, rate: 2.0, range: 110, slow: 0.5, splash: 44 } }] },
   bard: { id: 'bard', cat: 'Waffles', job: 'Bard', cost: 95, kind: 'magic', air: true, from: 6, color: '#4a9aa8',
-    short: 'Sings to nearby heroes, and they all attack faster.',
+    short: 'Sings to nearby heroes, and they all attack faster. A note ends zoomies.',
     story: 'Waffles knows one song. It starts at four in the morning, it is about breakfast, and it has forty verses.',
     lines: ['This one is called Breakfast.', 'Mrrrow, in the key of tuna.', 'Second verse!'],
-    levels: [{ dmg: 8, rate: 1.2, range: 92, haste: 0.3 }, { dmg: 14, rate: 1.15, range: 98, haste: 0.4 }, { dmg: 22, rate: 1.1, range: 104, haste: 0.5 }],
-    specs: [{ name: 'Battle Hymn', blurb: 'Friends also hit 40% harder.', stats: { dmg: 32, rate: 1.0, range: 112, haste: 0.6, might: 0.4 } },
-      { name: 'Lullaby', blurb: 'Every few seconds, enemies nearby fall asleep.', stats: { dmg: 32, rate: 1.0, range: 116, haste: 0.6, lull: 1.6 } }] },
+    levels: [{ dmg: 8, rate: 1.2, range: 92, haste: 0.35 }, { dmg: 14, rate: 1.15, range: 98, haste: 0.48 }, { dmg: 22, rate: 1.1, range: 104, haste: 0.6 }],
+    specs: [{ name: 'Battle Hymn', blurb: 'Friends also hit 40% harder.', stats: { dmg: 32, rate: 1.0, range: 112, haste: 0.72, might: 0.4 } },
+      { name: 'Lullaby', blurb: 'Every few seconds, enemies nearby fall asleep.', stats: { dmg: 32, rate: 1.0, range: 116, haste: 0.72, lull: 1.8 } }] },
   conjurer: { id: 'conjurer', cat: 'Pudding', job: 'Conjurer', cost: 90, kind: 'magic', air: false, from: 7, color: '#b85a9a',
-    short: 'Winds up toy mice that charge down the path at enemies.',
+    short: 'Winds up toy mice that charge down the path and trip enemies up.',
     story: 'Pudding was too comfortable to chase mice, so she built mice that chase things for her. This is called magic.',
     lines: ['Go, my squeaky children!', 'I would help, but I am sitting.', 'Wind, wind, wind...'],
-    levels: [{ dmg: 0, rate: 3.0, range: 100, mice: 1, mouse: 54 }, { dmg: 0, rate: 2.8, range: 106, mice: 1, mouse: 96 }, { dmg: 0, rate: 2.6, range: 112, mice: 2, mouse: 84 }],
-    specs: [{ name: 'The Big Cheese', blurb: 'One giant mouse that ploughs through and knocks everyone dizzy.', stats: { dmg: 0, rate: 3.2, range: 120, mice: 1, mouse: 480, bump: 0.8 } },
-      { name: 'Mouse Parade', blurb: 'Five mice at a time, all drumming.', stats: { dmg: 0, rate: 2.6, range: 120, mice: 5, mouse: 80 } }] },
+    levels: [{ dmg: 0, rate: 3.0, range: 100, mice: 1, mouse: 76, bump: 0.4 }, { dmg: 0, rate: 2.8, range: 106, mice: 1, mouse: 136, bump: 0.5 }, { dmg: 0, rate: 2.6, range: 112, mice: 2, mouse: 118, bump: 0.6 }],
+    specs: [{ name: 'The Big Cheese', blurb: 'One giant mouse that ploughs through and knocks everyone dizzy.', stats: { dmg: 0, rate: 3.2, range: 120, mice: 1, mouse: 680, bump: 1.2 } },
+      { name: 'Mouse Parade', blurb: 'Five mice at a time, all drumming.', stats: { dmg: 0, rate: 2.6, range: 120, mice: 5, mouse: 112, bump: 0.6 } }] },
   monk: { id: 'monk', cat: 'Soba', job: 'Monk', cost: 85, kind: 'claw', air: true, from: 8, color: '#d98a3c',
     short: 'Calm paws that push enemies back where they came from.',
     story: 'Soba once stared at a wall for nine hours. The wall blinked first. She now pushes things off tables with perfect inner peace.',
@@ -92,9 +92,9 @@ export const HEROES: Record<HeroId, Hero> = {
     short: 'Bonks bosses twice as hard. Nobody nearby can be startled, frozen or inked.',
     story: 'Mochi has sworn to protect the weak, the small and the last piece of salmon. The salmon was a difficult night.',
     lines: ['Stand behind me. Behind. There.', 'I swore an oath. And a sofa.', 'Fear not! Nap not!'],
-    levels: [{ dmg: 28, rate: 1.1, range: 76, smite: 2 }, { dmg: 48, rate: 1.05, range: 80, smite: 2 }, { dmg: 76, rate: 1.0, range: 84, smite: 2.2 }],
-    specs: [{ name: 'Boss Bonker', blurb: 'Bosses take four times as much from this hammer.', stats: { dmg: 118, rate: 0.95, range: 88, smite: 4 } },
-      { name: 'Shining Shield', blurb: 'The glow makes every enemy in reach walk 35% slower.', stats: { dmg: 104, rate: 0.95, range: 98, smite: 2.2, slow: 0.35 } }] },
+    levels: [{ dmg: 32, rate: 1.1, range: 76, smite: 2 }, { dmg: 55, rate: 1.05, range: 80, smite: 2 }, { dmg: 87, rate: 1.0, range: 84, smite: 2.2 }],
+    specs: [{ name: 'Boss Bonker', blurb: 'Bosses take four times as much from this hammer.', stats: { dmg: 135, rate: 0.95, range: 88, smite: 4 } },
+      { name: 'Shining Shield', blurb: 'The glow makes every enemy in reach walk 35% slower.', stats: { dmg: 120, rate: 0.95, range: 98, smite: 2.2, slow: 0.35 } }] },
   artificer: { id: 'artificer', cat: 'Pickle', job: 'Artificer', cost: 100, kind: 'claw', air: true, from: 18, color: '#d07b2e',
     short: 'Lobs fireworks at the biggest crowd, from very far. Cannot hit anything close by.',
     story: 'Pickle was named before the cucumbers came. It is a sore subject. The workshop is loud, and that helps.',

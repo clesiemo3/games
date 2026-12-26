@@ -78,3 +78,4 @@ dialog h2 { font-size: 24px; font-weight: 900; line-height: 1.15; padding-right:
 /* an achievement in battle: below the lives and biscuits, and what is written on the map moves down for it */
 body:has(#stage):not(:has(dialog[open])) { --feat-top: 66px; } body:has(.feat-toast) #banner, body:has(.feat-toast) #boss { top: 84px; }
 .x + h2, .x + .who h2 { min-height: 38px; }
+@media (max-width: 380px) { .shop.six .low > :is(u, i, small, span) { font-size: 9.5px; letter-spacing: -.2px; } }

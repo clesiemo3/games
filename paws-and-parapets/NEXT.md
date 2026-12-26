@@ -1,11 +1,12 @@
 # Paws & Parapets: where it stands and what is next
-Written December 25, 2026. Published December 24, 2026; the holiday update below is not published yet.
+Written December 25, 2026. Published December 24, 2026, holiday update December 25.
 
 Tower defense with cat heroes. 27 maps in 6 regions, endless mode, 12 heroes, 21 enemies including 3 dogs and 3 other bosses, four levels, 324 stars, 18 looks, 22 achievements.
 ## Holiday update
 - New: The Snowy Village (13 to 17), The Windy Seaside (18 to 22), The Land of Nod (23 to 27), Mochi the Paladin, Pickle the Artificer, nine enemies, one new idea on every map.
-- Fighter is stronger, yet the automatic teams still lose about half a life less per game without Toby, so he may need more. On Tiny Tiger, stopping the zoomies leaves an enemy puffed out, so blocking and slowing now pay.
+- Tuned December 26: Fighter, Conjurer and Bard got clearer jobs and the Paladin a heavier hammer. On Tiny Tiger, random mixed parties went from winning 63% to 74%, attack-only ones stayed at about 45%. Not published yet.
 ## Left to do
+- Rogue and Barbarian add the least to a full mixed party, and the Paladin helps most on House Cat. Map 19 on Tiny Tiger is still the tightest for claw parties.
 - Play the new maps by hand. Simulated plans won each of them on every level, but plans are not people: watch 18, 21 and 27 on Tiny Tiger, where only two of five win.
 - Crowded boss waves overlap. Listen to the new sounds.
 ## Ideas

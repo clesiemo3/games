@@ -17,7 +17,7 @@ export type HeroUnit = {
 };
 export type FoeUnit = {
   id: number; foe: Foe; way: number; s: number; lane: number; x: number; y: number; hp: number; max: number;
-  slow: number; stun: number; /** Stopped by a yawn or a lullaby, not by a bump. */ asleep?: boolean; pushSafe: number; stunSafe: number; mark: number; markFor: number; held: number; seen: boolean; ok: boolean; hiddenFor: number; next: number; dash: number; hitAt: number; under: boolean; gone: boolean;
+  slow: number; stun: number; /** Stopped by a yawn or a lullaby, not by a bump. */ asleep?: boolean; pushSafe: number; stunSafe: number; mark: number; markFor: number; held: number; open?: number; seen: boolean; ok: boolean; hiddenFor: number; next: number; dash: number; hitAt: number; under: boolean; gone: boolean;
   /** Harder levels: hits a cardboard hat still blocks, zoomies waiting to happen, a boss that has used its trick, and until when it shakes everything off. */ hat: number; zoom: boolean; wild: boolean; tricked: boolean; proof: number;
   /** How fast a snowball is rolling, bubbles that each stop one hit, until when it is puffed out after zoomies, and how often a boss has done its trick. */ roll: number; foam: number; tired: number; turns: number; scared?: Set<number>;
 };
@@ -167,6 +167,7 @@ function hurt(g: Battle, e: FoeUnit, dmg: number, kind: 'claw' | 'magic', by: He
   if (kind === 'claw') dmg *= 1 - (e.foe.misty ?? 0);
   if (by && e.foe.boss) dmg *= stats(by).smite ?? 1;
   dmg *= 1 + e.mark;
+  if (e.held && by && by.id !== e.held) dmg *= 1 + (e.open ?? 0); // Toby has its full attention
   if (e.foe.shell && !quiet) dmg = Math.min(dmg, e.max * e.foe.shell);
   if (by) by.tally += Math.min(dmg, e.hp);
   e.hp -= dmg; if (!quiet) { e.hitAt = g.t; g.events.push({ k: 'hit', x: e.x, y: e.y, by: by?.cls ?? 'wizard', crit, dmg }); }
@@ -223,13 +224,13 @@ function heroStep(g: Battle, h: HeroUnit) {
       if (mine.length >= st.hold!) break;
       if (e.held || e.gone || e.way !== h.way && Math.hypot(e.x - h.px, e.y - h.py) > 26 || e.foe.fly || e.foe.slippery || e.under) continue;
       const near = e.way === h.way ? e.s > h.post - 20 && e.s < h.post + 8 : true;
-      if (near) { e.held = h.id; e.seen = true; mine.push(e); if (mine.length === 6) g.events.push({ k: 'full', h }); }
+      if (near) { e.held = h.id; e.open = st.open; e.seen = true; mine.push(e); if (mine.length === 6) g.events.push({ k: 'full', h }); }
     }
     if (!mine.length) h.stamina = Math.min(st.stamina!, h.stamina + st.stamina! * 0.07 * DT);
     for (const e of mine) if (e.stun <= 0) h.stamina -= e.foe.bite * (1 + Math.min(g.map.region, 2) * 0.45 + 0.04 * g.wave) * DT;
     if (h.stamina <= 0) { h.napping = 7; g.foes.forEach(e => { if (e.held === h.id) e.held = 0; }); g.events.push({ k: 'nap', h }); return; }
     h.cd -= DT * haste;
-    if (h.cd <= 0 && mine.length) { const e = mine[0]; h.cd = st.rate; act(g, h, e.x, e.y); hurt(g, e, st.dmg * might, 'claw', h); }
+    if (h.cd <= 0 && mine.length) { const e = mine[0]; h.cd = st.rate; act(g, h, e.x, e.y); for (const o of h.level > 1 ? mine : [e]) hurt(g, o, st.dmg * might, 'claw', h); } // from level 2, one swing for everyone he holds
     return;
   }
   if (h.cls === 'cleric' && st.heal) for (const f of g.heroes) if (f.cls === 'fighter' && f.napping <= 0 && Math.min(Math.hypot(f.px - h.x, f.py - h.y), Math.hypot(f.x - h.x, f.y - h.y)) < R + 10) f.stamina = Math.min(stats(f).stamina!, f.stamina + st.heal * DT);
@@ -296,7 +297,7 @@ function shotStep(g: Battle, s: Shot): boolean {
     for (const o of [...g.foes]) if (Math.hypot(o.x - s.tx, o.y - 8 - s.ty) < st.splash + 4) hurt(g, o, s.dmg, info.kind, s.from);
   } else if (e) {
     if (st.mark && g.t >= e.proof) { e.mark = Math.max(e.mark, st.mark); e.markFor = 4; }
-    hurt(g, e, s.dmg, info.kind, s.from);
+    hurt(g, e, s.dmg, info.kind, s.from); if (s.from.cls === 'bard' && !e.gone) calm(g, e); // a lullaby for zoomies
   }
   return false;
 }

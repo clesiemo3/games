@@ -51,8 +51,13 @@ test('shopping: prices, levels, specialties, selling and moving', () => {
 });
 
 test('each hero does its own job', () => {
+  const send2 = (g: S.Battle, foe: string, s: number) => { g.queue = [{ t: 0, foe: foe as never, way: 0, at: 0, wave: 0 }]; S.step(g); const e = g.foes.at(-1)!; e.s = s; return e; };
   const at = (g: S.Battle, foe: string, s: number, hp = 1e5) => { S.startWave(g); g.queue = [{ t: 0, foe: foe as never, way: 0, at: 0, wave: 0 }]; S.step(g); const e = g.foes.at(-1)!; e.s = s; e.hp = e.max = hp; return e; };
   let g = rich(6), h = S.place(g, 0, 'fighter')!; let e = at(g, 'cucumber', h.post - 40); go(g, 4); assert.equal(e.held, h.id, 'the fighter holds'); assert.ok(h.stamina < S.stats(h).stamina!);
+  S.upgrade(g, h); const pair = [0, 6].map(d => { const f = send2(g, 'cucumber', h.post - 10 - d); f.hp = f.max = 1e5; return f; }); go(g, 3); assert.ok(pair.every(f => f.held === h.id && f.hp < f.max), 'and bonks everyone held');
+  const zap = (held: boolean) => { const b = rich(6), t = S.place(b, 0, 'fighter')!, next = b.map.spots.map(([x, y], i) => ({ i, d: Math.hypot(x - t.px, y - t.py) })).filter(o => o.i).sort((p, q) => p.d - q.d)[0].i, w = S.place(b, next, 'ranger')!, f = at(b, 'cucumber', t.post); t.settle = 0; t.stun = 99; f.stun = 99; if (held) { f.held = t.id; f.open = S.stats(t).open; } b.rnd = 5; let hp = 0; for (let i = 0; i < 300 && !hp; i++) { S.step(b); hp = f.max - f.hp; } assert.ok(w.tally > 0); return hp; };
+  assert.equal((zap(true) / zap(false)).toFixed(3), '1.200', 'friends hit a held enemy harder');
+  g = rich(8, 3); S.place(g, 0, 'bard'); e = at(g, 'cucumber', g.heroes[0].post); e.wild = true; go(g, 4); assert.ok(!e.wild, 'a note ends zoomies');
   g = rich(6); h = S.place(g, 0, 'fighter')!; e = at(g, 'pigeon', h.post - 40); go(g, 4); assert.ok(e.s > h.post, 'pigeons fly over');
   g = rich(6); h = S.place(g, 0, 'fighter')!; e = at(g, 'laser', h.post - 40); go(g, 3); assert.ok(e.s > h.post, 'laser dots slip past');
   g = rich(6); h = S.place(g, 0, 'druid')!; e = at(g, 'cucumber', h.post - 30); go(g, 2); assert.ok(e.slow > 0.3, 'the druid slows');
