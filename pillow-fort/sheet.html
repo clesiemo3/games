@@ -1,0 +1,7 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Character sheet (development only)</title>
+<style>body{margin:0;background:#e7d3b4;font:700 12px system-ui}main{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}figure{margin:0;text-align:center;background:#fff4}svg{width:100%;height:120px}</style><main id="m"></main>
+<script type="module">
+import { cat, dogSit, dogTrot, piece } from './src/art.ts'; import { PIECES } from './src/levels.ts';
+const f = (a, t, box = '-56 -58 112 112') => `<figure><svg viewBox="${box}">${a}</svg>${t}</figure>`;
+m.innerHTML = ['toby', 'chego', 'midna', 'cassian'].flatMap(c => ['ball', 'fly', 'walk1', 'walk2', c === 'toby' ? 'flop' : 'puff', 'fly'].map(p => f(cat(c, p), c + ' ' + p))).join('') + ['winston', 'umbreon', 'buster'].flatMap(d => [dogSit(d, 0), dogSit(d, 1), dogSit(d, 0, true), dogTrot(d, 0), dogTrot(d, 1), dogTrot(d, 0)].map(a => f(a, d, '-50 -74 104 84'))).join('') + Object.keys(PIECES).slice(0, 12).map((k, i) => f(piece(k, i), k, '-60 -40 120 80')).join('');
+</script>

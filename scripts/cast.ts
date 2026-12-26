@@ -5,10 +5,10 @@ import * as T from '../as-advertised/node_modules/three';
 import * as V from '../pocket-void/node_modules/three';
 import { catPicture, dogPicture } from '../catnap-quilt/src/art.ts';
 import { heroPicture } from '../paws-and-parapets/src/art-heroes.ts';
-import { foePicture } from '../paws-and-parapets/src/art-foes.ts';
 import { foePicture as monster } from '../catnaps-and-catacombs/src/art-monsters.ts';
 import { dogTrot } from '../good-fetch/src/art.ts';
 import { catArt } from '../off-the-couch/src/art.ts';
+import { cat as flying } from '../pillow-fort/src/art.ts';
 import { picture as seat } from '../window-seat/src/art.ts';
 import { framed } from '../stitch-in-nine/src/draw.ts';
 import { get } from '../stitch-in-nine/src/book.ts';
@@ -53,9 +53,8 @@ const CAST: [string, number, number, number, number][] = [
   [dogPicture(0), 112, 524, 196, -5],
   [toy(T, robots.walker, 0.3), 288, 528, 190, 6],
   [`<svg viewBox="-6 -66 192 192">${catArt({ id: 0, x: 2, y: 0, len: 3, way: 1, kind: 1 })}</svg>`, 458, 534, 200, -8],
-  [toy(V, model('duck'), 0.45), 636, 532, 160, 5],
-  [`<svg viewBox="-62 -38 130 130">${dogTrot(2, 1)}</svg>`, 790, 540, 210, -3],
-  [foePicture('cucumber'), 938, 526, 178, 6],
+  [`<svg viewBox="-62 -38 130 130">${dogTrot(2, 1)}</svg>`, 672, 538, 206, -3],
+  [`<svg viewBox="-46 -46 92 92">${flying('chego', 'fly')}</svg>`, 892, 516, 204, -10],
   [heroPicture('fighter'), 1090, 516, 212, -3],
 ];
 const sticker = ([svg, x, y, size, tilt]: typeof CAST[number]) => `<g filter="url(#sticker)"><g transform="translate(${x} ${y}) rotate(${tilt}) translate(${-size / 2} ${-size / 2})">${svg

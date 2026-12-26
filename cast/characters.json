@@ -75,6 +75,14 @@
       "t": "stitched",
       "id": "midna"
      }
+    },
+    {
+     "game": "pillow-fort",
+     "role": "Launched at the fort, with a trick in the air",
+     "art": {
+      "t": "flycat",
+      "id": "midna"
+     }
     }
    ],
    "next": [
@@ -247,6 +255,14 @@
       "t": "stitched",
       "id": "toby"
      }
+    },
+    {
+     "game": "pillow-fort",
+     "role": "Launched at the fort, with a trick in the air",
+     "art": {
+      "t": "flycat",
+      "id": "toby"
+     }
     }
    ],
    "next": []
@@ -324,6 +340,14 @@
       "t": "stitched",
       "id": "cassian"
      }
+    },
+    {
+     "game": "pillow-fort",
+     "role": "Launched at the fort, with a trick in the air",
+     "art": {
+      "t": "flycat",
+      "id": "cassian"
+     }
     }
    ],
    "next": []
@@ -393,6 +417,14 @@
      "role": "A cross stitch picture",
      "art": {
       "t": "stitched",
+      "id": "chego"
+     }
+    },
+    {
+     "game": "pillow-fort",
+     "role": "Launched at the fort, with a trick in the air",
+     "art": {
+      "t": "flycat",
       "id": "chego"
      }
     }
@@ -533,6 +565,14 @@
       "t": "stitched",
       "id": "winston"
      }
+    },
+    {
+     "game": "pillow-fort",
+     "role": "Sits in a pillow fort and waits for a biscuit",
+     "art": {
+      "t": "fortdog",
+      "id": "winston"
+     }
     }
    ],
    "next": []
@@ -595,6 +635,14 @@
       "t": "stitched",
       "id": "umbreon"
      }
+    },
+    {
+     "game": "pillow-fort",
+     "role": "Sits in a pillow fort and waits for a biscuit",
+     "art": {
+      "t": "fortdog",
+      "id": "umbreon"
+     }
     }
    ],
    "next": []
@@ -654,6 +702,14 @@
      "role": "A cross stitch picture",
      "art": {
       "t": "stitched",
+      "id": "buster"
+     }
+    },
+    {
+     "game": "pillow-fort",
+     "role": "Sits in a pillow fort and waits for a biscuit",
+     "art": {
+      "t": "fortdog",
       "id": "buster"
      }
     }

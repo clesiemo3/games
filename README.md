@@ -2,6 +2,7 @@
 
 Small browser games, published at [clesiemo3.com/games](https://clesiemo3.com/games/). Free, with no ads.
 
+- [Pillow Fort](https://clesiemo3.com/games/pillow-fort/): launch a flying cat at a pillow fort. The dogs inside only want a biscuit.
 - [A Stitch in Nine](https://clesiemo3.com/games/stitch-in-nine/): follow the numbers, and a picture turns up in the cloth. 150 of them, and no guessing.
 - [Window Seat](https://clesiemo3.com/games/window-seat/): fit stretched-out cats into a sunny window. Fill a row, and they all get up.
 - [Off the Couch](https://clesiemo3.com/games/off-the-couch/): the couch is full of cats. Send them off three by three, in the right order.

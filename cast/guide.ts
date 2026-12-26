@@ -7,6 +7,7 @@ import voidCss from '../pocket-void/src/style.css?raw';
 import adsCss from '../as-advertised/src/style.css?raw';
 import catnapsCss from '../catnaps-and-catacombs/src/style.css?raw';
 import fetchCss from '../good-fetch/src/style.css?raw';
+import pillowCss from '../pillow-fort/src/style.css?raw';
 import couchCss from '../off-the-couch/src/style.css?raw';
 import seatCss from '../window-seat/src/style.css?raw';
 import stitchCss from '../stitch-in-nine/src/style.css?raw';
@@ -31,6 +32,8 @@ const GAMES: { name: string; css: string; page: string; samples: Sample[]; sound
     sound: 'Soft taps, spells and boops, with a purr.', hear: async () => { const s = await import('../catnaps-and-catacombs/src/sound.ts'); s.wake(); setTimeout(() => s.play('find'), 100); } },
   { name: 'Good Fetch', css: fetchCss, page: 'var(--night)', samples: [['go', '', 'Play'], ['', '', 'Postcards']],
     sound: 'Tunes played by the lights you hit, with soft throws and bumps.', hear: async () => { const s = await import('../good-fetch/src/sound.ts'); s.wake(); setTimeout(() => s.bulb(3), 100); } },
+  { name: 'Pillow Fort', css: pillowCss, page: '#5c4a4a', samples: [['go', '', 'Back to the fort'], ['', '', 'Levels']],
+    sound: 'A twang, soft thuds, and a rising tune when every dog has a biscuit.', hear: async () => { const s = await import('../pillow-fort/src/sound.ts'); s.wake(); setTimeout(() => s.wonSound(), 100); } },
   { name: 'Off the Couch', css: couchCss, page: 'var(--night, #3b4a63)', samples: [['go', '', 'Play'], ['', '', 'How to play']],
     sound: 'Paws, bumps and a dinner bell, with a purr.', hear: async () => { const s = await import('../off-the-couch/src/sound.ts'); s.wake(); setTimeout(() => s.play('dinner'), 100); } },
   { name: 'Window Seat', css: seatCss, page: 'var(--night, #3b4a63)', samples: [['go', '', 'Play'], ['', '', 'How to play']],
